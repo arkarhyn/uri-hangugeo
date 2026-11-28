@@ -32,7 +32,7 @@ Every lesson is one file in `lessons/`, named by unit and position (`u2-14-purpo
   ex:[ /* practice items, always asked */ ],
   pool:[ /* optional extra items */ ], poolN:3,  // poolN random pool items are added to each run
   plan:[["5","Warm-up","What to do"], ...],      // [minutes, title, instructions]
-  talk:[["요즘 뭐 배우고 있어요?","What are you learning these days?"], ...],  // conversation prompts
+  talk:[["요즘 뭐 배우고 있어요?","What are you learning these days?","한국어 배우고 있어요.","I'm learning Korean.","어때요?","How is it?"], ...],  // conversation questions: [ko, en] or + [sample answer, en] + [follow-up, en]; aim for 8, short to long (sample: past)
   say:[ /* optional: Say it in Korean sentences, see below */ ],
   dlg:{ /* optional: a model conversation, see below */ },
   after:"Where to read more (usually the HTSK lesson)."

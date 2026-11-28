@@ -75,6 +75,7 @@ for (const L of LESSONS) {
   });
   (L.vocab || []).forEach((v, i) => { if (v.length !== 2 || !v[0] || !v[1]) bad(L, `vocab ${i + 1} needs [korean, english]`); });
   (L.plan || []).forEach((p, i) => { if (p.length !== 3 || isNaN(+p[0])) bad(L, `plan row ${i + 1} needs ["minutes", title, text]`); });
+  (L.talk || []).forEach((t, i) => { if (![2, 4, 6].includes(t.length) || t.some(x => typeof x !== 'string' || !x)) bad(L, `talk ${i + 1} needs [korean, english], plus [answer, its english] and [follow-up, its english] if given`); });
   const items = [...(L.ex || []).map(x => ['ex', x]), ...(L.pool || []).map(x => ['pool', x])];
   items.forEach(([where, it], i) => {
     const tag = `${where} item ${i + 1} (${it.q})`;

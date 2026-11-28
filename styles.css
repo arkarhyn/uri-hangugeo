@@ -292,3 +292,33 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--ink-
 .dtip{font-size:15px;margin:10px 0 0}
 @media (max-width:560px){.dl{grid-template-columns:minmax(0,1fr) auto}.dwho{grid-column:1/-1;flex-direction:row;align-items:center;padding-top:0}.dauto{margin-left:0}}
 @media print{.dl.cur{background:none}}
+/* session mode: the lesson plan one step per screen */
+.planhead{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.seshead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stimer{display:flex;align-items:center;gap:8px}
+.tclock{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right;color:var(--ink)}
+.stimer.over .tclock{color:var(--mark)}
+.seschips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seschips button{border:1px solid var(--line-2);background:var(--raised);border-radius:99px;padding:5px 12px 5px 6px;font:500 13px/1.4 var(--f-ui);color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.seschips .sn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11px;font-weight:700}
+.seschips button.past{color:var(--ink)}
+.seschips button.past .sn{background:var(--accent-soft);color:var(--accent)}
+.seschips button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seschips button[aria-current="true"] .sn{background:var(--accent-ink);color:var(--accent)}
+.sescard{border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:var(--r);padding:18px 22px;margin-bottom:16px;background:var(--surface)}
+.sesh{font-family:var(--f-display);font-size:clamp(24px,3.6vw,32px);margin:4px 0 8px}
+.sesdo{font-size:clamp(18px,2.2vw,21px);line-height:1.55;margin:0;max-width:62ch}
+.sesmore{margin-top:14px}
+.sesmore .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.sesmorex{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line-2)}
+.sesslide{min-height:0}
+.sestalk{gap:12px}
+.sestalk .ex{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:var(--surface)}
+.sestalk .k1{font-size:1.5em}
+.tqa{margin-top:8px}
+.tqa summary{cursor:pointer;font:500 14px/1.4 var(--f-ui);color:var(--accent)}
+.tqrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tqrow .ko{font-family:var(--f-ko);font-size:1.1em}
+.sestalk .tqrow .ko{font-size:1.25em}
+@media (max-width:560px){.sescard{padding:14px 14px}.tclock{font-size:22px}.seschips button{font-size:12px}}
+@media print{.seshead,.seschips,.snav{display:none}}

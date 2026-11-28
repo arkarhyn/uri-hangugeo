@@ -112,6 +112,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Swap who reads the English halfway through, then try a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["어제 뭐 했어요?","What did you do yesterday?"],["주말에 어디에 갔어요?","Where did you go on the weekend?"],["아침 먹었어요?","Did you have breakfast?"]],
+  talk:[
+    ["아침 먹었어요?","Did you have breakfast?","아니요, 못 먹었어요. 시간이 없었어요.","No, I couldn't. I didn't have time.","그럼 점심은 먹었어요?","Then did you have lunch?"],
+    ["오늘 커피 마셨어요?","Have you had coffee today?","네, 아침에 두 잔 마셨어요.","Yes, I had two cups this morning.","어디에서 마셨어요?","Where did you have it?"],
+    ["어젯밤에 잘 잤어요?","Did you sleep well last night?","네, 잘 잤어요. 열한 시에 잤어요.","Yes, I did. I went to bed at eleven.","몇 시에 일어났어요?","What time did you get up?"],
+    ["어제 뭐 했어요?","What did you do yesterday?","친구를 만났어요. 그리고 같이 밥을 먹었어요.","I met a friend. Then we ate together.","뭐 먹었어요?","What did you eat?"],
+    ["주말에 어디에 갔어요?","Where did you go on the weekend?","시장에 갔어요. 과일을 샀어요.","I went to the market. I bought some fruit.","시장이 어땠어요?","How was the market?"],
+    ["지난주에 운동했어요?","Did you work out last week?","아니요, 안 했어요. 너무 피곤했어요.","No, I didn't. I was too tired.","왜 피곤했어요?","Why were you tired?"],
+    ["최근에 무슨 영화 봤어요?","What movie did you see recently?","어제 집에서 한국 영화를 봤어요.","I watched a Korean movie at home yesterday.","재미있었어요?","Was it good?"],
+    ["지난 주말에 뭐 했어요?","What did you do last weekend?","토요일에 친구 집에서 게임을 했어요. 그리고 일요일에는 집에 있었어요.","On Saturday I played games at a friend's place. And on Sunday I stayed home.","친구 집에서 뭐 먹었어요?","What did you eat at your friend's place?"]
+  ],
   after:"HTSK Lesson 5 covers past-tense conjugation in more depth."
 });

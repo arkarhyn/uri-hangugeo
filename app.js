@@ -278,21 +278,27 @@ function renderLesson(id){
     ${lessonTabs(L).map(([k,t])=>`<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${lessonTab===k}">${t}</button>`).join("")}
   </div>
   <div id="pane"></div>`;
-  $$(".tabs button").forEach(b=>b.onclick=()=>goTab(L, b.dataset.tab));
+  $$(".tabs button").forEach(b=>b.onclick=()=>goTab(L, b.dataset.tab, true));
   showTab(L);
 }
 // The Say it and Dialogue tabs show only on lessons that have them.
 const lessonTabs = L => [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),["words","Words"],["plan","Lesson plan"]];
-function goTab(L,k){
+// fromTab: a tab was clicked. Otherwise a button inside a tab asked for another one (Practice's
+// "Say it in Korean →"); in a session that moves to the matching step instead of leaving it.
+function goTab(L,k,fromTab){
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-  lessonTab=k; $$(".tabs button").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===k)); showTab(L);
+  if(!fromTab && lessonTab==="session"){ const j=L.plan.findIndex(p=>stepKind(L,p[1])===k); if(j>=0){ sesStep[L.id]=j; showTab(L); return; } }
+  lessonTab=k; showTab(L);
 }
+// The session sits under the Lesson plan tab, and only for the lesson it was started in.
 function showTab(L){
   keyHandler=null; stopPlay();
-  if(!lessonTabs(L).some(([k])=>k===lessonTab)) lessonTab="slides";
-  $$(".tabs button").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===lessonTab));
+  if(lessonTab==="session" && sesFor!==L.id) lessonTab="plan";
+  if(lessonTab!=="session" && !lessonTabs(L).some(([k])=>k===lessonTab)) lessonTab="slides";
+  $$(".tabs button").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===(lessonTab==="session"?"plan":lessonTab)));
   const pane=$("#pane");
-  if(lessonTab==="slides") renderSlides(L,pane);
+  if(lessonTab==="session") renderSession(L,pane);
+  else if(lessonTab==="slides") renderSlides(L,pane);
   else if(lessonTab==="practice") renderPractice(L,pane);
   else if(lessonTab==="say") renderSayTab(L,pane);
   else if(lessonTab==="dlg") renderDlgTab(L,pane);
@@ -350,12 +356,132 @@ function renderWords(L,pane){
 }
 function renderPlan(L,pane){
   const total=L.plan.reduce((s,p)=>s+(+p[0]),0);
-  pane.innerHTML = `<p class="muted" style="margin-top:0">A ${total}-minute session for teaching this together. Run it with the Slides tab on a shared screen.</p>
+  pane.innerHTML = `<div class="planhead"><p class="muted" style="margin:0">A ${total}-minute session for teaching this together. Run it step by step on a shared screen.</p><button class="btn primary" id="runses">Run as a session →</button></div>
   <div class="plan">${L.plan.map(([m,t,d])=>`<div class="step"><div class="min">${m}′</div><div><h3>${esc(t)}</h3><p>${hl(d)}</p></div></div>`).join("")}</div>
   <h3 class="section-h">Conversation questions</h3>
-  <div class="talk">${L.talk.map(([k,e])=>`<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${esc(k)}</div><div class="e1">${esc(e)}</div></div></div>`).join("")}</div>
+  <div class="talk">${L.talk.map(talkHTML).join("")}</div>
   <h3 class="section-h">After the session</h3>
-  <p style="margin:0">${esc(L.after)} ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n}</a>`).join(" · ")}</p>`;
+  <p style="margin:0">${afterHTML(L)}</p>`;
+  $("#runses",pane).onclick=()=>{ sesFor=L.id; sesStep[L.id]=0; goTab(L,"session"); };
+}
+const afterHTML = L => `${esc(L.after)} ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n}</a>`).join(" · ")}`;
+// A conversation question: [korean, english] or [korean, english, sample answer, its english, follow-up, its english].
+// The sample answer and follow-up stay folded until you open them, so you answer first.
+function talkHTML(t){
+  const [k,e,a,ae,f,fe]=t;
+  return `<div class="ex tq">${sayBtn(k)}<div><div class="k1 ko">${esc(k)}</div><div class="e1">${esc(e)}</div>
+    ${a?`<details class="tqa"><summary>Sample answer${f?" and a follow-up":""}</summary>
+      <div class="tqrow"><span class="lvtag">Answer</span><span class="ko">${esc(a)}</span>${sayBtn(a)}</div><div class="e1">${esc(ae||"")}</div>
+      ${f?`<div class="tqrow"><span class="lvtag">Then ask</span><span class="ko">${esc(f)}</span>${sayBtn(f)}</div><div class="e1">${esc(fe||"")}</div>`:""}
+    </details>`:""}</div></div>`;
+}
+
+/* ---------------- session mode ---------------- */
+// The lesson plan run one step per screen, each with what it needs on screen: the warm-up questions,
+// the slides the step names, or the Practice, Say it or Dialogue tab itself. The kind of step comes from
+// its title and the slides from its text ("Slides 4 to 6", "Slide 7", "Slides 4 and 5", "then slide 5"),
+// so plans need no extra fields. Only one lesson's session is live at a time (sesFor).
+let sesStep={}, sesFor=null;
+function stepKind(L,t){
+  if(/^warm/i.test(t)) return "warm";
+  if(/^check$/i.test(t)) return "practice";
+  if(/^say it$/i.test(t) && L.say && L.say.length) return "say";
+  if(/^dialogue$/i.test(t) && L.dlg) return "dlg";
+  return "do";
+}
+function stepSlides(L,text){
+  const out=new Set();
+  for(const m of text.matchAll(/\bslides? (\d+(?:\s*(?:,|and|to|-|–)\s*\d+)*)/gi)){
+    const tk=m[1].split(/\s*(,|and|to|-|–)\s*/);
+    for(let i=0;i<tk.length;i+=2){
+      const v=+tk[i], sep=tk[i-1];
+      if(sep && /^(to|-|–)$/.test(sep)) for(let x=+tk[i-2]+1;x<=v;x++) out.add(x); else out.add(v);
+    }
+  }
+  return [...out].filter(x=>x>=1 && x<=L.slides.length).sort((a,b)=>a-b).map(x=>x-1);
+}
+// Other places a step's text sends you, as buttons that open them under the step.
+const SES_MORE=[[/Words tab/,"words","Words"],[/Dialogue tab/,"dlg","Dialogue"],[/Practice tab/,"practice","Practice"],[/Say it tab/,"say","Say it"]];
+function renderSession(L,pane){
+  const n=L.plan.length, i=Math.min(sesStep[L.id]||0, n);
+  keyHandler=null; stopPlay();
+  const chips=`<div class="seschips" role="group" aria-label="Steps">${L.plan.map(([m,t],j)=>`<button data-st="${j}" aria-current="${j===i}"${j<i?' class="past"':""}><span class="sn">${j+1}</span>${esc(t)}</button>`).join("")}</div>`;
+  if(i>=n){
+    pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Lesson plan</button></div>${chips}
+      <div class="sescard score"><div class="eyebrow">Session done</div><div class="big">${L.plan.reduce((s,p)=>s+(+p[0]),0)}′</div>
+      <p style="margin:0;max-width:60ch">${afterHTML(L)}</p>
+      <div class="brow"><button class="btn" id="sesagain">From the top</button>${(()=>{ const nx=inUnit(unitOf(L))[lnum(L)]; return nx?`<a class="btn primary" href="#lesson-${nx.id}">Next lesson →</a>`:""; })()}</div></div>`;
+    sesWire(L,pane);
+    $("#sesagain",pane).onclick=()=>{ sesStep[L.id]=0; renderSession(L,pane); };
+    return;
+  }
+  const [m,t,d]=L.plan[i], kind=stepKind(L,t), sl=kind==="do"||kind==="warm" ? stepSlides(L,t+" "+d) : [];
+  const more=kind==="do"||kind==="warm" ? SES_MORE.filter(([re,k])=>re.test(d) && lessonTabs(L).some(([x])=>x===k)) : [];
+  pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Lesson plan</button>
+      <div class="stimer" id="stimer"><span class="tclock" aria-live="off"></span><button class="btn" id="stgo"></button><button class="btn" id="stre">Reset</button></div></div>
+    ${chips}
+    <div class="sescard">
+      <div class="eyebrow">Step ${i+1} of ${n} · ${m} minutes</div>
+      <h2 class="sesh">${esc(t)}</h2>
+      <p class="sesdo">${hl(d)}</p>
+      ${more.length||/Number Gym/.test(d)?`<div class="brow sesmore">${more.map(([,k,lab])=>`<button class="btn" data-more="${k}" aria-pressed="false">${lab}</button>`).join("")}${/Number Gym/.test(d)?`<a class="btn" href="#gym">Number Gym ↗</a>`:""}</div>`:""}
+    </div>
+    <div id="sesx"></div>
+    <div class="snav"><button class="btn" id="sesprev"${i===0?" disabled":""}>← Back</button><button class="btn primary" id="sesnext">${i===n-1?"Finish":"Next step →"}</button></div>`;
+  sesWire(L,pane);
+  sesTimer($("#stimer",pane), +m);
+  const x=$("#sesx",pane);
+  if(kind==="warm") x.innerHTML=`<div class="talk sestalk">${L.talk.map(talkHTML).join("")}</div>`;
+  if(kind==="practice") renderPractice(L,x);
+  if(kind==="say") renderSayTab(L,x);
+  if(kind==="dlg") renderDlgTab(L,x);
+  if(sl.length){ const box=document.createElement("div"); x.prepend(box); sesSlides(L,box,sl); }
+  $$("[data-more]",pane).forEach(b=>b.onclick=()=>{
+    const on=b.getAttribute("aria-pressed")!=="true";
+    $$("[data-more]",pane).forEach(o=>o.setAttribute("aria-pressed","false"));
+    let mx=$("#sesmorex",pane); if(mx) mx.remove();
+    keyHandler=null; stopPlay();
+    if(!on) return;
+    b.setAttribute("aria-pressed","true");
+    mx=document.createElement("div"); mx.id="sesmorex"; mx.className="sesmorex"; x.append(mx);
+    const k=b.dataset.more;
+    if(k==="words") renderWords(L,mx); else if(k==="dlg") renderDlgTab(L,mx); else if(k==="practice") renderPractice(L,mx); else renderSayTab(L,mx);
+  });
+}
+function sesWire(L,pane){
+  const go=j=>{ sesStep[L.id]=j; renderSession(L,pane); window.scrollTo({top:$(".tabs").offsetTop-8}); };
+  $("#sesplan",pane).onclick=()=>goTab(L,"plan",true);
+  $$("[data-st]",pane).forEach(b=>b.onclick=()=>go(+b.dataset.st));
+  const p=$("#sesprev",pane), nx=$("#sesnext",pane), i=sesStep[L.id]||0;
+  if(p) p.onclick=()=>go(i-1);
+  if(nx) nx.onclick=()=>go(i+1);
+}
+// The slides a step names, with Back / Next and Present. Arrow keys move between them.
+function sesSlides(L,box,idx){
+  let i=0;
+  const draw=()=>{
+    const s=L.slides[idx[i]];
+    box.innerHTML = `<section class="slide sesslide"><div class="slidetop"><div class="count">Slide ${idx[i]+1} of ${L.slides.length}</div>${legendHTML(rolesIn(s))}</div>${slideHTML(s)}</section>
+      ${idx.length>1?`<div class="snav"><button class="btn" data-sv="-1"${i===0?" disabled":""}>← Slide ${i?idx[i-1]+1:""}</button><span class="muted">${i+1} of ${idx.length} for this step</span><div class="brow"><button class="btn" data-fs>Present</button><button class="btn" data-sv="1"${i===idx.length-1?" disabled":""}>Slide ${i<idx.length-1?idx[i+1]+1:""} →</button></div></div>`
+      :`<div class="snav"><span></span><button class="btn" data-fs>Present</button></div>`}`;
+    $$("[data-sv]",box).forEach(b=>b.onclick=()=>{ i+=+b.dataset.sv; draw(); });
+    $("[data-fs]",box).onclick=()=>{ const el=$(".slide",box); if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast("Full screen isn't available here.")); else toast("Full screen isn't available here."); };
+  };
+  keyHandler=e=>{ if(e.key==="ArrowRight" && i<idx.length-1){ i++; draw(); } else if(e.key==="ArrowLeft" && i>0){ i--; draw(); } };
+  draw();
+}
+// Counts down the step's minutes, then keeps counting over time (+0:42) without any sound.
+// It stops itself once the step is no longer on the page.
+function sesTimer(el, mins){
+  const full=mins*60; let left=full, iv=null;
+  const clock=$(".tclock",el), btn=$("#stgo",el);
+  const show=()=>{ const s=Math.abs(left);
+    clock.textContent=(left<0?"+":"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+    el.classList.toggle("over", left<=0); btn.textContent=iv?"Pause":left===full?"Start timer":"Resume"; };
+  const tick=()=>{ if(!el.isConnected){ clearInterval(iv); return; } left--; show(); };
+  btn.onclick=()=>{ if(iv){ clearInterval(iv); iv=null; } else iv=setInterval(tick,1000); show(); };
+  $("#stre",el).onclick=()=>{ clearInterval(iv); iv=null; left=full; show(); };
+  show();
 }
 
 /* ---------------- scenes (lesson 4) ---------------- */
@@ -685,7 +811,7 @@ function dlgListen(L,D,body){
     <div class="dlg" id="dlg">${D.lines.map((l,j)=>dlgLineHTML(D,l,j,{ko:false,en:false})).join("")}</div>
     <div id="dq"></div>`;
   playBtn($("#dplay",body), D, $("#dlg",body), D.lines.map((_,j)=>j), "▶ Play");
-  const toScript=()=>{ dlgMode="read"; lsSet(DLGM_KEY,dlgMode); renderDlgTab(L,$("#pane")); };
+  const toScript=()=>{ dlgMode="read"; lsSet(DLGM_KEY,dlgMode); renderDlgTab(L,body.parentElement); };
   $("#dnext",body).onclick=()=>{
     if(!hasQ){ toScript(); return; }
     $("#dnext",body).disabled=true;
