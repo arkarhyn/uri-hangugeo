@@ -74,32 +74,32 @@ LESSONS.push({
     cast:[["민수","ban"],["지은","ban"]],
     lines:[
       ["민수","지은아! 어디 가?","Jieun! Where are you going?"],
-      ["지은","학교 앞. 밥 먹으러.","In front of school. To eat."],
+      ["지은","밥 먹으러 가.","Going to eat."],
       ["민수","[벌써]? 아직 열한 시야.","Already? It's only eleven."],
       ["지은","아침 안 먹었어. [너는]?","I didn't eat breakfast. You?"],
-      ["민수","나? [나도] 아직. 뭐 먹을 거야, 너?","Me? Me too, not yet. What are you going to eat, you?"],
-      ["지은","김밥. 진짜 맛있어, 거기.","Gimbap. It's really good, that place."],
-      ["민수","아, 맞다! 거기 가자.","Oh, right! Let's go there."],
-      ["지은","응, 같이 가자. 배고파, 나.","Yeah, let's go together. I'm hungry, me."],
-      ["민수","나도 배고파. 가자!","I'm hungry too. Let's go!"]
+      ["민수","[나도] 아직. 뭐 먹을 거야?","Not yet either. What are you going to eat?"],
+      ["지은","김밥. 거기 진짜 맛있어, 학교 앞 김밥집.","Gimbap. It's really good, the gimbap place in front of school."],
+      ["민수","아, 거기! 나도 알아. 같이 가자.","Oh, that place! I know it. Let's go together."],
+      ["지은","응, 가자. 배고파, 진짜.","Yeah, let's go. I'm hungry, seriously."],
+      ["민수","나도. 가자!","Me too. Let's go!"]
     ],
     clean:[
       ["민수","지은아! 너는 어디에 가?","Jieun! Where are you going?"],
-      ["지은","나는 학교 앞에 가. 밥을 먹으러 가.","I'm going in front of school. I'm going to eat."],
+      ["지은","나는 밥을 먹으러 가.","I'm going to eat."],
       ["민수","벌써 밥을 먹어? 지금은 아직 열한 시야.","You're eating already? It's only eleven now."],
       ["지은","나는 아침을 안 먹었어. 너는 아침을 먹었어?","I didn't eat breakfast. Did you eat breakfast?"],
       ["민수","나도 아직 안 먹었어. 너는 뭘 먹을 거야?","I haven't eaten yet either. What are you going to eat?"],
-      ["지은","나는 김밥을 먹을 거야. 거기는 김밥이 진짜 맛있어.","I'm going to eat gimbap. The gimbap there is really good."],
-      ["민수","나도 그 식당을 알아. 우리 거기에 가자.","I know that restaurant too. Let's go there."],
-      ["지은","응, 우리 같이 가자. 나는 배가 고파.","Yeah, let's go together. I'm hungry."],
+      ["지은","나는 김밥을 먹을 거야. 학교 앞 김밥집이 진짜 맛있어.","I'm going to eat gimbap. The gimbap place in front of school is really good."],
+      ["민수","나도 그 김밥집을 알아. 우리 같이 거기에 가자.","I know that gimbap place too. Let's go there together."],
+      ["지은","응, 우리 같이 가자. 나는 진짜 배가 고파.","Yeah, let's go together. I'm really hungry."],
       ["민수","나도 배가 고파. 우리 가자!","I'm hungry too. Let's go!"]
     ],
     q:[
-      {q:"Where is Jieun going?",c:["To eat near school","To the library","Home","To class"],why:"학교 앞. 밥 먹으러: in front of school, to eat.",cwhy:"학교 앞에 가. 밥을 먹으러 가: to the school front, to eat."},
+      {q:"Where is Jieun going?",c:["To eat near school","To the library","Home","To class"],why:"밥 먹으러 가... 학교 앞 김밥집: going to eat, at the gimbap place by school.",cwhy:"밥을 먹으러 가... 학교 앞 김밥집: going to eat, at the gimbap place by school."},
       {q:"Did Jieun eat breakfast?",c:["No","Yes","Only coffee","Only gimbap"],why:"아침 안 먹었어: I didn't eat breakfast.",cwhy:"아침을 안 먹었어: I didn't eat breakfast."},
-      {q:"What do they decide?",c:["Go eat gimbap together","Go to the library","Skip lunch","Meet tomorrow"],why:"김밥... 거기 가자. 응, 같이 가자.",cwhy:"김밥을 먹을 거야... 우리 거기에 가자. 응, 같이 가자."}
+      {q:"What do they decide?",c:["Go eat gimbap together","Go to the library","Skip lunch","Meet tomorrow"],why:"김밥... 같이 가자. 응, 가자.",cwhy:"김밥을 먹을 거야... 우리 같이 거기에 가자. 응, 우리 같이 가자."}
     ],
-    note:"Count the particles and subjects that disappear: 학교 앞, 밥 먹으러, 아침 안 먹었어, 거기 가자. Three lines end on an afterthought (뭐 먹을 거야, 너? / 맛있어, 거기 / 배고파, 나). Switch to Clean to see the same scene with everything put back, and notice how stiff it sounds."
+    note:"Count the particles and subjects that disappear: 밥 먹으러 가, 아침 안 먹었어, 나도 아직, 같이 가자. Two lines end on an afterthought (맛있어, 학교 앞 김밥집 / 배고파, 진짜): it's a spice, not every line. Switch to Clean to see the same scene with everything put back, and notice how stiff it sounds."
   },
   plan:[
     ["3","Warm-up","Ask each other 밥 먹었어? and answer three ways: 응, 아직, and the full textbook sentence. Hear which one sounds like a friend."],

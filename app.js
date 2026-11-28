@@ -648,7 +648,7 @@ function dlgRolePlay(L,D,body){
     const done=k>=D.lines.length, cur=D.lines[k], mine=!done && me.has(cur[0]);
     body.innerHTML = `<div class="dctl"><span class="muted">Your part</span><div class="modes" role="group" aria-label="Your part">${names.map((n,i)=>`<button class="spk${i}" data-me="${esc(n)}" aria-pressed="${me.has(n)}">${esc(n)}</button>`).join("")}</div>
       <button class="btn dauto" id="dauto" aria-pressed="${dlgAuto}">${dlgAuto?"Other lines play aloud":"Other lines silent"}</button></div>
-      <p class="muted dtip">Say your lines out loud from the English, then show them. Together, tap both your names: each of you answers for one${names.length>2?" and the site plays the rest":""}.</p>
+      <p class="muted dtip">Tap the part you're playing. On your line, say it in Korean from the English, then press Show the line to check. Two of you? Tap both names and take one each${names.length>2?"; the site reads the other part":""}.</p>
       <div class="dlg" id="dlg">${D.lines.slice(0, done?k:k+1).map((l,j)=>{
         const hide = j===k && mine && !shown;
         return dlgLineHTML(D,l,j,{ko:!hide, en:hide||dlgEn, cls:(j===k?"cur":"")+(me.has(l[0])?" mine":"")+(hide?" ask":"")});
