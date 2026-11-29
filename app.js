@@ -128,7 +128,7 @@ function updateWho(){
 }
 const normName = n => String(n||"").replace(/\s+/g," ").trim();
 const nameKey = n => normName(n).toLowerCase();
-function setName(n){ myName=normName(n).slice(0,30); try{ localStorage.setItem(NAME_KEY,myName); }catch(e){} updateWho(); flushLog(); }
+function setName(n){ myName=normName(n).slice(0,30); try{ localStorage.setItem(NAME_KEY,myName); }catch(e){} updateWho(); pullMine(); flushLog(); }
 
 /* Reader link: the address of a private app (e.g. korean-reader on a home PC).
    It is kept only in this browser and never written into this public repo. */
@@ -189,8 +189,17 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 window.addEventListener("online", ()=>flushLog());
 async function fetchSheet(){
   if(!SHEET_URL) return;
-  try{ const r=await fetch(SHEET_URL+"?t="+Date.now()); const j=await r.json(); sheetRows=Array.isArray(j.rows)?j.rows:[]; sheetErr=false; }
+  try{ const r=await fetch(SHEET_URL+"?t="+Date.now()); const j=await r.json(); sheetRows=Array.isArray(j.rows)?j.rows:[]; sheetErr=false; pullMine(); }
   catch(e){ sheetErr=true; }
+}
+// Copies this person's Sheet record into this device's state, so the lesson list
+// shows work done on another device (or before the browser's storage was cleared).
+function pullMine(){
+  const k=nameKey(myName); if(!k || !sheetRows) return false;
+  const me=aggregate(sheetRows).find(p=>nameKey(p.name)===k); if(!me) return false;
+  const before=JSON.stringify(state); state=mergeState(state, me.data);
+  if(JSON.stringify(state)===before) return false;
+  saveLocal(); return true;
 }
 function aggregate(rows){
   const by={};
@@ -1047,3 +1056,5 @@ updateWho();
 updateReader();
 route();
 flushLog();
+// Pull this person's Sheet progress on load; redraw the lesson list if it changed anything.
+if(SHEET_URL && myName){ const b=JSON.stringify(state); fetchSheet().then(()=>{ if(view==="home" && JSON.stringify(state)!==b) renderHome(); }); }
