@@ -132,6 +132,26 @@ dlg:{
 - The checker checks the shape and roughly checks each sentence's ending against its level; `tools/kiwi_check.py` checks dialogue lines with Kiwi as well.
 - **Clean / As spoken** (added 2026-11-25): `lines` is the As-spoken script (fillers, fragments, dropped particles; see ROADMAP 3.14). An optional `clean` array, in the same shape, is the same scene as textbook sentences, and a switch on the tab swaps which script Read, Role-play and Listen first use (stored in `uri-hangugeo.dlgStyle`, As spoken by default). Clean keeps the same speakers, speech level (반말 stays 반말), content and lesson highlights, with no fillers, full particles and subjects, and complete sentences. The questions must have the same answers in both. Where a `why` quotes the As-spoken script, add a `cwhy` quoting the clean one. Every new dialogue gets both scripts, and both go through the checker, Kiwi and the reviewers.
 
+### Scenarios (unit 4)
+
+A scenario is a lesson with no new grammar: one real situation (ordering for the table, dinner at a friend's family home) that puts several earlier lessons to work. Files are `lessons/u4-<nn>-<id>.js` with `unit:4`, and they show on the lessons page under "Scenarios".
+
+- `needs:["endings","shopping",...]` lists the lessons it builds on (2 or more, lessons only, no scenarios). On the lessons page each one is a chip, ticked when done, that opens that lesson. The scenario is **locked for you** until all of them are done; the locked page lists them with their status and has **Open anyway**, which opens it for this visit (for a joint session when one of you is ahead).
+- Unit 1 lessons have a **Covered in class** button, on the lesson page and in a scenario's checklist. It counts the review lesson as done without redoing the quiz. It's sent to the Sheet as a `slides` event with item `cov-<id>` (`unc-<id>` to undo), so the Apps Script needs no change; it doesn't light up a study-calendar day. So keep unit 1 ids to 20 characters or fewer.
+- `src` may be empty. Everything else is the usual lesson shape, and `say`, `dlg` and `roles` are required.
+- **Role cards** (`roles`, the Role cards tab): 3 situations, each two cards, improvised, no script.
+
+```js
+roles:[
+  {title:"Sold out", setup:"Where you are and what's going on.",
+   a:{who:"손님", en:"customer", lv:"yo", goal:"What A wants to get done.", use:["[주세요]","혹시 ... 있어요?"], secret:"Optional twist only A reads."},
+   b:{who:"직원", en:"server", lv:"yo", goal:"What B wants.", use:["..."], secret:"..."}}
+]
+```
+  `lv` is the level that card speaks in. `use` is 3 to 5 Korean prompts to reach for (bracket markup allowed). At least two situations have a twist that forces a change of plan.
+- Plan rows are Warm-up, Teach, Dialogue, Say it, **Role cards**, Check. Session mode opens the Role cards tab on the "Role cards" step.
+- Grammar: highlight only what the `needs` lessons teach, and use nothing beyond them, unit 1, the past and 반말.
+
 ## Conventions
 
 - Refer back to earlier lessons by name: "Review 2" for unit 1 lessons, "the linking lesson" for unit 2.

@@ -322,3 +322,53 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--ink-
 .sestalk .tqrow .ko{font-size:1.25em}
 @media (max-width:560px){.sescard{padding:14px 14px}.tclock{font-size:22px}.seschips button{font-size:12px}}
 @media print{.seshead,.seschips,.snav{display:none}}
+
+/* ---- scenarios: prerequisite chips, the gate, covered-in-class, role cards ---- */
+.unit-p{margin:-4px 0 10px;font-size:15px;max-width:62ch}
+.row.scn{align-items:start}
+.row.scn .chip{margin-top:4px}
+.rowlink{color:inherit;text-decoration:none}
+.rowlink:hover{text-decoration:underline}
+.row.scn.locked h3,.row.scn.locked > div > p{opacity:.7}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.need{display:inline-flex;align-items:center;gap:5px;font-size:14px;line-height:1.4;padding:2px 10px;border-radius:99px;border:1px dashed var(--line-2);color:var(--ink-2);text-decoration:none}
+.need:hover{border-color:var(--ink-2);color:var(--ink)}
+.need.started{border-style:solid;border-color:var(--mark);color:var(--ink)}
+.need.done{border:1px solid transparent;background:var(--good-soft);color:var(--good)}
+.need .tick{font:700 12px/1 var(--f-ui)}
+.chip.lock{border-style:dashed}
+.chip.open{border-color:var(--accent);color:var(--accent)}
+.gate{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:0 0 20px;display:grid;gap:12px}
+.gate.shut{border-color:var(--line-2);background:var(--surface)}
+.gate h2{margin:2px 0 0;font-size:22px}
+.gate p{margin:4px 0 0;font-size:15px}
+.gtop{display:grid;gap:10px}
+.gbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--good)}
+.gate.open{padding:10px 16px}
+.gate.open summary{cursor:pointer;font:500 14px/1.4 var(--f-ui);color:var(--good)}
+.glist{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid var(--line)}
+.gl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.gl a{flex:1 1 240px;color:var(--ink);text-decoration:none;display:flex;gap:10px;align-items:baseline}
+.gl a:hover span:last-child{text-decoration:underline}
+.gl .ko{font-size:17px;min-width:5.5em}
+.gl.new a,.gl.started a{color:var(--ink)}
+.gl.done a{color:var(--ink-2)}
+.gtick{width:1.1em;color:var(--good);font:700 14px/1 var(--f-ui)}
+.linkbtn{border:0;background:none;padding:2px 4px;color:var(--accent);font:500 14px/1.4 var(--f-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.covrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;font-size:14px}
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:4px 0 12px}
+.rcard{border:1px solid var(--line-2);border-radius:var(--r);padding:16px 18px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.rcard:nth-child(2){border-top:3px solid var(--blue)}
+.rcard:first-child{border-top:3px solid var(--mark)}
+.rtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+.rtop b{font-size:20px}
+.rtag{font:700 12px/1.4 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--seal-text)}
+.rgoal{margin:0}
+.ruse{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ruse .eyebrow{width:100%}
+.ruse .ko{border:1px solid var(--line-2);border-radius:var(--r);padding:2px 10px;background:var(--raised);font-size:16px}
+.rsecret summary{cursor:pointer;font:500 14px/1.4 var(--f-ui);color:var(--r-e)}
+.rsecret p{margin:8px 0 0;background:var(--warn-soft);border-left:3px solid var(--r-e);padding:8px 12px;border-radius:0 var(--r) var(--r) 0}
+.rhow{font-size:15px;max-width:70ch}
+.gate.open.early summary{color:var(--mark)}

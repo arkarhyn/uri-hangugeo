@@ -1,7 +1,7 @@
 "use strict";
 const LMAP = Object.fromEntries(LESSONS.map(l=>[l.id,l]));
 // Unit 2 = new lessons (shown first); unit 3 = speaking glue (fillers, reactions, connectors); unit 1 = what the KSM class covered, kept as review.
-const UNITS = [{u:2, name:"New lessons", short:"New"}, {u:3, name:"Talk like people talk", short:"Talk"}, {u:1, name:"Review from class", short:"Review"}];
+const UNITS = [{u:2, name:"New lessons", short:"New"}, {u:3, name:"Talk like people talk", short:"Talk"}, {u:4, name:"Scenarios", short:"Scenario"}, {u:1, name:"Review from class", short:"Review"}];
 const unitOf = L => L.unit || 1;
 const inUnit = u => LESSONS.filter(l=>unitOf(l)===u);
 const lnum = L => inUnit(unitOf(L)).indexOf(L) + 1;
@@ -98,7 +98,8 @@ function mergeState(a,b){
   const out={lessons:{},gym:{},review:{best:Math.max(+(a.review&&a.review.best)||0,+(b.review&&b.review.best)||0)}};
   const ids=[...new Set([...Object.keys(a.lessons||{}),...Object.keys(b.lessons||{})])].sort();
   for(const id of ids){ const x=(a.lessons||{})[id]||{}, y=(b.lessons||{})[id]||{};
-    out.lessons[id]={slides:!!(x.slides||y.slides), best:Math.max(+x.best||0,+y.best||0), tries:Math.max(+x.tries||0,+y.tries||0), at:Math.max(+x.at||0,+y.at||0)}; }
+    out.lessons[id]={slides:!!(x.slides||y.slides), best:Math.max(+x.best||0,+y.best||0), tries:Math.max(+x.tries||0,+y.tries||0), at:Math.max(+x.at||0,+y.at||0)};
+    if(x.cov||y.cov) out.lessons[id].cov=true; }
   const gm=[...new Set([...Object.keys(a.gym||{}),...Object.keys(b.gym||{})])].sort();
   for(const m of gm){ const x=(a.gym||{})[m]||{}, y=(b.gym||{})[m]||{};
     out.gym[m]={best:Math.max(+x.best||0,+y.best||0), n:Math.max(+x.n||0,+y.n||0)}; }
@@ -107,8 +108,20 @@ function mergeState(a,b){
 function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 function save(){ saveLocal(); }
 function lessonRec(id){ return state.lessons[id] || (state.lessons[id]={slides:false,best:0,tries:0,at:0}); }
-function status(id){ const r=state.lessons[id]; if(!r) return "new"; if(r.slides && r.best>=0.8) return "done"; return "started"; }
+// A lesson is done after its last slide and a practice score of 80%+, or when it's marked
+// "Covered in class" (the unit 1 review lessons, so scenarios don't make you redo class).
+const recDone = x => !!x && (!!x.cov || (x.slides && x.best>=0.8));
+function status(id){ const r=state.lessons[id]; if(!r) return "new"; if(recDone(r)) return "done"; return "started"; }
 const STATUS_TXT={new:"Not started",started:"In progress",done:"Done"};
+// "Covered in class" goes to the Sheet as a slides event with item cov-<id> (unc-<id> to undo),
+// so the Apps Script needs no new activity kind. aggregate() and studyDays() read it back.
+const COV_RE=/^(cov|unc)-/;
+function setCovered(id,on){ const r=lessonRec(id); r.cov=on; if(!on) delete r.cov; save(); logEvent("slides",(on?"cov-":"unc-")+id,0,0); }
+// Scenarios: lessons with no new grammar that list the lessons they build on in needs[].
+// One is locked for you until all of those are done; "Open anyway" opens it for this visit.
+const isScn = L => unitOf(L)===4;
+const needsLeft = L => (L.needs||[]).filter(id=>status(id)!=="done");
+const openAnyway = new Set();
 
 /* ---------------- shared log (Google Sheet via Apps Script) ---------------- */
 // Paste the Apps Script web app URL here (see README.md). Empty = progress stays on this device only.
@@ -210,6 +223,7 @@ function aggregate(rows){
     const right=+r.right||0, total=+r.total||0, pct=total?right/total:0;
     const L = id => p.data.lessons[id]||(p.data.lessons[id]={slides:false,best:0,tries:0,at:0});
     if(r.kind==="lesson"){ const x=L(r.item); x.best=Math.max(x.best,pct); x.tries++; }
+    else if(r.kind==="slides" && COV_RE.test(r.item)){ const x=L(r.item.slice(4)); if(r.item[0]==="c") x.cov=true; else delete x.cov; }
     else if(r.kind==="slides"){ L(r.item).slides=true; }
     else if(r.kind==="review"){ p.data.review.best=Math.max(p.data.review.best,pct); }
     else if(r.kind==="gym"){ const g=p.data.gym[r.item]||(p.data.gym[r.item]={best:0,n:0}); g.best=Math.max(g.best,right); }
@@ -246,7 +260,7 @@ function renderHome(){
   const doneN = LESSONS.filter(l=>status(l.id)==="done").length;
   app.innerHTML = `
   <section class="hero">
-    <div class="eyebrow">After the KSM textbook · ${inUnit(2).length} new · ${inUnit(3).length} talk · ${inUnit(1).length} review · ${doneN} done</div>
+    <div class="eyebrow">After the KSM textbook · ${inUnit(2).length} new · ${inUnit(3).length} talk · ${inUnit(4).length} scenarios · ${inUnit(1).length} review · ${doneN} done</div>
     ${wg("우리 한국어")}
     <p class="lede">New lessons that pick up where class stopped: the past tense, plans and suggestions, ordering and shopping, and joining sentences. The lessons from class are below as review. Each lesson has slides to teach from, a practice quiz, flashcards and a lesson plan.</p>
     <div class="continue">
@@ -256,8 +270,9 @@ function renderHome(){
   </section>
   ${!myName?`<a class="card nameprompt" href="#who"><span><b>Who's studying?</b> Set your name so your scores show up on the Progress page.</span><span class="btn">Set name</span></a>`:""}
   ${UNITS.map(U=>`<h2 class="unit-h">${U.name}</h2>
+  ${U.u===4?`<p class="muted unit-p">Real situations that use several lessons at once. Each one opens when you've done the lessons it builds on; tap a lesson to go to it.</p>`:""}
   <div class="list">
-    ${inUnit(U.u).map((l,i)=>{ const st=status(l.id), r=state.lessons[l.id];
+    ${inUnit(U.u).map((l,i)=>{ if(isScn(l)) return scnRow(l,i); const st=status(l.id), r=state.lessons[l.id];
       return `<a class="row" href="#lesson-${l.id}">
         <div class="num">${i+1}</div>
         <div><h3>${esc(l.title)} <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p></div>
@@ -272,26 +287,71 @@ function renderHome(){
   </div>`;
 }
 
+// A scenario on the lessons list: its title, then one chip per lesson it builds on (ticked when done).
+const needChip = id => { const N=LMAP[id], st=status(id);
+  return `<a class="need ${st}" href="#lesson-${id}" title="${esc(N.title)}: ${STATUS_TXT[st]}"><span class="ko">${esc(N.ko)}</span>${st==="done"?'<span class="tick" aria-label="done">✓</span>':""}</a>`; };
+function scnRow(l,i){
+  const left=needsLeft(l), st=status(l.id), r=state.lessons[l.id], all=l.needs.length;
+  return `<div class="row scn${left.length?" locked":""}">
+    <div class="num">${i+1}</div>
+    <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
+      <div class="needs" aria-label="Builds on">${l.needs.map(needChip).join("")}</div></div>
+    ${left.length ? `<span class="chip lock">Locked · ${all-left.length} of ${all}</span>`
+      : `<span class="chip ${st==="new"?"open":st}">${st==="new"?"Open":STATUS_TXT[st]}${r&&r.best?` · ${Math.round(r.best*100)}%`:""}</span>`}
+  </div>`;
+}
+
 /* ---------------- lesson ---------------- */
 function renderLesson(id){
-  const L=LMAP[id], n=lnum(L), U=unitInfo(L);
+  const L=LMAP[id], n=lnum(L), U=unitInfo(L), scn=isScn(L), left=scn?needsLeft(L):[];
+  const gated = left.length>0 && !openAnyway.has(L.id);
   app.innerHTML = `
   <a class="crumb" href="#home">← All lessons</a>
   <div class="lhead">
-    <div class="eyebrow">${U.short} · Lesson ${n} of ${inUnit(U.u).length}</div>
+    <div class="eyebrow">${scn?`Scenario ${n} of ${inUnit(4).length}`:`${U.short} · Lesson ${n} of ${inUnit(U.u).length}`}</div>
     ${wg(L.ko)}
     <h1>${esc(L.title)}</h1>
-    <div class="src">Full explanation on How to Study Korean: ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n} (${esc(SRC[k].t)})</a>`).join(" · ")}</div>
+    ${L.src.length?`<div class="src">Full explanation on How to Study Korean: ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n} (${esc(SRC[k].t)})</a>`).join(" · ")}</div>`:""}
+    ${unitOf(L)===1?covHTML(L):""}
   </div>
-  <div class="tabs" role="tablist">
+  ${scn?gateHTML(L,left,gated):""}
+  ${gated?"":`<div class="tabs" role="tablist">
     ${lessonTabs(L).map(([k,t])=>`<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${lessonTab===k}">${t}</button>`).join("")}
   </div>
-  <div id="pane"></div>`;
+  <div id="pane"></div>`}`;
+  $$("[data-cov]").forEach(b=>b.onclick=e=>{ e.preventDefault(); const k=b.dataset.cov, on=!(state.lessons[k]&&state.lessons[k].cov); setCovered(k,on); toast(on?"Marked as covered in class":"No longer marked as covered"); renderLesson(id); });
+  const oa=$("#openAnyway"); if(oa) oa.onclick=()=>{ openAnyway.add(L.id); renderLesson(id); };
+  if(gated) return;
   $$(".tabs button").forEach(b=>b.onclick=()=>goTab(L, b.dataset.tab, true));
   showTab(L);
 }
+// Unit 1 lessons were taught in class: one tap counts one as done without redoing the quiz.
+function covHTML(L){
+  const r=state.lessons[L.id], cov=!!(r&&r.cov), done=status(L.id)==="done";
+  if(done && !cov) return "";
+  return `<div class="covrow">${cov?`<span class="chip done">Covered in class</span><button class="linkbtn" data-cov="${L.id}">Undo</button>`
+    :`<button class="btn" data-cov="${L.id}">Covered in class</button><span class="muted">Counts this review lesson as done, for scenarios that build on it.</span>`}</div>`;
+}
+// The lessons a scenario builds on. Locked: a checklist with a way into each lesson, and Open anyway.
+function gateHTML(L,left,gated){
+  const all=L.needs.length;
+  const rows=L.needs.map(id=>{ const N=LMAP[id], st=status(id), r=state.lessons[id];
+    return `<li class="gl ${st}"><a href="#lesson-${id}"><span class="gtick" aria-hidden="true">${st==="done"?"✓":""}</span><span class="ko">${esc(N.ko)}</span> <span>${esc(N.title)}</span></a>
+      <span class="chip ${st}">${STATUS_TXT[st]}${r&&r.best&&st!=="done"?` · ${Math.round(r.best*100)}%`:""}</span>
+      ${unitOf(N)===1&&st!=="done"?`<button class="linkbtn" data-cov="${id}">Covered in class</button>`:""}</li>`; }).join("");
+  if(!left.length) return `<details class="gate open"><summary>Builds on ${all} lessons, all done ✓</summary><ul class="glist">${rows}</ul></details>`;
+  if(!gated) return `<details class="gate open early"><summary>Opened early: ${all-left.length} of ${all} lessons done. Show them</summary><ul class="glist">${rows}</ul></details>`;
+  return `<section class="gate${gated?" shut":""}">
+    <div class="gtop"><div><div class="eyebrow">${gated?"Locked":"Opened early"}</div>
+      <h2>${all-left.length} of ${all} lessons done</h2>
+      <p class="muted">${gated?`Finish ${left.length===1?"this lesson":`these ${left.length} lessons`} and the scenario opens. Tap one to go straight to it.`:"Some of the lessons this builds on aren't done yet. They're below if you need them."}</p></div>
+      <div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${all-left.length}"><i style="width:${Math.round((all-left.length)/all*100)}%"></i></div></div>
+    <ul class="glist">${rows}</ul>
+    ${gated?`<div class="brow"><button class="btn" id="openAnyway">Open anyway</button><span class="muted">For studying together when one of you is ahead.</span></div>`:""}
+  </section>`;
+}
 // The Say it and Dialogue tabs show only on lessons that have them.
-const lessonTabs = L => [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),["words","Words"],["plan","Lesson plan"]];
+const lessonTabs = L => [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["words","Words"],["plan","Lesson plan"]];
 // fromTab: a tab was clicked. Otherwise a button inside a tab asked for another one (Practice's
 // "Say it in Korean →"); in a session that moves to the matching step instead of leaving it.
 function goTab(L,k,fromTab){
@@ -311,6 +371,7 @@ function showTab(L){
   else if(lessonTab==="practice") renderPractice(L,pane);
   else if(lessonTab==="say") renderSayTab(L,pane);
   else if(lessonTab==="dlg") renderDlgTab(L,pane);
+  else if(lessonTab==="roles") renderRoles(L,pane);
   else if(lessonTab==="words") renderWords(L,pane);
   else renderPlan(L,pane);
 }
@@ -396,6 +457,7 @@ function stepKind(L,t){
   if(/^check$/i.test(t)) return "practice";
   if(/^say it$/i.test(t) && L.say && L.say.length) return "say";
   if(/^dialogue$/i.test(t) && L.dlg) return "dlg";
+  if(/^role cards$/i.test(t) && L.roles && L.roles.length) return "roles";
   return "do";
 }
 function stepSlides(L,text){
@@ -410,7 +472,7 @@ function stepSlides(L,text){
   return [...out].filter(x=>x>=1 && x<=L.slides.length).sort((a,b)=>a-b).map(x=>x-1);
 }
 // Other places a step's text sends you, as buttons that open them under the step.
-const SES_MORE=[[/Words tab/,"words","Words"],[/Dialogue tab/,"dlg","Dialogue"],[/Practice tab/,"practice","Practice"],[/Say it tab/,"say","Say it"]];
+const SES_MORE=[[/Words tab/,"words","Words"],[/Dialogue tab/,"dlg","Dialogue"],[/Practice tab/,"practice","Practice"],[/Say it tab/,"say","Say it"],[/Role cards tab/,"roles","Role cards"]];
 function renderSession(L,pane){
   const n=L.plan.length, i=Math.min(sesStep[L.id]||0, n);
   keyHandler=null; stopPlay();
@@ -444,6 +506,7 @@ function renderSession(L,pane){
   if(kind==="practice") renderPractice(L,x);
   if(kind==="say") renderSayTab(L,x);
   if(kind==="dlg") renderDlgTab(L,x);
+  if(kind==="roles") renderRoles(L,x);
   if(sl.length){ const box=document.createElement("div"); x.prepend(box); sesSlides(L,box,sl); }
   $$("[data-more]",pane).forEach(b=>b.onclick=()=>{
     const on=b.getAttribute("aria-pressed")!=="true";
@@ -454,7 +517,7 @@ function renderSession(L,pane){
     b.setAttribute("aria-pressed","true");
     mx=document.createElement("div"); mx.id="sesmorex"; mx.className="sesmorex"; x.append(mx);
     const k=b.dataset.more;
-    if(k==="words") renderWords(L,mx); else if(k==="dlg") renderDlgTab(L,mx); else if(k==="practice") renderPractice(L,mx); else renderSayTab(L,mx);
+    if(k==="words") renderWords(L,mx); else if(k==="dlg") renderDlgTab(L,mx); else if(k==="roles") renderRoles(L,mx); else if(k==="practice") renderPractice(L,mx); else renderSayTab(L,mx);
   });
 }
 function sesWire(L,pane){
@@ -837,6 +900,25 @@ function dlgListen(L,D,body){
 }
 
 /* ---------------- review ---------------- */
+/* ---------------- role cards (scenarios) ---------------- */
+// Each situation has two cards, A and B: who you are, what you want, phrases to reach for, and an
+// optional twist folded away so only that partner reads it. No script: you improvise, then swap.
+const roleAt={};
+function renderRoles(L,pane){
+  const R=L.roles, at=Math.min(roleAt[L.id]||0, R.length-1), S=R[at];
+  const card=(c,tag)=>`<div class="rcard">
+    <div class="rtop"><span class="rtag">${tag}</span><b class="ko">${esc(c.who)}</b>${c.en?` <span class="muted">${esc(c.en)}</span>`:""}<span class="lvtag">${LV[c.lv]||""}</span></div>
+    <p class="rgoal">${hl(c.goal)}</p>
+    ${c.use&&c.use.length?`<div class="ruse"><div class="eyebrow">Reach for</div>${c.use.map(u=>`<span class="ko">${hl(u)}</span>`).join("")}</div>`:""}
+    ${c.secret?`<details class="rsecret"><summary>Only ${tag} opens this</summary><p>${hl(c.secret)}</p></details>`:""}
+  </div>`;
+  pane.innerHTML = `${R.length>1?`<div class="modes dscenes" role="group" aria-label="Which situation">${R.map((s,i)=>`<button data-rc="${i}" aria-pressed="${i===at}">${i+1}. ${esc(s.title)}</button>`).join("")}</div>`:""}
+    <p class="dscene">${hl(S.setup)}</p>
+    <div class="rcards">${card(S.a,"Partner A")}${card(S.b,"Partner B")}</div>
+    <p class="muted rhow">Decide who's A and who's B. Read only your own card, open your twist if there is one, and talk until you both reach your goal. No script: stumbling is part of it. Then swap cards and go again.</p>`;
+  $$("[data-rc]",pane).forEach(b=>b.onclick=()=>{ roleAt[L.id]=+b.dataset.rc; renderRoles(L,pane); });
+}
+
 function renderReview(){
   app.innerHTML = `<div class="lhead"><div class="eyebrow">All lessons</div>${wg("복습")}<h1>Mixed review</h1>
     <p class="lede" style="margin:0">Twelve questions from across every lesson, different each time. Best score: ${Math.round((state.review.best||0)*100)}%.</p></div><div id="qz"></div>`;
@@ -982,7 +1064,8 @@ async function renderProgress(){
   else people.unshift({name: myName || "You", data: state, last: lastLocal(), isMe: true});
   people.sort((a,b)=>(b.isMe?1:0)-(a.isMe?1:0));
   const cell = (d,id) => { const x=(d.lessons||{})[id]; if(!x) return '<span class="muted">·</span>';
-    const st = x.slides && x.best>=0.8 ? "done" : "started";
+    if(x.cov && !(x.slides && x.best>=0.8)) return '<span class="chip done">Class</span>';
+    const st = recDone(x) ? "done" : "started";
     return `<span class="chip ${st}">${x.best?Math.round(x.best*100)+"%":(x.slides?"Slides":"Opened")}</span>`; };
   const note = !SHEET_URL ? "Progress saves on this device only. Once the shared Google Sheet is set up, both of your scores show up here."
     : sheetErr ? "Couldn't load the shared sheet just now, so this shows this device only. Try Refresh in a minute."
@@ -996,11 +1079,11 @@ async function renderProgress(){
       ${UNITS.map(U=>`<tr class="grp"><td colspan="${people.length+1}">${U.name}</td></tr>`+inUnit(U.u).map((l,i)=>`<tr><td>${i+1}. ${esc(l.title)}</td>${people.map(p=>`<td>${cell(p.data,l.id)}</td>`).join("")}</tr>`).join("")).join("")}
       <tr><td>Mixed review (best)</td>${people.map(p=>`<td>${p.data.review&&p.data.review.best?Math.round(p.data.review.best*100)+"%":'<span class="muted">·</span>'}</td>`).join("")}</tr>
       <tr><td>Number Gym (best streak)</td>${people.map(p=>{ const b=Math.max(0,...Object.values(p.data.gym||{}).map(x=>+x.best||0)); return `<td>${b||'<span class="muted">·</span>'}</td>`; }).join("")}</tr>
-      <tr><td>Lessons done</td>${people.map(p=>`<td><b>${LESSONS.filter(l=>{const x=(p.data.lessons||{})[l.id]; return x&&x.slides&&x.best>=0.8;}).length} / ${LESSONS.length}</b></td>`).join("")}</tr>
+      <tr><td>Lessons done</td>${people.map(p=>`<td><b>${LESSONS.filter(l=>recDone((p.data.lessons||{})[l.id])).length} / ${LESSONS.length}</b></td>`).join("")}</tr>
       <tr><td>Last studied</td>${people.map(p=>`<td class="muted">${p.last?new Date(p.last).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"–"}</td>`).join("")}</tr>
     </tbody></table></div>
   <div class="brow" style="margin-top:12px">${SHEET_URL?'<button class="btn" id="refresh">Refresh</button>':""}<a class="btn" href="#who">Change name</a></div>
-  <p class="muted" style="font-size:14px">A lesson counts as done after the last slide and a practice score of 80% or more.</p>`;
+  <p class="muted" style="font-size:14px">A lesson counts as done after the last slide and a practice score of 80% or more. "Class" means a review lesson marked as covered in class.</p>`;
   $$(".nm").forEach(el=>{ const p=people[+el.dataset.i]; el.textContent = p.name + (p.isMe && myName ? " (you)" : ""); });
   const rb=$("#refresh"); if(rb) rb.onclick=()=>{ sheetRows=null; renderProgress(); };
   renderCal(people, studyDays(people));
@@ -1016,11 +1099,12 @@ let calYM = null;
 function studyDays(people){
   const sets = people.map(()=>new Set());
   const at = (who,t) => { t=+t||0; if(t<=0) return; const i=people.findIndex(p=>nameKey(p.name)===nameKey(who)); if(i>=0) sets[i].add(dayKey(t)); };
-  for(const r of sheetRows||[]) at(r.who, new Date(r.when));
+  // "Covered in class" marks (cov-/unc-) aren't study, so they don't light up a day.
+  for(const r of sheetRows||[]) if(!COV_RE.test(r.item)) at(r.who, new Date(r.when));
   // this device: scores not sent yet, and lesson finish times saved locally
   const me = people.find(p=>p.isMe);
   if(me){
-    for(const e of loadPending()) if(!e.who || nameKey(e.who)===nameKey(myName)) at(me.name, e.at);
+    for(const e of loadPending()) if((!e.who || nameKey(e.who)===nameKey(myName)) && !COV_RE.test(e.item)) at(me.name, e.at);
     for(const x of Object.values(state.lessons)) at(me.name, x.at);
   }
   return sets;

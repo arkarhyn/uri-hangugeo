@@ -45,7 +45,33 @@ for (const L of LESSONS) {
   if (!ID.test(L.id || '')) bad(L, `id "${L.id}" must match ${ID}`);
   if (ids.has(L.id)) bad(L, 'duplicate id'); ids.add(L.id);
   for (const f of ['ko', 'title', 'blurb', 'after']) if (typeof L[f] !== 'string' || !L[f]) bad(L, `missing ${f}`);
-  for (const f of ['src', 'goals', 'slides', 'vocab', 'ex', 'plan', 'talk']) if (!Array.isArray(L[f]) || !L[f].length) bad(L, `missing ${f}[]`);
+  for (const f of ['src', 'goals', 'slides', 'vocab', 'ex', 'plan', 'talk']) if (!Array.isArray(L[f]) || (!L[f].length && !(f === 'src' && L.unit === 4))) bad(L, `missing ${f}[]`);
+  // Scenarios (unit 4): no new grammar, so src may be empty, but needs[] lists the lessons they build on.
+  if (L.unit === 4) {
+    const byId = Object.fromEntries(LESSONS.map(x => [x.id, x]));
+    if (!Array.isArray(L.needs) || L.needs.length < 2) bad(L, 'scenario needs needs[] with 2 or more lesson ids');
+    else {
+      if (new Set(L.needs).size !== L.needs.length) bad(L, 'needs has a duplicate id');
+      L.needs.forEach(id => { if (!byId[id]) bad(L, `needs "${id}" is not a lesson id`); else if (byId[id].unit === 4) bad(L, `needs "${id}" is a scenario; list lessons only`); });
+    }
+    if (!Array.isArray(L.roles) || !L.roles.length) bad(L, 'scenario needs roles[] (role cards)');
+    if (!L.say || !L.dlg) bad(L, 'scenario needs say[] and dlg');
+  } else if (L.needs !== undefined) bad(L, 'needs is only for scenarios (unit:4)');
+  if (L.roles !== undefined) {
+    (Array.isArray(L.roles) ? L.roles : []).forEach((S, i) => {
+      const tag = `roles ${i + 1}`;
+      if (!S || typeof S.title !== 'string' || !S.title || typeof S.setup !== 'string' || !S.setup) { bad(L, `${tag}: needs title and setup`); return; }
+      markup(L, tag, S.setup);
+      for (const side of ['a', 'b']) {
+        const c = S[side], at = `${tag} card ${side}`;
+        if (!c || typeof c.who !== 'string' || !c.who || typeof c.goal !== 'string' || !c.goal) { bad(L, `${at}: needs who and goal`); continue; }
+        if (!['yo', 'ban'].includes(c.lv)) bad(L, `${at}: lv must be "yo" or "ban"`);
+        if (c.use !== undefined && (!Array.isArray(c.use) || !c.use.every(u => typeof u === 'string' && u))) bad(L, `${at}: use must be an array of strings`);
+        [c.goal, c.secret, ...(c.use || [])].forEach(s => markup(L, at, s));
+      }
+    });
+    if (!Array.isArray(L.roles)) bad(L, 'roles must be an array');
+  }
   (L.src || []).forEach(k => { if (!SRC[k]) bad(L, `src "${k}" is not in SRC`); });
   (L.slides || []).forEach((s, i) => {
     if (!s.h) bad(L, `slide ${i + 1} has no h`);
@@ -159,7 +185,8 @@ for (const L of LESSONS) {
         if (typeof ko === 'string') sentencesOf(ko).forEach(s => {
           const e = end(s);
           if (level === 'yo' && !/(요|죠|니다|니까|시오)$/.test(e) && /\s/.test(e) && !/(씨|님)$/.test(e)) bad(L, `${at}: polite line "${s}" doesn't end in 요 or 니다`);
-          if (level === 'ban' && /(요|죠|니다)$/.test(e)) bad(L, `${at}: 반말 line "${s}" ends like polite speech`);
+          // 여보세요 answers the phone at any level, so a 반말 line may end in it.
+          if (level === 'ban' && /(요|죠|니다)$/.test(e) && !/여보세요$/.test(e)) bad(L, `${at}: 반말 line "${s}" ends like polite speech`);
         });
       });
       const spoke = new Set(lines.map(l => Array.isArray(l) && l[0]));
