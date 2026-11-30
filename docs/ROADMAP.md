@@ -129,7 +129,7 @@ The lesson plan becomes a set of steps you click through like the slides, not a 
 
 How this squares with §5b ("keep it plain"): the glue is fixed, very frequent chunks, which are low risk. The risk is in clever sentences, and the rule against those still stands. The naturalness reviewer carries more weight here than in grammar lessons. Its brief is to flag anything textbook-stiff as well as anything overdone.
 
-Open question: whether the unit sits before or after the unit 2 lessons on the lessons page (it's after, for now).
+Placement: decided 2026-11-29, the unit stays after the unit 2 lessons on the lessons page. The softeners lesson now links HTSK Lesson 35 for -것 같다.
 
 **Clean / As spoken switch: decided yes (2026-11-25), built** on branch `dlg-clean`. Each dialogue keeps a clean textbook version (`dlg.clean`) next to the as-spoken one, and the Dialogue tab has a switch. Done for `past` and `fillers`. Every dialogue written from now on is written twice. `shopping` gets both when it's redone in the natural style. How-to: `docs/LESSONS.md`, "Dialogue".
 

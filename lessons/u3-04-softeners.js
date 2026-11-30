@@ -2,7 +2,7 @@
 LESSONS.push({
   id:"softeners", unit:3, ko:"좀, 그냥, 것 같아요", title:"Taking the edge off",
   blurb:"Soften requests, opinions and refusals the way Koreans do, so you sound friendly instead of blunt.",
-  src:["L41"],
+  src:["L41","L35"],
   goals:["Make a request friendlier with 좀, and know that it isn't \"a little\" there","Say \"kind of\" and \"a bit\" with 좀 and 약간","Play something down with 그냥, and answer \"why?\" with 그냥(요)","Shrug with 뭐 and wave at \"stuff like that\" with 이런 거 and 그런 거","Hedge an opinion with -는/(으)ㄴ/(으)ㄹ 것 같아요"],
   slides:[
     {h:"[좀]: polite in a request, \"kind of\" in a statement", p:"In a request, 좀 isn't \"a little\", it just makes the ask friendlier. Before an adjective it means \"a bit\" and softens the statement.",
