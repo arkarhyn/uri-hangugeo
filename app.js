@@ -239,6 +239,7 @@ document.addEventListener("click", e=>{
 });
 window.addEventListener("hashchange", route);
 function route(){
+  document.body.classList.remove("on-recap");
   const h=(location.hash||"#home").slice(1);
   keyHandler=null; stopPlay();
   if(leaveHook){ const f=leaveHook; leaveHook=null; f(); }
@@ -351,7 +352,7 @@ function gateHTML(L,left,gated){
   </section>`;
 }
 // The Say it and Dialogue tabs show only on lessons that have them.
-const lessonTabs = L => [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["words","Words"],["plan","Lesson plan"]];
+const lessonTabs = L => [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["words","Words"],["recap","Recap"],["plan","Lesson plan"]];
 // fromTab: a tab was clicked. Otherwise a button inside a tab asked for another one (Practice's
 // "Say it in Korean →"); in a session that moves to the matching step instead of leaving it.
 function goTab(L,k,fromTab){
@@ -366,6 +367,7 @@ function showTab(L){
   if(lessonTab!=="session" && !lessonTabs(L).some(([k])=>k===lessonTab)) lessonTab="slides";
   $$(".tabs button").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===(lessonTab==="session"?"plan":lessonTab)));
   const pane=$("#pane");
+  document.body.classList.toggle("on-recap", lessonTab==="recap");
   if(lessonTab==="session") renderSession(L,pane);
   else if(lessonTab==="slides") renderSlides(L,pane);
   else if(lessonTab==="practice") renderPractice(L,pane);
@@ -373,6 +375,7 @@ function showTab(L){
   else if(lessonTab==="dlg") renderDlgTab(L,pane);
   else if(lessonTab==="roles") renderRoles(L,pane);
   else if(lessonTab==="words") renderWords(L,pane);
+  else if(lessonTab==="recap") renderRecap(L,pane);
   else renderPlan(L,pane);
 }
 function slideHTML(s){
@@ -423,6 +426,33 @@ function renderWords(L,pane){
   $$(".fc-face",pane).forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("flipped"));
   $("#shuf").onclick=()=>{ L.vocab=shuffle(L.vocab.slice()); renderWords(L,pane); };
   $("#flipall").onclick=()=>{ const any=$$(".fc:not(.flipped)",pane).length; $$(".fc",pane).forEach(c=>c.classList.toggle("flipped", !!any)); };
+}
+// One-screen recap, derived from the lesson's own data. Optional L.recap={rules:[...], ex:[[ko,en],...]} overrides
+// the goals list and the sentences. Prints alone on one page (see @media print).
+function renderRecap(L,pane){
+  const R=L.recap||{}, sl=L.slides||[];
+  const rules=R.rules||L.goals||[];
+  const chains=[], seen=new Set();
+  sl.forEach(s=>(s.steps||[]).forEach(c=>{ const k=c.join("|"); if(!seen.has(k)){ seen.add(k); chains.push(c); } }));
+  const tabs=sl.filter(s=>s.t).slice(0,2).map(s=>s.t);
+  const fromSay=!R.ex && L.say && L.say.length;
+  const ex=(R.ex || (fromSay ? L.say.map(x=>[x.ko,x.en]) : [].concat(...sl.map(s=>s.ex||[])))).slice(0,5);
+  const tbl=t=>`<div class="tw"><table><thead><tr>${t[0].map(c=>`<th>${hl(c)}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r=>`<tr>${r.map(c=>`<td class="ko">${hl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const chain=c=>`<div class="chain">${c.map((x,j)=>(j?`<span class="arr" aria-label="becomes"></span>`:"")+`<span class="stp ko${j===c.length-1?" fin":""}">${hl(x)}</span>`).join("")}</div>`;
+  pane.innerHTML=`<article class="recap" id="recap">
+    <div class="rchead"><div><span class="ko rcko">${esc(L.ko)}</span> <strong>${esc(L.title)}</strong></div>
+      <button class="btn rcprint" id="rcprint">Print</button></div>
+    <div class="rcgrid">
+      <div class="rccol">
+        ${rules.length?`<h3>${R.rules?"Rules":"You can"}</h3><ul class="rcl">${rules.map(g=>`<li>${hl(g)}</li>`).join("")}</ul>`:""}
+        ${chains.length?`<h3>How it changes</h3><div class="rcsteps">${chains.map(chain).join("")}</div>`:""}
+      </div>
+      <div class="rccol">
+        ${tabs.map(tbl).join("")}
+      </div>
+    </div>
+    ${ex.length?`<h3>${fromSay?"Five sentences":"Examples"}</h3><div class="exs rcex">${ex.map(([k,e])=>`<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div></div>`).join("")}</div>`:""}</article>`;
+  $("#rcprint",pane).onclick=()=>window.print();
 }
 function renderPlan(L,pane){
   const total=L.plan.reduce((s,p)=>s+(+p[0]),0);

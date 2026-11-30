@@ -374,3 +374,33 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--ink-
 .rsecret p{margin:8px 0 0;background:var(--warn-soft);border-left:3px solid var(--r-e);padding:8px 12px;border-radius:0 var(--r) var(--r) 0}
 .rhow{font-size:15px;max-width:70ch}
 .gate.open.early summary{color:var(--mark)}
+
+/* Recap card: one screen, one printed page */
+.recap{border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;font-size:14px}
+.rchead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.rcko{font-family:var(--f-display);font-size:1.4em;font-weight:700;margin-right:8px}
+.rcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;align-items:start}
+.recap h3{margin:12px 0 6px;font:700 11px/1.4 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.rcl{margin:0;padding-left:18px;color:var(--ink-2)}
+.rcl li{margin:1px 0}
+.rcsteps{display:grid;gap:6px}
+.recap .chain{gap:6px}
+.recap .stp{font-size:1.05em;padding:2px 8px}
+.recap .tw{margin-bottom:8px}
+.recap table{font-size:.92em}
+.recap th,.recap td{padding:3px 8px}
+.recap .exs{gap:5px}
+.recap .ex .k1{font-size:1.05em}
+@media (max-width:860px){.rcgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.recap{padding:12px}.recap .stp{font-size:1.15em}}
+@media print{
+  @page{size:letter portrait;margin:12mm}
+  body.on-recap header,body.on-recap footer,body.on-recap .crumb,body.on-recap .lhead,body.on-recap .covrow,body.on-recap .gate,body.on-recap .tabs,.rcprint{display:none!important}
+  .recap{border:0;padding:0;font-size:11.5px;break-inside:avoid}
+  .rcgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+.recap .rcex{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px}
+@media (max-width:860px){.recap .rcex{grid-template-columns:minmax(0,1fr)}}
+
+/* The card carries the title, so the big lesson heading steps aside on this tab. */
+body.on-recap .lhead{display:none}

@@ -158,6 +158,16 @@ roles:[
 - Plan rows are Warm-up, Teach, Dialogue, Say it, **Role cards**, Check. Session mode opens the Role cards tab on the "Role cards" step.
 - Grammar: highlight only what the `needs` lessons teach, and use nothing beyond them, unit 1, the past and 반말.
 
+### Recap card (optional)
+
+Every lesson gets a Recap tab with no extra data: the title, the goals as a "You can" list, every `steps` chain, the first two slide tables, and the first 5 Say-it sentences (or the first 5 slide examples if there is no `say`). It prints on one page with the Print button. To override the derived parts, add:
+
+```js
+recap:{ rules:["Short rule, with [markup]."], ex:[["한국어 문장","English"], ...] }  // both optional
+```
+
+`rules` replaces the goals list (and the heading becomes "Rules"). `ex` replaces the sentences (at most 5 are shown). Chains and tables always come from the slides.
+
 ## Conventions
 
 - Refer back to earlier lessons by name: "Review 2" for unit 1 lessons, "the linking lesson" for unit 2.
