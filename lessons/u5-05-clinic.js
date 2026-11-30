@@ -1,7 +1,7 @@
 "use strict";
 /* ---- Topics: everyday words in context, met again and again ---- */
 LESSONS.push({
-  id:"clinic", unit:5, ko:"병원하고 약국", title:"Clinic and pharmacy",
+  id:"clinic", unit:5, ko:"병원에서", title:"At the clinic",
   blurb:"Feeling sick and seeing the doctor at a small neighbourhood clinic, then picking up medicine at the pharmacy, learned as words you meet again and again.",
   uses:["itda","past","because","must","requests","banmal"],
   src:[],
