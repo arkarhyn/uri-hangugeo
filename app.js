@@ -441,6 +441,8 @@ function noteHTML(n){
 function renderSlides(L,pane){
   const rec=lessonRec(L.id); if(!rec.at){ rec.at=Date.now(); save(); }
   let i=Math.min(slideIdx[L.id]||0, L.slides.length-1);
+  // The last slide leads to the next tab in this lesson's order (Passage for a topic, Practice for grammar).
+  const tabs=lessonTabs(L), after=tabs[tabs.findIndex(([k])=>k==="slides")+1]||["practice","Practice"];
   pane.innerHTML = `<ul class="goals">${L.goals.map(g=>`<li>${hl(g)}</li>`).join("")}</ul>
     <section class="slide" id="slide" aria-live="polite"></section>
     <div class="snav">
@@ -454,11 +456,11 @@ function renderSlides(L,pane){
     $("#dots").innerHTML = L.slides.map((_,j)=>`<button aria-label="Slide ${j+1}" aria-current="${j===i}" data-j="${j}"></button>`).join("");
     $$("#dots button").forEach(b=>b.onclick=()=>{ i=+b.dataset.j; draw(); });
     $("#prev").disabled = i===0;
-    $("#next").textContent = i===L.slides.length-1 ? "Go to practice →" : "Next →";
+    $("#next").textContent = i===L.slides.length-1 ? `Go to ${after[1].toLowerCase()} →` : "Next →";
     if(i===L.slides.length-1 && !rec.slides){ rec.slides=true; rec.at=Date.now(); save(); logEvent("slides", L.id, 0, 0); }
   };
   $("#prev").onclick=()=>{ if(i>0){ i--; draw(); } };
-  $("#next").onclick=()=>{ if(i<L.slides.length-1){ i++; draw(); } else goTab(L,"practice"); };
+  $("#next").onclick=()=>{ if(i<L.slides.length-1){ i++; draw(); } else goTab(L,after[0]); };
   $("#fs").onclick=()=>{ const el=$("#slide"); if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast("Full screen isn't available here.")); else toast("Full screen isn't available here."); };
   keyHandler=e=>{ if(e.key==="ArrowRight"){ if(i<L.slides.length-1){ i++; draw(); } } else if(e.key==="ArrowLeft"){ if(i>0){ i--; draw(); } } };
   draw();
