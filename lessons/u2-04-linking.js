@@ -107,6 +107,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, polite first. Name the link word you used (-고, -지만 or -아서) before you reveal, then try a few in 반말."],
     ["4","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["한국어 공부는 어때요?","How's studying Korean going?"],["어제 왜 늦게 잤어요?","Why did you go to bed late last night?"],["이 식당 어때요?","How's this restaurant?"]],
+  talk:[
+    ["한국어 공부는 어때요?","How's studying Korean going?","재미있지만 어려워요.","It's fun, but it's hard.","매일 공부해요?","Do you study every day?"],
+    ["어제 왜 늦게 잤어요?","Why did you go to bed late last night?","영화를 봐서 늦게 잤어요.","I watched a movie, so I went to bed late.","무슨 영화를 봤어요?","What movie did you watch?"],
+    ["이 식당 어때요?","How's this restaurant?","음식이 맛있고 싸요.","The food is tasty and cheap.","자주 와요?","Do you come often?"],
+    ["오늘 날씨가 어때요?","How's the weather today?","맑지만 추워요.","It's sunny, but cold.","내일 비가 올까요?","Do you think it will rain tomorrow?"],
+    ["오늘 왜 피곤해요?","Why are you tired today?","어제 일이 많아서 피곤해요.","I had a lot of work yesterday, so I'm tired.","오늘은 일찍 잘 거예요?","Will you go to bed early today?"],
+    ["주말에 보통 뭐 해요?","What do you usually do on the weekend?","늦게 일어나고 친구를 만나요.","I get up late and meet friends.","어디에서 만나요?","Where do you meet?"],
+    ["요즘 일이 어때요?","How's work these days?","힘들지만 재미있어요.","It's hard, but fun.","몇 시에 일이 끝나요?","What time does work finish?"],
+    ["왜 한국어를 배워요?","Why are you learning Korean?","드라마가 재미있고 음식도 맛있어서 배워요.","The dramas are fun and the food is good too, so I'm learning it.","무슨 드라마를 좋아해요?","What dramas do you like?"]
+  ],
   after:"HTSK Lesson 17 covers -고, Lesson 47 covers -지만, and Lesson 37 covers -아서/어서."
 });

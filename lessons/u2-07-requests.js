@@ -105,6 +105,15 @@ LESSONS.push({
     ["4","Say it","Say it tab. Give each answer as a short order to your partner, who has to act it out (앉아! 늦지 마!). Then try the polite version."],
     ["4","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은, and the site plays the staff. Swap and go again."]
   ],
-  talk:[["한국어로 천천히 말해 주세요.","Please speak slowly in Korean."],["걱정하지 마세요. 괜찮아요.","Don't worry. It's fine."],["다시 한번 말해 주세요.","Please say that one more time."]],
+  talk:[
+    ["상대방이 너무 빨리 말해요. 뭐라고 말해요?","The other person is talking too fast. What do you say?","천천히 말해 주세요.","Please speak slowly.","이제 이해해요?","Do you understand now?"],
+    ["친구가 시험 때문에 걱정해요. 뭐라고 말해요?","Your friend is worried about a test. What do you say?","걱정하지 마세요. 괜찮아요.","Don't worry. It's fine.","시험이 언제예요?","When is the test?"],
+    ["전화로 약속 시간을 못 들었어요. 뭐라고 말해요?","You didn't catch the meeting time on the phone. What do you say?","죄송해요, 다시 한번 말해 주세요.","Sorry, please say it one more time.","그럼 내일 몇 시에 만나요?","Then what time do we meet tomorrow?"],
+    ["식당에서 뭘 부탁해요?","What do you ask for at a restaurant?","물 좀 주세요. 그리고 메뉴판 좀 보여 주세요.","Water, please. And please show me the menu.","보통 뭐 주문해요?","What do you usually order?"],
+    ["택시에서 뭐라고 말해요?","What do you say in a taxi?","여기서 세워 주세요.","Please stop here.","얼마예요?","How much is it?"],
+    ["친구가 아파요. 뭐라고 말해요?","Your friend is sick. What do you say?","일하지 마세요. 집에서 쉬세요.","Don't work. Rest at home.","약도 먹었어요?","Did you take medicine too?"],
+    ["친구가 우리 집에 와요. 뭐라고 말해요?","A friend is coming to your place. What do you say?","어서 오세요. 여기 앉으세요. 커피 드세요.","Welcome. Please sit here. Have some coffee.","커피 마실까요, 차 마실까요?","Shall we have coffee or tea?"],
+    ["수업에서 선생님이 뭐라고 말해요?","What does the teacher say in class?","책 보세요. 따라 하세요. 휴대폰 보지 마세요.","Look at your book. Repeat after me. Don't look at your phone.","숙제도 있어요?","Is there homework too?"]
+  ],
   after:"HTSK Lesson 40 covers commands, including negative ones, and Lesson 41 covers -아/어 주다."
 });

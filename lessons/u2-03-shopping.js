@@ -110,6 +110,15 @@ LESSONS.push({
     ["4","Check","Practice tab."],
     ["4","Say it","Say it tab, polite first, as if you were at the counter. Then try a few in 반말, as if shopping with a friend."]
   ],
-  talk:[["이거 얼마예요?","How much is this?"],["뭐 마실 거예요?","What are you going to drink?"],["카드 돼요?","Do you take card?"]],
+  talk:[
+    ["이거 얼마예요?","How much is this?","오천 원이에요.","It's 5,000 won.","저거는 얼마예요?","How much is that one?"],
+    ["뭐 마실 거예요?","What are you going to drink?","아이스 아메리카노 한 잔 주세요.","One iced americano, please.","케이크도 먹을 거예요?","Will you have cake too?"],
+    ["카드 돼요?","Do you take card?","네, 돼요. 카드로 할게요.","Yes, we do. I'll pay by card.","여기에서 먹을 거예요?","Will you eat here?"],
+    ["커피 한 잔에 얼마예요?","How much is one cup of coffee?","사천 오백 원이에요.","It's 4,500 won.","두 잔은 얼마예요?","How much for two cups?"],
+    ["여기 뭐가 맛있어요?","What's good here?","비빔밥이 맛있어요. 비빔밥 하나 주세요.","The bibimbap is good. One bibimbap, please.","음료수도 마실 거예요?","Will you have a drink too?"],
+    ["여기서 먹을 거예요, 포장할 거예요?","Will you eat here or take it to go?","포장해 주세요.","To go, please.","몇 개 포장할 거예요?","How many will you take?"],
+    ["시장에서 뭐 샀어요?","What did you buy at the market?","사과하고 우유를 샀어요. 많이 샀어요.","I bought apples and milk. I bought a lot.","비쌌어요?","Was it expensive?"],
+    ["오늘 뭐 살 거예요?","What are you going to buy today?","과일을 살 거예요. 사과 세 개 주세요.","I'm going to buy fruit. Three apples, please.","다 얼마예요?","How much is it all together?"]
+  ],
   after:"HTSK Lesson 41 covers 주다 and -아/어 주다, and Lesson 40 covers -세요 requests."
 });

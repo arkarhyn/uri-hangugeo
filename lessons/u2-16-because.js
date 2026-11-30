@@ -110,6 +110,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Decide whether the second half is a request or a suggestion before you reveal, then try a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["오늘 날씨가 좋으니까 뭐 할까요?","The weather's nice today, so what shall we do?"],["내일 휴가니까 오늘 뭐 하고 싶어요?","You're off tomorrow, so what do you want to do today?"],["배고프니까 뭐 먹을까요?","I'm hungry, so what shall we eat?"]],
+  talk:[
+    ["오늘 날씨가 좋으니까 뭐 할까요?","The weather's nice today, so what shall we do?","날씨가 좋으니까 공원에 가요.","The weather's nice, so let's go to the park.","공원에서 뭐 할까요?","What shall we do at the park?"],
+    ["내일 휴가니까 오늘 뭐 하고 싶어요?","You're off tomorrow, so what do you want to do today?","내일 휴가니까 오늘 밤에 영화를 보고 싶어요.","I'm off tomorrow, so I want to watch a movie tonight.","무슨 영화를 볼까요?","What movie shall we watch?"],
+    ["배고프니까 뭐 먹을까요?","I'm hungry, so what shall we eat?","배고프니까 라면을 먹어요.","We're hungry, so let's have ramyeon.","어디에서 먹을까요?","Where shall we eat?"],
+    ["오늘 비가 오니까 뭐 할까요?","It's raining today, so what shall we do?","비가 오니까 집에 있어요.","It's raining, so let's stay home.","집에서 뭐 할까요?","What shall we do at home?"],
+    ["너무 더우니까 뭐 마실까요?","It's so hot, so what shall we drink?","더우니까 아이스 커피를 마셔요.","It's hot, so let's have iced coffee.","카페에 갈까요?","Shall we go to a cafe?"],
+    ["오늘 바쁘니까 언제 만날까요?","I'm busy today, so when shall we meet?","오늘은 바쁘니까 내일 만나요.","I'm busy today, so let's meet tomorrow.","내일 몇 시에 만날까요?","What time shall we meet tomorrow?"],
+    ["주말이니까 어디에 갈까요?","It's the weekend, so where shall we go?","사람이 많으니까 집에서 쉬어요.","There are lots of people, so let's rest at home.","집에서 뭐 해요?","What do you do at home?"],
+    ["어제 일이 많았으니까 오늘 뭐 하고 싶어요?","You had a lot of work yesterday, so what do you want to do today?","어제 일을 많이 했으니까 오늘은 쉬고 싶어요.","I worked a lot yesterday, so I want to rest today.","집에서 뭐 하고 싶어요?","What do you want to do at home?"]
+  ],
   after:"HTSK Lesson 81 covers -(으)니까 and how it differs from -아서/어서, which is in Lesson 37."
 });

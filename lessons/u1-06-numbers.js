@@ -91,6 +91,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Say each number out loud before you reveal the answer, then try a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 지은, the other the front desk. Swap and go again."]
   ],
-  talk:[["생일이 언제예요?","When is your birthday?"],["전화번호가 뭐예요?","What is your phone number?"],["몇 층에 살아요?","Which floor do you live on?"]],
+  talk:[
+    ["생일이 언제예요?","When is your birthday?","삼월 십오 일이에요.","It's March 15.","생일에 뭐 해요?","What do you do on your birthday?"],
+    ["전화번호가 뭐예요?","What is your phone number?","공일공에 일이삼사에 오육칠팔이에요.","It's 010-1234-5678.","회사 번호예요?","Is that your work number?"],
+    ["몇 층에 살아요?","Which floor do you live on?","십이 층에 살아요.","I live on the 12th floor.","엘리베이터가 있어요?","Is there an elevator?"],
+    ["오늘이 며칠이에요?","What's the date today?","십일월 이십구 일이에요.","It's November 29.","오늘 바빠요?","Are you busy today?"],
+    ["이 가방은 얼마예요?","How much is this bag?","오만 원이에요.","It's 50,000 won.","카드로 계산해요?","Will you pay by card?"],
+    ["아침에 몇 시에 일어나요?","What time do you get up in the morning?","일곱 시에 일어나요.","I get up at seven.","일찍 일어나요?","Do you get up early?"],
+    ["몇 번 버스를 타요?","Which number bus do you take?","오 번 버스를 타요.","I take bus number 5.","버스가 자주 와요?","Does the bus come often?"],
+    ["휴가가 언제예요?","When is your vacation?","팔월 십오 일이에요. 아침 일곱 시 비행기예요.","It's August 15. My flight is at seven in the morning.","어디에 가요?","Where are you going?"]
+  ],
   after:"HTSK Lesson 10 (numbers) and Lesson 11 (time words, and which system goes with each)."
 });

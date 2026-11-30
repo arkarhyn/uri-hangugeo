@@ -109,6 +109,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Before you reveal, say which action happens first, then try a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["자기 전에 보통 뭐 해요?","What do you usually do before bed?"],["일어난 후에 제일 먼저 뭐 해요?","What's the first thing you do after you get up?"],["오늘 저녁 먹은 후에 뭐 할 거예요?","What are you going to do after dinner today?"]],
+  talk:[
+    ["자기 전에 보통 뭐 해요?","What do you usually do before bed?","자기 전에 책을 읽어요.","I read before going to bed.","무슨 책을 읽어요?","What do you read?"],
+    ["일어난 후에 제일 먼저 뭐 해요?","What's the first thing you do after you get up?","일어난 후에 물을 마셔요.","After I get up, I drink water.","아침도 먹어요?","Do you eat breakfast too?"],
+    ["오늘 저녁 먹은 후에 뭐 할 거예요?","What are you going to do after dinner today?","저녁 먹은 후에 운동할 거예요.","I'm going to exercise after dinner.","어디에서 운동해요?","Where do you exercise?"],
+    ["밥 먹기 전에 뭐 해요?","What do you do before you eat?","밥 먹기 전에 손을 씻어요.","I wash my hands before I eat.","요리도 해요?","Do you cook too?"],
+    ["집에서 나가기 전에 뭐 해요?","What do you do before you leave home?","나가기 전에 커피를 마셔요.","Before I leave, I have coffee.","몇 시에 나가요?","What time do you leave?"],
+    ["일이 끝난 후에 보통 뭐 해요?","What do you usually do after work?","일이 끝난 후에 집에 가요.","After work I go home.","집에서 뭐 해요?","What do you do at home?"],
+    ["한국에 가기 전에 뭐 하고 싶어요?","What do you want to do before you go to Korea?","한국에 가기 전에 한국어를 더 공부하고 싶어요.","Before I go to Korea, I want to study more Korean.","언제 가고 싶어요?","When do you want to go?"],
+    ["여행 가기 전에 뭐 해요?","What do you do before a trip?","여행 가기 전에 호텔을 예약해요. 여행한 후에 사진을 봐요.","Before a trip, I book a hotel. After the trip, I look at the photos.","호텔을 어디에서 예약해요?","Where do you book hotels?"]
+  ],
   after:"HTSK Lesson 24 covers 전 and 후 with verbs and amounts of time."
 });

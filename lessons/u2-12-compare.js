@@ -104,6 +104,15 @@ LESSONS.push({
     ["5","Check","Practice tab."],
     ["5","Say it","Say it tab, polite first. Check that 보다 lands on the thing being beaten, then try a few in 반말."]
   ],
-  talk:[["커피하고 차 중에서 뭐가 더 좋아요?","Which do you prefer, coffee or tea?"],["한국 음식 중에서 뭐가 제일 맛있어요?","What's the tastiest Korean food?"],["한국어가 영어보다 어려워요?","Is Korean harder than English?"]],
+  talk:[
+    ["커피하고 차 중에서 뭐가 더 좋아요?","Which do you prefer, coffee or tea?","저는 커피가 차보다 더 좋아요.","I like coffee more than tea.","하루에 몇 잔 마셔요?","How many cups a day do you have?"],
+    ["한국 음식 중에서 뭐가 제일 맛있어요?","What's the tastiest Korean food?","불고기가 제일 맛있어요.","Bulgogi is the tastiest.","그 음식을 자주 먹어요?","Do you eat it often?"],
+    ["한국어가 영어보다 어려워요?","Is Korean harder than English?","네, 한국어가 영어보다 더 어려워요.","Yes, Korean is harder than English.","뭐가 제일 어려워요?","What's the hardest part?"],
+    ["월요일하고 금요일 중에서 언제가 더 좋아요?","Which do you like more, Monday or Friday?","금요일이 월요일보다 더 좋아요.","I like Friday more than Monday.","금요일에 뭐 해요?","What do you do on Fridays?"],
+    ["지하철하고 버스 중에서 뭐가 더 빨라요?","Which is faster, the subway or the bus?","지하철이 버스보다 더 빨라요.","The subway is faster than the bus.","보통 뭘 타요?","What do you usually take?"],
+    ["하루 중에서 언제가 제일 좋아요?","What's your favorite time of day?","저녁이 제일 좋아요. 저녁에는 편하게 쉬어요.","Evening is the best. I relax in the evening.","저녁에 보통 뭐 해요?","What do you usually do in the evening?"],
+    ["여름하고 겨울 중에서 뭐가 더 좋아요?","Which do you like more, summer or winter?","여름이 겨울보다 더 좋아요. 겨울은 너무 추워요.","I like summer more than winter. Winter is too cold.","여름에 보통 뭐 해요?","What do you usually do in summer?"],
+    ["집 밥하고 식당 밥 중에서 뭐가 더 좋아요?","Which do you like more, home cooking or restaurant food?","집 밥이 더 좋아요. 식당 밥보다 싸고 맛있어요.","I like home cooking more. It's cheaper and tastier than restaurant food.","요리를 자주 해요?","Do you cook often?"]
+  ],
   after:"HTSK Lesson 19 covers 더, 보다, 덜, and 가장/제일."
 });

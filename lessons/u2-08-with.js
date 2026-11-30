@@ -105,6 +105,15 @@ LESSONS.push({
     ["4","Say it","Say it tab. Add the name of someone real to each sentence (동생이랑… becomes 지은이랑…) and say it again."],
     ["4","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["주말에 누구랑 시간을 보냈어요?","Who did you spend the weekend with?"],["오늘 누구한테 문자를 보냈어요?","Who did you text today?"],["누구하고 같이 살아요?","Who do you live with?"]],
+  talk:[
+    ["누구하고 같이 살아요?","Who do you live with?","가족하고 같이 살아요.","I live with my family.","형제가 있어요?","Do you have siblings?"],
+    ["주말에 누구랑 시간을 보냈어요?","Who did you spend the weekend with?","친구랑 영화를 봤어요.","I watched a movie with a friend.","어디에서 봤어요?","Where did you watch it?"],
+    ["오늘 누구한테 문자를 보냈어요?","Who did you text today?","엄마한테 보냈어요.","I texted my mom.","답장이 왔어요?","Did she reply?"],
+    ["저녁은 누구하고 먹어요?","Who do you eat dinner with?","회사 친구하고 먹어요.","I eat with a friend from work.","어디에서 먹어요?","Where do you eat?"],
+    ["오늘 누구한테 전화했어요?","Who did you call today?","동생한테 전화했어요.","I called my younger sibling.","무슨 일이 있었어요?","Did something happen?"],
+    ["생일 선물은 누구한테 받았어요?","Who did you get a birthday present from?","언니한테서 받았어요.","I got it from my older sister.","뭘 받았어요?","What did you get?"],
+    ["한국어는 누구한테 배워요?","Who do you learn Korean from?","친구한테 배워요. 책으로도 공부해요.","I learn from a friend. I also study with books.","친구는 한국 사람이에요?","Is your friend Korean?"],
+    ["주말에 누구하고 뭐 했어요?","Who were you with and what did you do on the weekend?","친구랑 영화를 보고 엄마한테 전화했어요.","I watched a movie with a friend and called my mom.","영화 어땠어요?","How was the movie?"]
+  ],
   after:"HTSK Lesson 13 covers 와/과, (이)랑, 하고, 에게/한테/께 and more."
 });

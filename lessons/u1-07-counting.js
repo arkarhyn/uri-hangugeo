@@ -93,6 +93,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Say each counter out loud, then try a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["몇 살이에요?","How old are you?"],["지금 몇 시예요?","What time is it now?"],["고양이가 몇 마리 있어요?","How many cats do you have?"]],
+  talk:[
+    ["몇 살이에요?","How old are you?","스물다섯 살이에요.","I'm 25.","형제가 있어요?","Do you have siblings?"],
+    ["지금 몇 시예요?","What time is it now?","세 시 십 분이에요.","It's 3:10.","점심 먹었어요?","Did you have lunch?"],
+    ["고양이가 몇 마리 있어요?","How many cats do you have?","한 마리 있어요.","I have one.","강아지도 있어요?","Do you have a dog too?"],
+    ["가족이 몇 명이에요?","How many people are in your family?","네 명이에요. 부모님, 동생, 저예요.","Four. My parents, my younger sibling, and me.","동생은 몇 살이에요?","How old is your younger sibling?"],
+    ["커피를 하루에 몇 잔 마셔요?","How many cups of coffee do you drink a day?","두 잔 마셔요. 아침에 한 잔, 오후에 한 잔이에요.","Two. One in the morning, one in the afternoon.","커피는 얼마예요?","How much is the coffee?"],
+    ["지난달에 책을 몇 권 읽었어요?","How many books did you read last month?","세 권 읽었어요.","I read three.","무슨 책이에요?","What kind of books?"],
+    ["보통 몇 시에 자요?","What time do you usually go to bed?","열한 시 반에 자요. 그리고 일곱 시에 일어나요.","I go to bed at 11:30. And I get up at seven.","주말에도 그래요?","Is it the same on weekends?"],
+    ["카페에서 보통 뭐 시켜요?","What do you usually order at a cafe?","아메리카노 두 잔하고 케이크 한 개 시켜요.","I order two Americanos and one cake.","케이크도 자주 먹어요?","Do you eat cake often too?"]
+  ],
   after:"HTSK Lesson 10 lists the common counters, and Lesson 11 covers time."
 });

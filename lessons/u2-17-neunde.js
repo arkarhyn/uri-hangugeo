@@ -113,6 +113,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, polite first. Decide verb or adjective before you reveal, then try a few in 반말."],
     ["5","Dialogue","Listen first and answer the questions, then Role-play it. Swap parts and go again."]
   ],
-  talk:[["오늘 날씨가 좋은데 뭐 할까요?","The weather's nice today. What shall we do?"],["한국어 공부는 재미있는데 뭐가 어려워요?","Studying Korean is fun, but what's hard about it?"],["주말에 시간이 있는데 어디에 갈까요?","I have time this weekend. Where shall we go?"]],
+  talk:[
+    ["오늘 날씨가 좋은데 뭐 할까요?","The weather's nice today. What shall we do?","날씨가 좋은데 산책해요.","The weather's nice, so let's take a walk.","어디에서 할까요?","Where shall we do it?"],
+    ["한국어가 재미있는데 발음은 어때요?","Korean is fun. How's the pronunciation?","재미있는데 발음이 어려워요.","It's fun, but pronunciation is hard.","문법도 어려워요?","Is grammar hard too?"],
+    ["주말에 시간이 있는데 어디에 갈까요?","I have time this weekend. Where shall we go?","시간이 있는데 영화 보러 가요.","I have time, so let's go see a movie.","무슨 영화를 볼까요?","What movie shall we see?"],
+    ["배가 고픈데 뭐 먹을까요?","I'm hungry. What shall we eat?","배가 고픈데 김치찌개를 먹어요.","I'm hungry, so let's have kimchi stew.","어디에서 먹을까요?","Where shall we eat?"],
+    ["이 식당은 맛있는데 비싸요?","This restaurant is tasty. Is it expensive?","맛있는데 조금 비싸요.","It's tasty, but a bit expensive.","그래도 자주 가요?","Do you still go often?"],
+    ["커피를 좋아하는데 차도 좋아해요?","You like coffee. Do you like tea too?","커피는 좋아하는데 차는 안 좋아해요.","I like coffee, but I don't like tea.","커피를 하루에 몇 잔 마셔요?","How many cups of coffee a day do you have?"],
+    ["어제 날씨가 좋았는데 뭐 했어요?","The weather was nice yesterday. What did you do?","날씨가 좋았는데 공원에 갔어요.","The weather was nice, so I went to the park.","공원에서 뭐 했어요?","What did you do at the park?"],
+    ["지금 시간이 있는데 같이 커피 마실까요?","I have time now. Shall we have coffee together?","좋아요. 저도 시간이 있는데 어디에 갈까요?","Sure. I have time too. Where shall we go?","근처에 카페가 있어요?","Is there a cafe nearby?"]
+  ],
   after:"HTSK Lesson 76 covers -는데 and -(으)ㄴ데, and how they differ from 는 데 with a space, which is about a place."
 });

@@ -124,6 +124,15 @@ LESSONS.push({
     ["5","Check","Practice tab."],
     ["5","Say it","Say it tab, polite first. Say each ㅡ sentence slowly, pointing at the syllable that decides 아 or 어, then try a few in 반말."]
   ],
-  talk:[["요즘 바빠요?","Are you busy these days?"],["어디가 아파요?","Where does it hurt?"],["주말에 누구하고 놀았어요?","Who did you hang out with on the weekend?"]],
+  talk:[
+    ["요즘 바빠요?","Are you busy these days?","네, 많이 바빠요.","Yes, very busy.","일이 많아요?","Do you have a lot of work?"],
+    ["어디가 아파요?","Where does it hurt?","머리가 아파요.","I have a headache.","약 먹었어요?","Did you take medicine?"],
+    ["주말에 누구하고 놀았어요?","Who did you hang out with on the weekend?","친구하고 놀았어요.","I hung out with a friend.","어디에서 놀았어요?","Where did you hang out?"],
+    ["오늘 기분이 어때요?","How are you feeling today?","기뻐요. 오늘 일이 없어요.","I'm happy. I have no work today.","그럼 뭐 할 거예요?","Then what will you do?"],
+    ["어디에 사세요?","Where do you live?","서울에 살아요.","I live in Seoul.","거기 어때요?","How is it there?"],
+    ["가끔 뭐 만들어요?","What do you make sometimes?","가끔 김밥을 만들어요.","Sometimes I make gimbap.","맛있어요?","Is it tasty?"],
+    ["어제 뭐 썼어요?","What did you write yesterday?","일기를 썼어요.","I wrote in my diary.","매일 일기를 써요?","Do you write in your diary every day?"],
+    ["지난 주말에 바빴어요?","Were you busy last weekend?","토요일에는 바빠서 못 놀았어요. 일요일에는 아파서 집에 있었어요.","I was busy on Saturday, so I couldn't hang out. On Sunday I was sick, so I stayed home.","지금은 괜찮아요?","Are you okay now?"]
+  ],
   after:"HTSK Lesson 7 covers all the irregular groups at once. Read the ㅡ and ㄹ sections first."
 });

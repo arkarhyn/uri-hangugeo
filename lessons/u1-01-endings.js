@@ -97,6 +97,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Do the 합니다 sentences twice, once in 합니다 and once in 해요."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 선생님, the other 민수. Swap and go again."]
   ],
-  talk:[["오늘 뭐 해요?","What are you doing today?"],["커피를 마셔요?","Do you drink coffee?"],["어디에 살아요?","Where do you live?"]],
+  talk:[
+    ["오늘 뭐 해요?","What are you doing today?","일해요. 저녁에 쉬어요.","I'm working. I'll rest in the evening.","내일도 일해요?","Do you work tomorrow too?"],
+    ["커피를 마셔요?","Do you drink coffee?","네, 아침에 마셔요.","Yes, I drink it in the morning.","차도 마셔요?","Do you drink tea too?"],
+    ["어디에 살아요?","Where do you live?","서울에 살아요.","I live in Seoul.","거기가 좋아요?","Is it nice there?"],
+    ["이름이 뭐예요?","What is your name?","이름은 민수예요.","My name is Minsu.","어느 나라 사람이에요?","What country are you from?"],
+    ["직업이 뭐예요?","What do you do for work?","학생이에요.","I'm a student.","무슨 공부를 해요?","What do you study?"],
+    ["점심에 뭐 먹어요?","What do you eat for lunch?","보통 김밥을 먹어요.","I usually eat gimbap.","매일 그래요?","Every day?"],
+    ["주말에 뭐 해요?","What do you do on weekends?","친구를 만나요. 그리고 영화를 봐요.","I meet a friend. And I watch a movie.","무슨 영화를 좋아해요?","What kind of movies do you like?"],
+    ["보통 아침에 뭐 합니까?","What do you usually do in the morning?","커피를 마십니다. 그리고 신문을 읽습니다.","I drink coffee. And I read the newspaper.","저녁에는 뭐 합니까?","What do you do in the evening?"]
+  ],
   after:"Read HTSK Lesson 5 for more conjugation detail, then do the Practice tab once on your own."
 });

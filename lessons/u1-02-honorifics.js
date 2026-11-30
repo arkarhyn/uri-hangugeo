@@ -101,6 +101,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. In 반말, notice what stays (the honorific words for the elder) and what changes (only the ending toward your friend)."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other plays 지은 and her mom. Swap and go again."]
   ],
-  talk:[["부모님은 어디에 사세요?","Where do your parents live?"],["할머니께서는 연세가 어떻게 되세요?","How old is your grandmother?"],["주말에 뭐 하세요?","What do you do on weekends?"]],
+  talk:[
+    ["부모님은 어디에 사세요?","Where do your parents live?","부모님은 부산에 사세요.","My parents live in Busan.","부모님은 뭐 하세요?","What do your parents do?"],
+    ["할머니께서는 연세가 어떻게 되세요?","How old is your grandmother?","연세가 많으세요. 건강하세요.","She is quite old. She is healthy.","어디에 사세요?","Where does she live?"],
+    ["주말에 뭐 하세요?","What do you do on weekends?","저는 운동해요. 아버지는 낚시를 하세요.","I exercise. My father goes fishing.","낚시를 자주 하세요?","Does he fish often?"],
+    ["어머니는 뭘 좋아하세요?","What does your mother like?","어머니는 꽃을 좋아하세요.","My mother likes flowers.","꽃을 자주 사세요?","Does she buy flowers often?"],
+    ["할아버지는 아침에 뭐 드세요?","What does your grandfather eat in the morning?","할아버지는 죽을 드세요.","My grandfather eats porridge.","커피도 드세요?","Does he drink coffee too?"],
+    ["할머니께서는 일찍 주무세요?","Does your grandmother go to bed early?","네, 일찍 주무세요. 그리고 일찍 일어나세요.","Yes, she goes to bed early. And she gets up early.","아침에 뭐 하세요?","What does she do in the morning?"],
+    ["부모님께 자주 전화해요?","Do you call your parents often?","네, 자주 전화 드려요. 어머니께서는 이야기를 좋아하세요.","Yes, I call often. My mother likes to chat.","아버지께도 전화 드려요?","Do you call your father too?"],
+    ["할머니께 뭐 드려요?","What do you give your grandmother?","생일에 꽃을 드려요. 할머니께서 좋아하세요.","I give her flowers on her birthday. She likes them.","할머니 생신에 뭐 해요?","What do you do on her birthday?"]
+  ],
   after:"HTSK Lesson 6 covers speech levels. Lesson 39 goes deeper into -시- and the special honorific words."
 });

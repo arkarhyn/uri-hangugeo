@@ -107,6 +107,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, 해요 first, then flip to 반말."],
     ["4","Dialogue","Listen first, then Role-play it. Notice which connector does which job."]
   ],
-  talk:[["한국어 공부는 어때요? (어려워요. 그래도...)","How is studying Korean? Use 그래도 in your answer."],["어제 어땠어요? (...그래서 오늘은...)","How was yesterday? Use 그래서 to say what followed."],["주말에 뭐 할 거예요?","What are you doing this weekend? Drift to another topic with 근데, then return with 아무튼."]],
+  talk:[
+    ["한국어 공부는 어때요?","How is studying Korean? Use 그래도 in your answer.","어려워요. 그래도 재미있어요.","It's hard. Still, it's fun.","하루에 얼마나 공부해요?","How long do you study a day?"],
+    ["어제 어땠어요?","How was yesterday? Use 그래서 to say what followed.","너무 피곤했어요. 그래서 일찍 잤어요.","I was so tired. So I went to bed early.","몇 시에 잤어요?","What time did you go to bed?"],
+    ["주말에 뭐 할 거예요?","What are you doing this weekend? Drift to another topic with 근데, then return with 아무튼.","영화를 볼 거예요. 근데 숙제도 많아요. 아무튼 영화는 볼 거예요.","I'll see a movie. But I have a lot of homework too. Anyway, I'll see the movie.","무슨 영화 볼 거예요?","What movie will you see?"],
+    ["오늘 날씨 어때요?","How's the weather today?","비가 와요. 그래서 우산을 샀어요.","It's raining. So I bought an umbrella.","우산 얼마였어요?","How much was the umbrella?"],
+    ["오늘 점심 뭐 먹을까요?","What shall we eat for lunch today?","비빔밥은 어때요? 맛있어요. 근데 좀 매워요.","How about bibimbap? It's good. But it's a bit spicy.","좋아요. 그럼 몇 시에 갈까요?","Sounds good. Then what time shall we go?"],
+    ["요즘 바빠요?","Are you busy these days?","네, 좀 바빠요. 일이 많아요. 그래서 주말에도 일해요. 그래도 괜찮아요.","Yes, a bit. I have a lot of work. So I work on weekends too. Still, it's fine.","언제 쉬어요?","When do you rest?"],
+    ["이 식당 어때요?","How is this restaurant?","음식은 맛있어요. 근데 좀 비싸요. 그래서 자주 안 와요.","The food is good. But it's a bit expensive. So I don't come often.","보통 어디에서 먹어요?","Where do you usually eat?"],
+    ["오늘 많이 바쁘죠?","You're really busy today, aren't you?","그러니까요. 일이 너무 많았어요. 그래서 점심도 못 먹었어요. 아무튼 이제 집에 가요.","I know, right. I had way too much work. So I couldn't even eat lunch. Anyway, I'm going home now.","집에 가서 뭐 할 거예요?","What will you do when you get home?"]
+  ],
   after:"HTSK Lessons 17 and 47 cover the chained forms -고 and -지만 that these connectors replace in speech. HTSK doesn't teach spoken connectors as a topic. The best source is listening: notice how often friends in Korean dramas start a sentence with 근데, 그니까 or 암튼."
 });

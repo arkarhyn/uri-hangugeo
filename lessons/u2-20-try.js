@@ -109,6 +109,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first, then a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first, then Role-play it. One of you can take both the friend and the shop assistant."]
   ],
-  talk:[["제주도에 가 봤어요?","Have you been to Jeju?"],["한국 음식 중에서 뭐 먹어 봤어요?","Which Korean foods have you tried?"],["한번 해 보고 싶은 거 있어요?","Is there something you'd like to try some time?"]],
+  talk:[
+    ["제주도에 가 봤어요?","Have you been to Jeju?","네, 가 봤어요. 아주 좋았어요.","Yes, I've been. It was very nice.","제주도에서 뭐 했어요?","What did you do in Jeju?"],
+    ["한국 음식 중에서 뭐 먹어 봤어요?","Which Korean foods have you tried?","김치찌개를 먹어 봤어요. 조금 매웠어요.","I've tried kimchi stew. It was a bit spicy.","맛있었어요?","Was it good?"],
+    ["한번 해 보고 싶은 거 있어요?","Is there something you'd like to try some time?","스키를 타 보고 싶어요.","I'd like to try skiing.","스키를 타 봤어요?","Have you tried skiing before?"],
+    ["한국 노래를 들어 봤어요?","Have you listened to Korean songs?","네, 들어 봤어요. 좋았어요.","Yes, I have. They were good.","무슨 노래를 좋아해요?","What songs do you like?"],
+    ["처음 먹어 본 한국 음식이 뭐예요?","What was the first Korean food you tried?","처음 먹어 본 음식은 비빔밥이에요.","The first food I tried was bibimbap.","비빔밥을 좋아해요?","Do you like bibimbap?"],
+    ["한국어로 말해 봤어요?","Have you tried speaking in Korean?","네, 한국 친구하고 말해 봤어요. 어려웠어요.","Yes, I've spoken with a Korean friend. It was hard.","무슨 말을 했어요?","What did you say?"],
+    ["이 근처 식당에 가 보고 싶어요?","Do you want to try a restaurant near here?","네, 가 보고 싶어요. 같이 가 봐요.","Yes, I want to try it. Let's go together.","언제 갈까요?","When shall we go?"],
+    ["한국에 가면 뭐 해 보고 싶어요?","If you go to Korea, what do you want to try?","한복을 입어 보고 싶어요. 그리고 노래방에도 가 보고 싶어요.","I want to try wearing a hanbok. And I want to try a karaoke room too.","또 뭐 해 보고 싶어요?","What else do you want to try?"]
+  ],
   after:"HTSK Lesson 32 covers -아/어 보다 and 적, along with -(으)려고 and -(으)러."
 });

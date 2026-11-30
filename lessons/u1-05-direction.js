@@ -90,6 +90,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. For each one, decide between 에, (으)로 and 에서…까지 before you reveal."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: take 지은 in one run and the driver and 민수 in the other. Swap and go again."]
   ],
-  talk:[["집에서 회사까지 뭐로 가요?","How do you get from home to work?"],["이번 주말에 어디에 가요?","Where are you going this weekend?"],["한국어로 말해 주세요.","Please say it in Korean."]],
+  talk:[
+    ["집에서 회사까지 뭐로 가요?","How do you get from home to work?","버스로 가요.","I go by bus.","멀어요?","Is it far?"],
+    ["이번 주말에 어디에 가요?","Where are you going this weekend?","부산에 가요.","I'm going to Busan.","거기에 뭐로 가요?","How do you get there?"],
+    ["한국어로 말해요?","Do you speak in Korean?","네, 한국어로 조금 말해요. 영어로도 말해요.","Yes, I speak a little in Korean. I speak in English too.","한국어 공부가 재미있어요?","Is studying Korean fun?"],
+    ["학교에 어떻게 가요?","How do you go to school?","걸어서 가요.","I walk.","매일 가요?","Do you go every day?"],
+    ["공항에 뭐로 가요?","How do you get to the airport?","지하철로 가요.","I go by subway.","공항에 자주 가요?","Do you go to the airport often?"],
+    ["보통 뭐로 계산해요?","What do you usually pay with?","카드로 계산해요.","I pay by card.","현금도 있어요?","Do you have cash too?"],
+    ["휴가에 어디에 가요?","Where do you go on vacation?","제주도에 가요. 비행기로 가요.","I go to Jeju. I go by plane.","제주도가 좋아요?","Is Jeju nice?"],
+    ["어제 집에서 시장까지 뭐로 갔어요?","How did you get from home to the market yesterday?","버스로 갔어요. 시장에서 집까지는 걸어서 왔어요.","I went by bus. I walked back from the market to home.","시장에서 뭐 샀어요?","What did you buy at the market?"]
+  ],
   after:"HTSK Lesson 12, the section on (으)로."
 });

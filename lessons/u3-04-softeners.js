@@ -104,6 +104,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, 해요 first, then flip to 반말."],
     ["4","Dialogue","Listen first, then Role-play it. Say Minsu's refusal slowly and kindly."]
   ],
-  talk:[["이 음식 어때요?","How is this food? (give a gentle opinion with 것 같아요)"],["오늘 뭐 했어요?","What did you do today? (try 그냥)"],["주말에 같이 영화 볼까요?","Shall we see a movie on the weekend? (turn it down softly with 좀)"]],
+  talk:[
+    ["이 음식 어때요?","How is this food? (give a gentle opinion with 것 같아요)","맛있는 것 같아요. 약간 매워요.","I think it's good. It's a bit spicy.","매운 거 좋아해요?","Do you like spicy things?"],
+    ["오늘 뭐 했어요?","What did you do today? (try 그냥)","그냥 집에 있었어요.","I just stayed home.","집에서 뭐 했어요?","What did you do at home?"],
+    ["주말에 같이 영화 볼까요?","Shall we see a movie on the weekend? (turn it down softly with 좀)","음, 이번 주는 좀 바빠요. 다음 주는 어때요?","Hmm, I'm a bit busy this week. How about next week?","다음 주 언제 괜찮아요?","When is okay next week?"],
+    ["오늘 기분이 어때요?","How do you feel today?","약간 피곤해요. 그냥 졸려요.","I'm a bit tired. I'm just sleepy.","어젯밤에 늦게 잤어요?","Did you go to bed late last night?"],
+    ["점심에 뭐 먹었어요?","What did you have for lunch?","빵, 그런 거 먹었어요. 그냥 간단히 먹었어요.","Bread, that kind of thing. I just had something light.","지금 배고파요?","Are you hungry now?"],
+    ["한국 음식 중에 뭐가 맛있어요?","Which Korean food is good?","불고기가 맛있는 것 같아요. 뭐, 비빔밥도 괜찮아요.","I think bulgogi is good. Well, bibimbap is okay too.","한국 음식 자주 먹어요?","Do you eat Korean food often?"],
+    ["내일 날씨가 어떨 것 같아요?","What do you think the weather will be like tomorrow?","비가 올 것 같아요. 오늘도 좀 흐려요.","I think it'll rain. It's a bit cloudy today too.","비가 오면 뭐 해요?","What do you do when it rains?"],
+    ["이 가방 어때요?","How is this bag?","예쁜 것 같아요. 근데 좀 비싼 것 같아요. 다른 데 가 봐요.","I think it's pretty. But I think it's a bit pricey. Let's try somewhere else.","그럼 어디에 가 볼까요?","Then where shall we try?"]
+  ],
   after:"HTSK has a lesson on ~것 같다 in its lower intermediate grammar unit, which covers all four forms in more detail. It doesn't cover 좀, 그냥, 약간 and 뭐 as a topic, so the best source is listening: notice how often friends say 좀 and 약간 before a complaint or a refusal."
 });

@@ -103,6 +103,15 @@ LESSONS.push({
     ["5","Check","Practice tab."],
     ["5","Say it","Say it tab, polite first. Say the 면 half before you reveal, then try a few in 반말."]
   ],
-  talk:[["시간이 있으면 뭐 하고 싶어요?","If you have time, what do you want to do?"],["스트레스를 받으면 뭐 해요?","What do you do when you get stressed?"],["한국에 가면 어디에 가고 싶어요?","When you go to Korea, where do you want to go?"]],
+  talk:[
+    ["시간이 있으면 뭐 하고 싶어요?","If you have time, what do you want to do?","시간이 있으면 여행하고 싶어요.","If I have time, I want to travel.","어디에 가고 싶어요?","Where do you want to go?"],
+    ["스트레스를 받으면 뭐 해요?","What do you do when you get stressed?","스트레스를 받으면 음악을 들어요.","When I'm stressed, I listen to music.","무슨 음악을 좋아해요?","What music do you like?"],
+    ["한국에 가면 어디에 가고 싶어요?","When you go to Korea, where do you want to go?","한국에 가면 서울에 가고 싶어요.","When I go to Korea, I want to go to Seoul.","서울에서 뭐 하고 싶어요?","What do you want to do in Seoul?"],
+    ["피곤하면 뭐 해요?","What do you do when you're tired?","피곤하면 커피를 마셔요.","When I'm tired, I drink coffee.","잠을 잘 자요?","Do you sleep well?"],
+    ["내일 비가 오면 뭐 할 거예요?","If it rains tomorrow, what will you do?","비가 오면 집에서 영화를 볼 거예요.","If it rains, I'll watch a movie at home.","무슨 영화를 좋아해요?","What kind of movies do you like?"],
+    ["돈이 많으면 뭐 하고 싶어요?","If you had a lot of money, what would you want to do?","돈이 많으면 큰 집을 사고 싶어요.","If I had a lot of money, I'd want to buy a big house.","어디에서 살고 싶어요?","Where do you want to live?"],
+    ["주말에 날씨가 좋으면 뭐 할 거예요?","If the weather's nice this weekend, what will you do?","날씨가 좋으면 공원에 갈 거예요. 그리고 운동도 할 거예요.","If the weather's nice, I'll go to the park. And I'll exercise too.","공원이 집에서 가까워요?","Is the park close to your home?"],
+    ["한국어를 잘하면 뭐 하고 싶어요?","If you get good at Korean, what do you want to do?","한국어를 잘하면 한국 친구를 많이 만들고 싶어요.","If I get good at Korean, I want to make a lot of Korean friends.","한국 친구가 있어요?","Do you have any Korean friends?"]
+  ],
   after:"HTSK Lesson 43 covers -(으)면, along with the more formal -ㄴ/는다면."
 });

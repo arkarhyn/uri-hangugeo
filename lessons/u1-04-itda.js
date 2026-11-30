@@ -87,6 +87,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Look around the room and say where three real things are before you reveal."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["집 근처에 뭐가 있어요?","What is near your house?"],["가방 안에 뭐가 있어요?","What is in your bag?"],["지금 어디에 있어요?","Where are you right now?"]],
+  talk:[
+    ["집 근처에 뭐가 있어요?","What is near your house?","공원이 있어요.","There is a park.","공원에서 뭐 해요?","What do you do at the park?"],
+    ["가방 안에 뭐가 있어요?","What is in your bag?","지갑하고 책이 있어요.","There are a wallet and a book.","책이 재미있어요?","Is the book fun?"],
+    ["지금 어디에 있어요?","Where are you right now?","집에 있어요.","I'm at home.","오늘 쉬어요?","Are you off today?"],
+    ["냉장고에 뭐가 있어요?","What is in your refrigerator?","물하고 우유가 있어요. 과일은 없어요.","There is water and milk. There is no fruit.","과일은 어디에서 사요?","Where do you buy fruit?"],
+    ["오늘 시간 있어요?","Do you have time today?","아니요, 시간이 없어요. 내일은 있어요.","No, I don't have time. Tomorrow I do.","내일 뭐 해요?","What are you doing tomorrow?"],
+    ["집에 강아지가 있어요?","Do you have a dog at home?","아니요, 강아지는 없어요. 고양이가 있어요.","No, I don't have a dog. I have a cat.","고양이 이름이 뭐예요?","What is your cat's name?"],
+    ["화장실이 어디에 있어요?","Where is the restroom?","저기에 있어요. 문 옆에 있어요.","It's over there. It's next to the door.","여기에 카페도 있어요?","Is there a cafe here too?"],
+    ["선생님은 지금 어디에 계세요?","Where is the teacher now?","교실에 계세요. 지금 수업이 있어요.","The teacher is in the classroom. There is class now.","수업이 언제 끝나요?","When does class end?"]
+  ],
   after:"HTSK Lesson 2 covers 있다 as \"be at\" and \"have\", with the position words."
 });

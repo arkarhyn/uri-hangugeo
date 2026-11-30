@@ -106,6 +106,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, polite first. Notice whether each sentence is a plan or a suggestion, then try a few in 반말."],
     ["4","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["이번 주말에 뭐 할 거예요?","What are you going to do this weekend?"],["저녁에 뭐 먹을까요?","What shall we have for dinner?"],["다음 휴가에 어디에 갈 거예요?","Where are you going on your next vacation?"]],
+  talk:[
+    ["이번 주말에 뭐 할 거예요?","What are you going to do this weekend?","집에서 쉴 거예요.","I'm going to rest at home.","집에서 뭐 할 거예요?","What will you do at home?"],
+    ["저녁에 뭐 먹을까요?","What shall we have for dinner?","치킨 먹을까요?","Shall we have chicken?","그럼 커피도 마실까요?","Then shall we have coffee too?"],
+    ["다음 휴가에 어디에 갈 거예요?","Where are you going on your next vacation?","제주도에 갈 거예요.","I'm going to Jeju.","거기에서 뭐 할 거예요?","What will you do there?"],
+    ["내일 뭐 할 거예요?","What are you going to do tomorrow?","일할 거예요. 저녁에는 운동할 거예요.","I'll work. In the evening I'll work out.","몇 시에 운동할 거예요?","What time will you work out?"],
+    ["오늘 점심에 뭐 먹을까요?","What shall we eat for lunch today?","김밥 먹을까요? 싸요.","Shall we have gimbap? It's cheap.","그럼 어디에서 먹을까요?","Then where shall we eat?"],
+    ["내일 비가 올까요?","Do you think it will rain tomorrow?","네, 아마 올 거예요. 하늘이 흐려요.","Yes, probably. The sky is cloudy.","그럼 우산을 살 거예요?","Then will you buy an umbrella?"],
+    ["다음 주 토요일에 뭐 할 거예요?","What are you going to do next Saturday?","친구를 만날 거예요. 같이 영화를 볼 거예요.","I'll meet a friend. We'll watch a movie together.","무슨 영화를 볼 거예요?","What movie will you watch?"],
+    ["이번 주 일요일에 같이 뭐 할까요?","What shall we do together this Sunday?","영화를 볼까요? 저녁도 같이 먹어요.","Shall we watch a movie? Let's have dinner together too.","몇 시에 만날까요?","What time shall we meet?"]
+  ],
   after:"HTSK Lesson 9 covers the future tense, and Lesson 44 covers more ways to suggest things."
 });

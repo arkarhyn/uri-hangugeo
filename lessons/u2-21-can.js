@@ -113,6 +113,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first, then a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it as a phone call and swap parts."]
   ],
-  talk:[["운전할 수 있어요?","Can you drive?"],["무슨 요리를 할 수 있어요?","What can you cook?"],["뭐를 잘 못해요?","What aren't you very good at?"]],
+  talk:[
+    ["운전할 수 있어요?","Can you drive?","네, 운전할 수 있어요.","Yes, I can drive.","매일 운전해요?","Do you drive every day?"],
+    ["무슨 요리를 할 수 있어요?","What can you cook?","김치볶음밥을 만들 수 있어요.","I can make kimchi fried rice.","어떻게 만들어요?","How do you make it?"],
+    ["뭘 잘 못해요?","What aren't you very good at?","노래를 잘 못해요.","I'm not very good at singing.","그럼 뭘 잘해요?","Then what are you good at?"],
+    ["수영할 수 있어요?","Can you swim?","아니요, 수영은 못 해요. 물이 무서워요.","No, I can't swim. I'm scared of water.","수영을 배우고 싶어요?","Do you want to learn to swim?"],
+    ["매운 음식을 먹을 수 있어요?","Can you eat spicy food?","조금 먹을 수 있어요. 많이는 못 먹어요.","I can eat a little. I can't eat a lot.","어떤 매운 음식을 좋아해요?","What spicy foods do you like?"],
+    ["내일 만날 수 있어요?","Can we meet tomorrow?","내일은 일이 있어서 못 만나요.","I have work tomorrow, so I can't meet.","그럼 토요일은 어때요?","Then how about Saturday?"],
+    ["한국어로 전화할 수 있어요?","Can you make a phone call in Korean?","아직 전화는 못 해요. 주문은 할 수 있어요.","I can't make calls yet. I can order.","어디에서 주문해 봤어요?","Where have you tried ordering?"],
+    ["어제 왜 영화를 못 봤어요?","Why couldn't you watch the movie yesterday?","일이 많았어요. 영화를 볼 수 없었어요.","I had a lot of work. I couldn't watch the movie.","오늘은 볼 수 있어요?","Can you watch it today?"]
+  ],
   after:"HTSK Lesson 45 covers -(으)ㄹ 수 있다 and 없다 in more detail, including the past and future."
 });

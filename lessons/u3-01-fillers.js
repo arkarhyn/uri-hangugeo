@@ -205,6 +205,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, 해요 first, then flip to 반말."],
     ["8","Dialogue","Dialogue tab. Pick one or two scenes: Listen first, then Role-play. Overdo the pauses; they're the point. Save the other scenes for another day."]
   ],
-  talk:[["주말에 뭐 했어요?","What did you do on the weekend? (start with an echo and a 음)"],["요즘 뭐가 재미있어요?","What's fun for you these days?"],["어제 저녁에 뭐 먹었어요?","What did you have for dinner yesterday?"]],
+  talk:[
+    ["주말에 뭐 했어요?","What did you do on the weekend? (start with an echo and a 음)","주말에요? 음... 그냥 집에 있었어요.","The weekend? Hmm... I just stayed home.","집에서 뭐 했어요?","What did you do at home?"],
+    ["요즘 뭐가 재미있어요?","What's fun for you these days?","음... 요즘은 게임이 재미있어요.","Hmm... games are fun these days.","무슨 게임이에요?","What kind of game?"],
+    ["어제 저녁에 뭐 먹었어요?","What did you have for dinner yesterday?","어제요? 음... 김밥 먹었어요.","Yesterday? Hmm... I had gimbap.","어디에서 먹었어요?","Where did you eat it?"],
+    ["무슨 음식을 좋아해요?","What food do you like?","글쎄요... 라면을 좋아해요.","Well... I like ramen.","라면 자주 먹어요?","Do you eat ramen often?"],
+    ["오늘 몇 시에 일어났어요?","What time did you get up today?","오늘이요? 어... 일곱 시에 일어났어요.","Today? Uh... I got up at seven.","아침 먹었어요?","Did you have breakfast?"],
+    ["최근에 무슨 영화 봤어요?","What movie did you see recently?","그... 한국 영화, 뭐지? 아, 맞다! 기생충 봤어요.","That... a Korean movie, what's it called? Oh, right! I saw Parasite.","재미있었어요?","Was it good?"],
+    ["이번 주말에 뭐 할 거예요?","What are you doing this weekend?","글쎄요... 잘 모르겠어요. 음, 친구를 만날 거예요.","Well... I'm not sure. Hmm, I'll meet a friend.","친구하고 뭐 할 거예요?","What will you do with your friend?"],
+    ["점심에 보통 뭐 먹어요?","What do you usually eat for lunch?","어... 보통 회사 앞 식당에서 먹어요. 음, 오늘은 김치찌개 먹었어요.","Uh... I usually eat at a restaurant in front of the office. Hmm, today I had kimchi stew.","그 식당 맛있어요?","Is that restaurant good?"]
+  ],
   after:"HTSK Lesson 6 covers the speech levels these fillers move between. HTSK doesn't cover fillers as a topic. The best source is listening: Korean vlogs and variety shows are full of 음, 그거 있잖아 and 아 맞다."
 });

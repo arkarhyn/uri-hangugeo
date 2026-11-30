@@ -108,6 +108,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, 해요 first, then flip to 반말."],
     ["5","Dialogue","Listen first, then Role-play it. As 민수, react a little more than the script does."]
   ],
-  talk:[["오늘 아침에 뭐 했어요?","What did you do this morning? (the listener only reacts)"],["어제 저녁에 뭐 먹었어요?","What did you have for dinner yesterday? (react with 아 그래요?)"],["요즘 뭐가 재미있어요?","What's fun for you these days? (react with 오, 진짜요?)"]],
+  talk:[
+    ["오늘 아침에 뭐 했어요?","What did you do this morning? (the listener only reacts)","늦게 일어났어요. 진짜 힘들었어요.","I got up late. It was really hard.","아 진짜요? 몇 시에 일어났어요?","Oh really? What time did you get up?"],
+    ["어제 저녁에 뭐 먹었어요?","What did you have for dinner yesterday? (react with 아 그래요?)","치킨 먹었어요. 진짜 맛있었어요.","I had fried chicken. It was really good.","아 그래요? 어디에서 먹었어요?","Oh, is that so? Where did you eat it?"],
+    ["요즘 뭐가 재미있어요?","What's fun for you these days? (react with 오, 진짜요?)","요즘 운동이 재미있어요. 매일 해요.","Working out is fun these days. I do it every day.","오, 진짜요? 무슨 운동이에요?","Oh, really? What kind of exercise?"],
+    ["오늘 날씨 덥죠?","It's hot today, isn't it?","네, 맞아요. 진짜 더워요.","Yes, that's right. It's really hot.","아, 맞아요. 내일은 비가 올까요?","Oh, right. Will it rain tomorrow?"],
+    ["주말에 뭐 했어요?","What did you do on the weekend?","친구를 만났어요. 같이 영화를 봤어요.","I met a friend. We saw a movie together.","아 그래요? 무슨 영화 봤어요?","Oh, is that so? What movie did you see?"],
+    ["한국어 공부는 어때요?","How is studying Korean?","어렵지만 재미있어요. 매일 조금 해요.","It's hard, but fun. I do a little every day.","오, 진짜요? 뭐가 제일 어려워요?","Oh, really? What's the hardest part?"],
+    ["요즘 새로 시작한 거 있어요?","Have you started anything new lately?","요즘 기타를 배워요. 아직 잘 못 쳐요.","I'm learning guitar these days. I can't play well yet.","오, 진짜요? 재미있어요?","Oh, really? Is it fun?"],
+    ["어제 무슨 일 있었어요?","Did anything happen yesterday?","길에서 친구를 만났어요. 진짜 오랜만이었어요.","I ran into a friend on the street. It had been a really long time.","와, 진짜요? 뭐 했어요?","Wow, really? What did you do?"]
+  ],
   after:"HTSK Lesson 6 covers the speech levels these reactions move between. HTSK doesn't cover reactions as a topic. The best source is listening: dramas, vlogs and variety shows are full of 헐, 대박, 아 진짜 and 그치."
 });

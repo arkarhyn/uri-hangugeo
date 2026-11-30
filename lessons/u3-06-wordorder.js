@@ -109,6 +109,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, 해요 first, then flip to 반말."],
     ["4","Dialogue","Read the As spoken script, then the Clean one. Then role-play the spoken one with both parts."]
   ],
-  talk:[["밥 먹었어요? (answer with one word)","Have you eaten? (answer with one word)"],["어디 가요? (answer with a scrap, then add an afterthought)","Where are you going? (answer with a scrap, then add an afterthought)"],["어제 뭐 했어요? (one scrap, then 진짜 재밌었어요, 그거)","What did you do yesterday? (one scrap, then it was really fun, that thing)"]],
+  talk:[
+    ["밥 먹었어요?","Have you eaten? (answer with one word)","아직요.","Not yet.","그럼 같이 먹을까요?","Then shall we eat together?"],
+    ["어디 가요?","Where are you going? (answer with a scrap, then add an afterthought)","집에요. 피곤해요, 오늘.","Home. I'm tired, today.","집에 어떻게 가요?","How do you get home?"],
+    ["어제 뭐 했어요?","What did you do yesterday? (one scrap, then it was really fun, that thing)","영화 봤어요. 진짜 재밌었어요, 그 영화.","I saw a movie. It was really fun, that movie.","무슨 영화였어요?","What movie was it?"],
+    ["뭐 마셔요?","What are you drinking?","커피요.","Coffee.","아침에도 마셨어요?","Did you have it this morning too?"],
+    ["이거 맛있어요?","Is this good?","네, 진짜 맛있어요, 이거.","Yes, it's really good, this.","어디에서 샀어요?","Where did you buy it?"],
+    ["점심 뭐 먹었어요?","What did you have for lunch?","김밥요. 싸고 맛있어요, 거기.","Gimbap. It's cheap and good, that place.","거기 어디예요?","Where is that place?"],
+    ["주말에 어디 가요?","Where are you going on the weekend?","친구 집 가요. 밥 먹고 게임해요. 재밌어요, 진짜.","To a friend's place. We eat and play games. It's really fun.","친구 집이 어디예요?","Where is your friend's place?"],
+    ["요즘 어때요?","How are things these days?","바빠요, 요즘. 일이 많아서 주말에도 일해요. 힘들어요, 진짜.","Busy, these days. There's a lot of work, so I work on weekends too. It's really hard.","이번 주말에는 쉬어요?","Do you rest this weekend?"]
+  ],
   after:"HTSK Lesson 2 covers 이/가 and Lesson 6 the speech levels, but HTSK doesn't cover dropping and afterthoughts as a topic. The best source is listening: in dramas and variety shows, notice how short most lines are and where the nouns land."
 });

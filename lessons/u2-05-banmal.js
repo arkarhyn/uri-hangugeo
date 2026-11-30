@@ -109,6 +109,15 @@ LESSONS.push({
     ["4","Say it","Say it tab with the 반말 switch on from the start, so the casual answer is the one you give. Then flip the switch and say the same sentence in 해요."],
     ["4","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은, and the site plays her mom. Swap and go again."]
   ],
-  talk:[["지금 뭐 해?","What are you doing now?"],["주말에 뭐 했어?","What did you do on the weekend?"],["오늘 저녁에 뭐 먹을까?","What should we eat tonight?"]],
+  talk:[
+    ["지금 뭐 해?","What are you doing now?","나 밥 먹어.","I'm eating.","뭐 먹어?","What are you eating?"],
+    ["주말에 뭐 했어?","What did you do on the weekend?","집에서 쉬었어.","I rested at home.","하루 종일 집에 있었어?","Were you home all day?"],
+    ["오늘 저녁에 뭐 먹을까?","What should we eat tonight?","치킨 먹자!","Let's have chicken!","어디에서 먹을까?","Where should we eat?"],
+    ["너 어디 살아?","Where do you live?","나 서울에 살아.","I live in Seoul.","거기 어때?","How is it there?"],
+    ["그거 너 거야?","Is that yours?","아니야, 민수 거야.","No, it's Minsu's.","민수는 어디 있어?","Where's Minsu?"],
+    ["내일 뭐 할 거야?","What are you going to do tomorrow?","친구 만날 거야.","I'm going to meet a friend.","몇 시에 만날 거야?","What time are you meeting?"],
+    ["그거 뭐야?","What's that?","이거 커피야. 같이 마시자.","It's coffee. Let's drink it together.","무슨 커피야?","What kind of coffee is it?"],
+    ["이번 주말에 같이 영화 볼까?","Shall we watch a movie together this weekend?","응, 좋아. 토요일에 보자.","Yeah, sounds good. Let's watch on Saturday.","그럼 몇 시에 만날까?","Then what time should we meet?"]
+  ],
   after:"HTSK Lesson 6 covers speech levels, including how casual forms are made."
 });

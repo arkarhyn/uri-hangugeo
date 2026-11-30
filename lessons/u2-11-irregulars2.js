@@ -117,6 +117,15 @@ LESSONS.push({
     ["5","Check","Practice tab."],
     ["5","Say it","Say it tab, polite first. Before each reveal, name the group (ㅂ, ㄷ or 르), then try a few in 반말."]
   ],
-  talk:[["요즘 날씨가 추워요?","Is it cold these days?"],["무슨 음악 들어요?","What music do you listen to?"],["노래방에서 무슨 노래 불러요?","What do you sing at karaoke?"]],
+  talk:[
+    ["요즘 날씨가 추워요?","Is it cold these days?","네, 많이 추워요.","Yes, it's very cold.","코트를 입어요?","Do you wear a coat?"],
+    ["무슨 음악 들어요?","What music do you listen to?","케이팝을 들어요.","I listen to K-pop.","누구 노래를 좋아해요?","Whose songs do you like?"],
+    ["노래방에서 무슨 노래 불러요?","What do you sing at karaoke?","한국 노래를 불러요.","I sing Korean songs.","노래 잘해요?","Are you good at singing?"],
+    ["김치찌개 매워요?","Is kimchi stew spicy?","네, 좀 매워요. 그래도 맛있어요.","Yes, a bit. But it's tasty.","매운 음식 잘 먹어요?","Do you eat spicy food well?"],
+    ["회사에 걸어서 가요?","Do you walk to work?","네, 걸어서 가요. 이십 분 걸려요.","Yes, I walk. It takes twenty minutes.","버스는 안 타요?","Don't you take the bus?"],
+    ["한국어 어려워요?","Is Korean hard?","조금 어렵지만 재미있어요.","A bit hard, but fun.","뭐가 제일 어려워요?","What's the hardest part?"],
+    ["이 단어 알아요?","Do you know this word?","아니요, 몰라요. 친구한테 물어봐요.","No, I don't. I'll ask a friend.","친구는 알아요?","Does your friend know?"],
+    ["어제 날씨가 어땠어요?","How was the weather yesterday?","아침에는 추웠지만 낮에는 더웠어요.","It was cold in the morning, but hot in the afternoon.","오늘은 어때요?","How is it today?"]
+  ],
   after:"HTSK Lesson 7 covers these groups, plus the rarer ㅅ irregulars (낫다 → 나아요)."
 });

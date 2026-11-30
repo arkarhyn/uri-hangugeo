@@ -118,6 +118,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, polite first. Say the description and the noun alone before the full sentence, then try a few in 반말."],
     ["5","Dialogue","Listen first and answer the questions, then Role-play it. Swap parts and go again."]
   ],
-  talk:[["제일 좋아하는 음식이 뭐예요?","What's your favorite food?"],["요즘 본 영화 중에서 뭐가 제일 재미있었어요?","Of the movies you've seen recently, which was the most fun?"],["이번 주말에 할 일이 많아요?","Do you have a lot to do this weekend?"]],
+  talk:[
+    ["제일 좋아하는 음식이 뭐예요?","What's your favorite food?","제일 좋아하는 음식은 피자예요.","My favorite food is pizza.","피자를 자주 먹어요?","Do you eat pizza often?"],
+    ["어떤 영화를 좋아해요?","What kind of movies do you like?","재미있는 영화를 좋아해요.","I like fun movies.","요즘 본 영화 중에서 뭐가 제일 재미있었어요?","Of the movies you've seen recently, which was the most fun?"],
+    ["이번 주말에 할 일이 많아요?","Do you have a lot to do this weekend?","네, 청소할 일이 많아요.","Yes, I have a lot of cleaning to do.","청소를 자주 해요?","Do you clean often?"],
+    ["어떤 친구를 좋아해요?","What kind of friends do you like?","말이 많은 친구를 좋아해요.","I like friends who talk a lot.","친구를 자주 만나요?","Do you meet friends often?"],
+    ["어제 먹은 음식이 맛있었어요?","Was the food you ate yesterday tasty?","네, 어제 먹은 비빔밥이 맛있었어요.","Yes, the bibimbap I ate yesterday was tasty.","어디에서 먹었어요?","Where did you eat it?"],
+    ["내일 입을 옷이 있어요?","Do you have clothes to wear tomorrow?","네, 어제 산 옷이 있어요.","Yes, I have clothes I bought yesterday.","무슨 색이에요?","What color is it?"],
+    ["요즘 읽는 책이 있어요?","Is there a book you're reading these days?","네, 한국어 책을 읽어요. 재미있는 책이에요.","Yes, I'm reading a Korean book. It's a fun book.","책 이름이 뭐예요?","What's the book called?"],
+    ["어떤 집에서 살고 싶어요?","What kind of house do you want to live in?","크고 조용한 집에서 살고 싶어요.","I want to live in a big, quiet house.","지금 사는 집은 어때요?","How's the house you live in now?"]
+  ],
   after:"HTSK Lesson 26 covers these describing forms in all three times, with 것."
 });

@@ -111,6 +111,15 @@ LESSONS.push({
     ["4","Say it","Say it tab. Answer each one as a house rule in 반말, then turn every answer into a question with a rising voice."],
     ["4","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은, and the site plays the staff. Swap and go again."]
   ],
-  talk:[["이번 주에 뭐 해야 해요?","What do you have to do this week?"],["집에서 뭐 하면 안 돼요?","What isn't allowed at your place?"],["여기서 사진 찍어도 돼요?","Can I take pictures here?"]],
+  talk:[
+    ["이번 주에 뭐 해야 해요?","What do you have to do this week?","일을 많이 해야 해요.","I have to do a lot of work.","주말에도 일해야 해요?","Do you have to work on the weekend too?"],
+    ["집에서 뭐 하면 안 돼요?","What isn't allowed at your place?","집에서 신발을 신으면 안 돼요.","You can't wear shoes in the house.","또 뭐 하면 안 돼요?","What else isn't allowed?"],
+    ["여기서 사진 찍어도 돼요?","Can I take pictures here?","네, 찍어도 돼요. 플래시는 안 돼요.","Yes, you can. No flash, though.","동영상도 찍어도 돼요?","Can I shoot video too?"],
+    ["내일 몇 시에 일어나야 해요?","What time do you have to get up tomorrow?","여섯 시에 일어나야 해요.","I have to get up at six.","그럼 오늘 일찍 자야 해요?","Then do you have to sleep early tonight?"],
+    ["오늘 뭐 사야 해요?","What do you have to buy today?","우유하고 빵을 사야 해요.","I have to buy milk and bread.","어디에서 사요?","Where do you buy them?"],
+    ["병원에서 뭐 하면 안 돼요?","What isn't allowed in a hospital?","크게 말하면 안 돼요.","You can't talk loudly.","전화해도 돼요?","Is it okay to make calls?"],
+    ["오늘 저녁에 같이 먹어도 돼요?","Is it okay if we eat together tonight?","네, 좋아요. 일이 많아서 늦게 가야 해요.","Sure. I have a lot of work, so I have to go late.","그럼 몇 시에 만나요?","Then what time do we meet?"],
+    ["내일 시험이 있어요. 오늘 뭐 해야 해요?","You have a test tomorrow. What do you have to do today?","공부해야 해요. 오늘은 친구를 만나면 안 돼요.","I have to study. I can't meet friends today.","몇 시에 잘 거예요?","What time will you go to bed?"]
+  ],
   after:"HTSK Lesson 46 covers -아/어야 하다, and Lesson 49 covers -아/어도 되다."
 });

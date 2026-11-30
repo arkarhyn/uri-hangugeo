@@ -101,6 +101,15 @@ LESSONS.push({
     ["5","Check","Practice tab."],
     ["5","Say it","Say it tab, polite first. Say the place and the reason before the verb of going, then try a few in 반말 (갈까? and 가자)."]
   ],
-  talk:[["주말에 어디에 놀러 가고 싶어요?","Where do you want to go this weekend for fun?"],["오늘 점심 뭐 먹으러 갈까요?","What shall we go eat for lunch today?"],["한국에 뭐 하러 가고 싶어요?","What would you want to go to Korea for?"]],
+  talk:[
+    ["주말에 어디에 놀러 가고 싶어요?","Where do you want to go this weekend for fun?","바다에 놀러 가고 싶어요.","I want to go to the sea for fun.","누구하고 가고 싶어요?","Who do you want to go with?"],
+    ["오늘 점심 뭐 먹으러 갈까요?","What shall we go eat for lunch today?","김밥을 먹으러 가요.","Let's go eat gimbap.","어디에서 먹을까요?","Where shall we eat?"],
+    ["한국에 뭐 하러 가고 싶어요?","What would you want to go to Korea for?","한국 음식을 먹으러 가고 싶어요.","I want to go to Korea to eat Korean food.","뭘 제일 먹고 싶어요?","What do you want to eat most?"],
+    ["보통 도서관에 뭐 하러 가요?","What do you usually go to the library for?","공부하러 가요. 책도 읽어요.","I go to study. I read books too.","도서관에 자주 가요?","Do you go to the library often?"],
+    ["어제 시장에 뭐 하러 갔어요?","What did you go to the market for yesterday?","과일을 사러 갔어요.","I went to buy fruit.","뭘 샀어요?","What did you buy?"],
+    ["주말에 친구를 만나러 어디에 가요?","Where do you go on weekends to meet friends?","친구를 만나러 카페에 가요.","I go to a cafe to meet friends.","카페에서 뭐 마셔요?","What do you drink at the cafe?"],
+    ["친구가 어제 집에 뭐 하러 왔어요?","What did your friend come over for yesterday?","같이 영화를 보러 왔어요.","They came over to watch a movie together.","무슨 영화를 봤어요?","What movie did you watch?"],
+    ["내일 시간이 있으면 어디에 갈 거예요?","If you have time tomorrow, where will you go? (say what for)","시간이 있으면 백화점에 옷을 사러 갈 거예요.","If I have time, I'll go to the department store to buy clothes.","무슨 옷을 살 거예요?","What clothes will you buy?"]
+  ],
   after:"HTSK Lesson 32 covers -(으)러 together with -(으)려고 and -아/어 보다."
 });

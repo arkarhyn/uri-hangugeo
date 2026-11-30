@@ -88,6 +88,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first. Before revealing each one, say out loud whether it needs 에 or 에서."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]
   ],
-  talk:[["보통 어디에서 공부해요?","Where do you usually study?"],["주말에 어디에서 친구를 만나요?","Where do you meet friends on weekends?"],["어디에서 오셨어요?","Where are you from?"]],
+  talk:[
+    ["보통 어디에서 공부해요?","Where do you usually study?","도서관에서 공부해요.","I study at the library.","거기 조용해요?","Is it quiet there?"],
+    ["주말에 어디에서 친구를 만나요?","Where do you meet friends on weekends?","카페에서 만나요.","I meet them at a cafe.","카페에서 뭐 해요?","What do you do at the cafe?"],
+    ["어디에서 오셨어요?","Where are you from?","미국에서 왔어요.","I'm from the U.S.","한국에는 언제 왔어요?","When did you come to Korea?"],
+    ["어디에서 일해요?","Where do you work?","회사에서 일해요.","I work at a company.","회사가 멀어요?","Is your company far?"],
+    ["점심은 어디에서 먹어요?","Where do you eat lunch?","회사 근처 식당에서 먹어요.","I eat at a restaurant near my company.","뭘 자주 먹어요?","What do you often eat?"],
+    ["커피는 어디에서 마셔요?","Where do you drink coffee?","집에서 마셔요. 가끔 카페에서도 마셔요.","I drink it at home. Sometimes I drink it at a cafe too.","카페에 자주 가요?","Do you go to cafes often?"],
+    ["어디에서 운동해요?","Where do you exercise?","집 근처 공원에서 운동해요. 그리고 가끔 집에서도 해요.","I exercise at a park near my house. And sometimes at home too.","혼자 운동해요?","Do you exercise alone?"],
+    ["어제 어디에서 뭐 했어요?","Where did you go and what did you do yesterday?","친구 집에서 저녁을 먹었어요. 그리고 거기서 영화를 봤어요.","I had dinner at a friend's house. And we watched a movie there.","영화가 재미있었어요?","Was the movie fun?"]
+  ],
   after:"HTSK Lesson 12 has a section on 에서, along with 부터, 까지 and (으)로."
 });

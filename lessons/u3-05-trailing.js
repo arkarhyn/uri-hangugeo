@@ -120,6 +120,15 @@ LESSONS.push({
     ["4","Say it","Say it tab, 해요 first, then flip to 반말."],
     ["5","Dialogue","Listen first, then Role-play it. Lean into the tone: -거든 explains, -잖아 reminds, -더라 reports."]
   ],
-  talk:[["주말에 같이 영화 볼래요?","Want to see a movie together this weekend? (answer with -는데요... or -거든요)"],["요즘 어느 식당이 맛있어요?","Which restaurants are good these days? (answer with -더라고요)"],["오늘 날씨 좋죠?","Nice weather today, isn't it? (agree or give a reason)"]],
+  talk:[
+    ["주말에 같이 영화 볼까요?","Shall we see a movie together this weekend? (answer with -는데요... or -거든요)","가고 싶은데요... 이번 주는 좀 바빠요.","I'd like to go, but... I'm a bit busy this week.","그럼 다음 주는 어때요?","Then how about next week?"],
+    ["요즘 어느 식당이 맛있어요?","Which restaurants are good these days? (answer with -더라고요)","회사 앞 식당이 맛있더라고요.","The restaurant in front of the office turned out to be good.","뭐가 제일 맛있어요?","What's the best thing there?"],
+    ["오늘 날씨 좋죠?","Nice weather today, isn't it? (agree or give a reason)","네, 좋죠. 어제는 비가 왔는데 오늘은 맑아요.","Yes, it is. It rained yesterday, but it's clear today.","주말에도 날씨 좋을까요?","Will the weather be nice on the weekend too?"],
+    ["내일 시간 있어요?","Are you free tomorrow?","있는데요... 왜요?","I am... why?","같이 점심 먹을까요?","Shall we have lunch together?"],
+    ["오늘 왜 피곤해요?","Why are you tired today?","어제 잠을 못 잤거든요.","I couldn't sleep last night, you see.","왜 못 잤어요?","Why couldn't you sleep?"],
+    ["내일 몇 시에 만나요?","What time shall we meet tomorrow?","내일 수업이 열 시잖아요. 수업 끝나고 만나요.","Class is at ten tomorrow, remember? Let's meet after class.","어디에서 만날까요?","Where shall we meet?"],
+    ["어제 그 영화 봤어요?","Did you see that movie yesterday?","네, 봤는데 진짜 재미있더라고요. 사람도 많았어요.","Yes, I saw it, and it was really fun. There were a lot of people too.","어디에서 봤어요?","Where did you see it?"],
+    ["이 가게 처음 왔어요?","Is this your first time at this shop?","아니요, 두 번째예요. 지난주에 왔는데 맛있더라고요. 그래서 또 왔어요.","No, it's my second. I came last week and it was good. So I came again.","지난주에 뭐 먹었어요?","What did you eat last week?"]
+  ],
   after:"HTSK doesn't have one lesson on these as speech habits. Lesson 6 covers the speech levels they move between. Listening is the best teacher here: notice how often Korean sentences end on -는데, -거든 and -잖아 in dramas and variety shows."
 });

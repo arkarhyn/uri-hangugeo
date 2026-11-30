@@ -109,6 +109,15 @@ LESSONS.push({
     ["5","Say it","Say it tab, polite first, then a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it and swap parts."]
   ],
-  talk:[["이번 달에 뭐 하려고 해요?","What are you planning to do this month?"],["왜 한국어를 배워요?","Why are you learning Korean?"],["어제 뭐 하려고 했는데 못 했어요?","What did you mean to do yesterday but couldn't?"]],
+  talk:[
+    ["이번 달에 뭐 하려고 해요?","What are you planning to do this month?","이번 달에 여행 가려고 해요.","I'm planning to go on a trip this month.","어디에 가려고 해요?","Where are you planning to go?"],
+    ["왜 한국어를 배워요?","Why are you learning Korean?","한국 친구하고 이야기하려고 배워요.","I'm learning it to talk with Korean friends.","한국 친구가 있어요?","Do you have Korean friends?"],
+    ["어제 하려고 했는데 못 한 일이 있어요?","Was there something you meant to do yesterday but couldn't?","운동하려고 했는데 못 했어요. 너무 피곤했어요.","I meant to work out but couldn't. I was too tired.","오늘은 운동할 거예요?","Will you work out today?"],
+    ["왜 오늘 일찍 일어났어요?","Why did you get up early today?","책을 읽으려고 일찍 일어났어요.","I got up early to read a book.","무슨 책을 읽었어요?","What book did you read?"],
+    ["왜 돈을 모아요?","Why are you saving money?","차를 사려고 돈을 모아요.","I'm saving money to buy a car.","무슨 차를 사고 싶어요?","What kind of car do you want to buy?"],
+    ["올해 뭐 하려고 해요?","What are you planning to do this year?","올해 한국에 가려고 해요.","I'm planning to go to Korea this year.","한국에서 뭐 하려고 해요?","What are you planning to do in Korea?"],
+    ["이번 주말에 뭐 하려고 해요?","What are you planning to do this weekend?","친구하고 영화를 보려고 해요.","I'm planning to watch a movie with a friend.","무슨 영화를 보려고 해요?","What movie are you planning to see?"],
+    ["어제 왜 일찍 집에 왔어요?","Why did you come home early yesterday?","저녁을 만들려고 일찍 왔어요. 그리고 일찍 자려고 했어요.","I came home early to make dinner. And I meant to sleep early.","뭘 만들었어요?","What did you make?"]
+  ],
   after:"HTSK Lesson 32 covers -(으)려고, how it differs from -(으)러, and -아/어 보다."
 });

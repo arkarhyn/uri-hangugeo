@@ -105,6 +105,15 @@ LESSONS.push({
     ["4","Say it","Say it tab. After each answer, ask the same thing back with 지금 뭐 하고 있어요? Then try a few in 반말."],
     ["4","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it back to back, like a real phone call. Swap and go again."]
   ],
-  talk:[["요즘 뭐 배우고 있어요?","What are you learning these days?"],["요즘 무슨 드라마 보고 있어요?","What drama are you watching these days?"],["오늘 뭐 입고 있어요?","What are you wearing today?"]],
+  talk:[
+    ["지금 뭐 하고 있어요?","What are you doing right now?","책을 읽고 있어요.","I'm reading a book.","무슨 책이에요?","What book is it?"],
+    ["요즘 뭐 배우고 있어요?","What are you learning these days?","기타를 배우고 있어요.","I'm learning guitar.","재미있어요?","Is it fun?"],
+    ["요즘 무슨 드라마 보고 있어요?","What drama are you watching these days?","한국 드라마를 보고 있어요.","I'm watching a Korean drama.","그 드라마 어때요?","How is that drama?"],
+    ["오늘 뭐 입고 있어요?","What are you wearing today?","티셔츠하고 청바지를 입고 있어요.","I'm wearing a T-shirt and jeans.","그 티셔츠 어디에서 샀어요?","Where did you buy that T-shirt?"],
+    ["지금 뭐 먹고 있어요?","What are you eating right now?","샌드위치를 먹고 있어요.","I'm eating a sandwich.","맛있어요?","Is it good?"],
+    ["요즘 무슨 운동을 하고 있어요?","What exercise are you doing these days?","수영하고 있어요. 헬스장 수영장에서 해요.","I'm swimming. I do it at the gym pool.","몇 시에 가요?","What time do you go?"],
+    ["친구는 지금 뭐 하고 있어요?","What is your friend doing now?","친구는 일하고 있어요.","My friend is working.","몇 시에 끝나요?","What time does work finish?"],
+    ["요즘 뭐 하고 있어요?","What have you been up to lately?","회사에서 일하고 있어요. 그리고 저녁에 한국어를 공부하고 있어요.","I'm working at a company. And in the evening I'm studying Korean.","한국어 공부가 어때요?","How is studying Korean?"]
+  ],
   after:"HTSK Lesson 18 covers -고 있다, plus -아/어지다 (getting more ___)."
 });
