@@ -118,6 +118,23 @@ function lessonRec(id){ return state.lessons[id] || (state.lessons[id]={slides:f
 const recDone = x => !!x && (!!x.cov || (x.slides && x.best>=0.8));
 function status(id){ const r=state.lessons[id]; if(!r) return "new"; if(recDone(r)) return "done"; return "started"; }
 const STATUS_TXT={new:"Not started",started:"In progress",done:"Done"};
+// What Done needs, as two pips: the last slide reached, and a Practice best of 80%+.
+// asBtn makes them buttons that open the tab (lesson header); in list rows they're plain spans.
+function pipsHTML(id, asBtn){
+  const r=state.lessons[id]||{}, sl=!!r.slides, b=+r.best||0, pr=b>=0.8;
+  const pt=b ? `Practice ${Math.round(b*100)}%${pr?"":" · need 80%"}` : "Practice 80%+";
+  const one=(on,tab,txt,tip)=>asBtn
+    ? `<button class="pip${on?" on":""}" data-pip="${tab}" title="${tip}">${txt}</button>`
+    : `<span class="pip${on?" on":""}" title="${tip}">${txt}</span>`;
+  return `<div class="pips" aria-label="To finish this lesson">${one(sl,"slides","Slides",sl?"Reached the last slide":"Go through to the last slide")}${one(pr,"practice",pt,pr?"Practice passed":"Score 80% or more in Practice")}</div>`;
+}
+// Records that the lesson's slides were seen (Slides tab or a Study together session).
+function markSlides(L){
+  const rec=lessonRec(L.id); if(rec.slides) return;
+  rec.slides=true; rec.at=Date.now(); save(); logEvent("slides", L.id, 0, 0); refreshPips(L);
+}
+function refreshPips(L){ const el=$("#lpips"); if(el && curL===L){ el.innerHTML=pipsHTML(L.id,true); wirePips(L); } }
+function wirePips(L){ $$("#lpips [data-pip]").forEach(b=>b.onclick=()=>{ goTab(L,b.dataset.pip,true); window.scrollTo({top:$(".tabs").offsetTop-8}); }); }
 // "Covered in class" goes to the Sheet as a slides event with item cov-<id> (unc-<id> to undo),
 // so the Apps Script needs no new activity kind. aggregate() and studyDays() read it back.
 const COV_RE=/^(cov|unc)-/;
@@ -304,8 +321,8 @@ function renderHome(){
     ${inUnit(U.u).map((l,i)=>{ if(isScn(l)) return scnRow(l,i); if(isTopic(l)) return topicRow(l,i); const st=status(l.id), r=state.lessons[l.id];
       return `<a class="row" href="#lesson-${l.id}">
         <div class="num">${i+1}</div>
-        <div><h3>${esc(l.title)} <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p></div>
-        <span class="chip ${st}">${STATUS_TXT[st]}${r&&r.best?` · ${Math.round(r.best*100)}%`:""}</span>
+        <div><h3>${esc(l.title)} <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>${r&&r.cov&&st==="done"?"":pipsHTML(l.id)}</div>
+        <span class="chip ${st}">${r&&r.cov&&!(r.slides&&r.best>=0.8)?"Covered in class":STATUS_TXT[st]}</span>
       </a>`;}).join("")}
   </div>`).join("")}
   <div class="tools">
@@ -324,9 +341,9 @@ function scnRow(l,i){
   return `<div class="row scn${left.length?" locked":""}">
     <div class="num">${i+1}</div>
     <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
-      <div class="needs" aria-label="Builds on">${l.needs.map(needChip).join("")}</div></div>
+      <div class="needs" aria-label="Builds on">${l.needs.map(needChip).join("")}</div>${left.length?"":pipsHTML(l.id)}</div>
     ${left.length ? `<span class="chip lock">Locked · ${all-left.length} of ${all}</span>`
-      : `<span class="chip ${st==="new"?"open":st}">${st==="new"?"Open":STATUS_TXT[st]}${r&&r.best?` · ${Math.round(r.best*100)}%`:""}</span>`}
+      : `<span class="chip ${st==="new"?"open":st}">${st==="new"?"Open":STATUS_TXT[st]}</span>`}
   </div>`;
 }
 
@@ -336,8 +353,8 @@ function topicRow(l,i){
   return `<div class="row scn">
     <div class="num">${i+1}</div>
     <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
-      ${(l.uses||[]).length?`<div class="needs uses" aria-label="Leans on">${l.uses.map(needChip).join("")}</div>`:""}</div>
-    <span class="chip ${st==="new"?"open":st}">${st==="new"?`${l.vocab.length} words`:STATUS_TXT[st]}${r&&r.best?` · ${Math.round(r.best*100)}%`:""}</span>
+      ${(l.uses||[]).length?`<div class="needs uses" aria-label="Leans on">${l.uses.map(needChip).join("")}</div>`:""}${pipsHTML(l.id)}</div>
+    <span class="chip ${st==="new"?"open":st}">${st==="new"?`${l.vocab.length} words`:STATUS_TXT[st]}</span>
   </div>`;
 }
 
@@ -354,6 +371,7 @@ function renderLesson(id){
     <h1>${esc(L.title)}</h1>
     ${L.src.length?`<div class="src">Full explanation on How to Study Korean: ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n} (${esc(SRC[k].t)})</a>`).join(" · ")}</div>`:""}
     ${unitOf(L)===1?covHTML(L):""}
+    ${gated||(L.slides||[]).length===0?"":`<div id="lpips">${pipsHTML(L.id,true)}</div>`}
     ${gated?"":`<button class="btn primary studytog" id="studyTog">Study together ▶</button>`}
     ${isTopic(L)&&(L.uses||[]).length?`<div class="needs uses"><span class="muted">Leans on</span>${L.uses.map(needChip).join("")}</div>`:""}
   </div>
@@ -366,6 +384,7 @@ function renderLesson(id){
   const oa=$("#openAnyway"); if(oa) oa.onclick=()=>{ openAnyway.add(L.id); renderLesson(id); };
   if(gated) return;
   $$(".tabs button").forEach(b=>b.onclick=()=>goTab(L, b.dataset.tab, true));
+  wirePips(L);
   $("#studyTog").onclick=()=>{ startSession(L); window.scrollTo({top:$(".tabs").offsetTop-8}); };
   showTab(L);
 }
@@ -460,7 +479,7 @@ function renderSlides(L,pane){
     $$("#dots button").forEach(b=>b.onclick=()=>{ i=+b.dataset.j; draw(); });
     $("#prev").disabled = i===0;
     $("#next").textContent = i===L.slides.length-1 ? `Go to ${after[1].toLowerCase()} →` : "Next →";
-    if(i===L.slides.length-1 && !rec.slides){ rec.slides=true; rec.at=Date.now(); save(); logEvent("slides", L.id, 0, 0); }
+    if(i===L.slides.length-1) markSlides(L);
   };
   $("#prev").onclick=()=>{ if(i>0){ i--; draw(); } };
   $("#next").onclick=()=>{ if(i<L.slides.length-1){ i++; draw(); } else goTab(L,after[0]); };
@@ -608,6 +627,7 @@ function renderSession(L,pane){
   keyHandler=null; stopPlay();
   const chips=`<div class="seschips" role="group" aria-label="Steps">${L.plan.map(([m,t],j)=>`<button data-st="${j}" aria-current="${j===i}"${j<i?' class="past"':""}><span class="sn">${j+1}</span>${esc(t)}</button>`).join("")}</div>`;
   if(i>=n){
+    if((L.slides||[]).length) markSlides(L);
     pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Study together</button></div>${chips}
       <div class="sescard score"><div class="eyebrow">Session done</div><div class="big">${L.plan.reduce((s,p)=>s+(+p[0]),0)}′</div>
       <p style="margin:0;max-width:60ch">${afterHTML(L)}</p>
@@ -658,13 +678,16 @@ function sesWire(L,pane){
   $$("[data-st]",pane).forEach(b=>b.onclick=()=>go(+b.dataset.st));
   const p=$("#sesprev",pane), nx=$("#sesnext",pane), i=sesStep[L.id]||0;
   if(p) p.onclick=()=>go(i-1);
-  if(nx) nx.onclick=()=>go(i+1);
+  if(nx) nx.onclick=()=>{ if(i===lastSlideStep(L)) markSlides(L); go(i+1); };
 }
+// The last plan step that shows slides: moving on from it counts the slides as seen.
+function lastSlideStep(L){ let k=-1; L.plan.forEach(([,t,d],j)=>{ const kind=stepKind(L,t); if((kind==="do"||kind==="warm") && stepSlides(L,t+" "+d).length) k=j; }); return k; }
 // The slides a step names, with Back / Next and Present. Arrow keys move between them.
 function sesSlides(L,box,idx){
   let i=0;
   const draw=()=>{
     const s=L.slides[idx[i]];
+    if(idx[i]===L.slides.length-1) markSlides(L);
     box.innerHTML = `<section class="slide sesslide"><div class="slidetop"><div class="count">Slide ${idx[i]+1} of ${L.slides.length}</div>${legendHTML(rolesIn(s))}</div>${slideHTML(s)}</section>
       ${idx.length>1?`<div class="snav"><button class="btn" data-sv="-1"${i===0?" disabled":""}>← Slide ${i?idx[i-1]+1:""}</button><span class="muted">${i+1} of ${idx.length} for this step</span><div class="brow"><button class="btn" data-fs>Present</button><button class="btn" data-sv="1"${i===idx.length-1?" disabled":""}>Slide ${i<idx.length-1?idx[i+1]+1:""} →</button></div></div>`
       :`<div class="snav"><span></span><button class="btn" data-fs>Present</button></div>`}`;
@@ -820,7 +843,7 @@ function renderPractice(L,pane){
   pane.innerHTML = `<div id="qz"></div>`;
   quiz($("#qz",pane), practiceItems(L), (right,total)=>{
     const pct=right/total, prev=rec.best;
-    rec.tries++; rec.best=Math.max(rec.best,pct); rec.at=Date.now(); save(); logEvent("lesson", L.id, right, total);
+    rec.tries++; rec.best=Math.max(rec.best,pct); rec.at=Date.now(); save(); logEvent("lesson", L.id, right, total); refreshPips(L);
     const nextL=inUnit(unitOf(L))[lnum(L)];
     $("#qz",pane).innerHTML = `<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div>
       <p class="muted" style="margin:0">${pct>=0.8?(rec.slides?"Lesson complete.":"Passed. Go through the slides to finish the lesson."):"80% completes the lesson. Look over the slides and try again."}${prev&&pct>prev?" New best.":""}</p>

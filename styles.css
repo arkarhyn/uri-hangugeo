@@ -445,3 +445,14 @@ body.on-recap .lhead{display:none}
 .rcwords{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 18px}
 .rcwords .ko{font-family:var(--f-ko)}
 @media print{.tgt{text-decoration:none}.gloss{display:none}}
+
+/* ---- completion pips: what Done needs (last slide + Practice 80%) ---- */
+.pips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:600 13px/1.4 var(--f-ui);color:var(--ink-2)}
+.pip{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit}
+.pip::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--line-2);box-sizing:border-box;flex:none}
+.pip.on{color:var(--good)}
+.pip.on::before{background:var(--good);border-color:var(--good)}
+button.pip{cursor:pointer;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:99px}
+button.pip:hover{border-color:var(--ink-2);color:var(--ink)}
+button.pip.on{border-color:transparent;background:var(--good-soft)}
+.lhead #lpips .pips{margin:10px 0 4px}
