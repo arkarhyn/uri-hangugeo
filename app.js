@@ -587,19 +587,24 @@ function quiz(el, items, done){
     const finish=(ok, answer)=>{
       if(ok) right++;
       foot.hidden=false; foot.className="qfoot "+(ok?"ok":"no");
-      const kor = /[가-힣]/.test(answer);
-      foot.innerHTML = `<div><strong>${ok?"Correct":"Not quite"}</strong>${!ok?` · answer: <span class="ko">${esc(answer)}</span>`:""}${kor?" "+sayBtn(answer):""}${it.why?`<p>${hl(it.why)}</p>`:""}</div>
+      // "wrong": the answer is the mistaken sentence, so say the corrected one (it.fix) instead.
+      const spoken = it.k==="wrong" ? (it.fix||"") : answer;
+      const kor = /[가-힣]/.test(spoken);
+      const fixed = it.k==="wrong" && it.fix ? `<p>Corrected: <span class="ko">${hl(it.fix)}</span></p>` : "";
+      foot.innerHTML = `<div><strong>${ok?"Correct":"Not quite"}</strong>${!ok?` · ${it.k==="wrong"?"the wrong one":"answer"}: <span class="ko">${esc(answer)}</span>`:""}${kor?" "+sayBtn(spoken):""}${fixed}${it.why?`<p>${hl(it.why)}</p>`:""}</div>
         <button class="btn primary" id="qnext">${i+1<items.length?"Next":"See score"}</button>`;
       const nb=$("#qnext",el); nb.onclick=()=>{ i++; show(); }; nb.focus({preventScroll:true});
       keyHandler=e=>{ if(e.key==="Enter"){ e.preventDefault(); nb.click(); } };
     };
-    if(it.k==="build") buildQ(body,it,finish); else mcQ(body,it,finish);
+    if(it.k==="build" || it.k==="conj") buildQ(body,it,finish); else mcQ(body,it,finish);
   };
   show();
 }
 function mcQ(body,it,finish){
   const ans=it.c[0], opts=shuffle(it.c.slice());
-  body.innerHTML = `${it.svg||""}<div class="qq ko">${hl(it.q)}</div>${it.sub?`<div class="qsub">${esc(it.sub)}</div>`:""}
+  // "wrong" and "fix" are multiple choice with a different header: pick the wrong sentence, or the fixed version of the one shown.
+  const sub = it.sub || (it.k==="wrong" ? "Exactly one has a mistake." : it.k==="fix" ? "Pick the corrected sentence." : "");
+  body.innerHTML = `${it.svg||""}${it.k==="fix"?`<div class="fixlab">Fix it</div><div class="qq ko fixq">${hl(it.q)}</div>`:`<div class="qq ko">${hl(it.q)}</div>`}${sub?`<div class="qsub">${esc(sub)}</div>`:""}
     <div class="choices">${opts.map((o,j)=>`<button class="choice" data-j="${j}"><span class="kbd">${j+1}</span><span class="ko">${esc(o)}</span></button>`).join("")}</div>`;
   const btns=$$(".choice",body);
   btns.forEach(b=>b.onclick=()=>{
@@ -611,9 +616,11 @@ function mcQ(body,it,finish){
   keyHandler=e=>{ const n=+e.key; if(n>=1 && n<=btns.length && !btns[0].disabled) btns[n-1].click(); };
 }
 function buildQ(body,it,finish){
-  const words=it.ok[0].split(" ").concat(it.x||[]);
+  // "conj": the tiles are syllables or parts (it.tiles) that join with no spaces; ok may be a string or an array.
+  const conj=it.k==="conj", oks=[].concat(it.ok), glue=conj?"":" ";
+  const words=conj ? it.tiles.slice() : oks[0].split(" ").concat(it.x||[]);
   const tiles=shuffle(words.map((w,idx)=>({w,idx}))); let placed=[];
-  body.innerHTML = `<div class="qq">${esc(it.q)}</div><div class="qsub">Tap the words in order. One word doesn't belong.</div>
+  body.innerHTML = `<div class="qq${conj?" ko":""}">${esc(it.q)}</div><div class="qsub">${conj?"Tap the pieces in order. Some pieces don't belong.":"Tap the words in order. One word doesn't belong."}</div>
     <div class="zone" id="zone" aria-label="Your sentence"></div><div class="bank" id="bank"></div>
     <div class="brow"><button class="btn primary" id="chk" disabled>Check</button><button class="btn" id="clr">Clear</button></div>`;
   // The bank is drawn once and never reflows: a picked word stays put and goes dark,
@@ -635,7 +642,7 @@ function buildQ(body,it,finish){
   const draw=(flyFrom)=>{
     // Reserve room for every tile, so a sentence that wraps never pushes the bank down.
     zone.style.minHeight=(bank.offsetHeight+18)+"px";
-    zone.innerHTML = placed.map(t=>`<button class="tile ko" data-i="${t.idx}">${esc(t.w)}</button>`).join("") || '<span class="muted" style="font-size:14px">Your sentence goes here</span>';
+    zone.innerHTML = placed.map(t=>`<button class="tile ko" data-i="${t.idx}">${esc(t.w)}</button>`).join("") || `<span class="muted" style="font-size:14px">Your ${conj?"answer":"sentence"} goes here</span>`;
     $$(".tile",zone).forEach(b=>b.onclick=()=>remove(+b.dataset.i));
     tiles.forEach(t=>{ const b=bankBtn(t.idx), u=placed.includes(t); b.classList.toggle("used",u); b.setAttribute("aria-pressed",u); });
     $("#chk",body).disabled = !placed.length;
@@ -648,9 +655,9 @@ function buildQ(body,it,finish){
   });
   $("#clr",body).onclick=()=>{ placed=[]; draw(); };
   $("#chk",body).onclick=()=>{
-    const s=placed.map(t=>t.w).join(" "); const ok=it.ok.includes(s);
+    const s=placed.map(t=>t.w).join(glue); const ok=oks.includes(s);
     $$(".tile",body).forEach(b=>b.disabled=true); $("#chk",body).disabled=true; $("#clr",body).disabled=true;
-    finish(ok, it.ok[0]);
+    finish(ok, oks[0]);
   };
   keyHandler=e=>{ if(e.key==="Enter" && !$("#chk",body).disabled){ e.preventDefault(); $("#chk",body).click(); } };
   draw();

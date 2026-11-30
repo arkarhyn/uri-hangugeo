@@ -153,6 +153,8 @@ th{font:700 12px/1.4 var(--f-ui);text-transform:uppercase;letter-spacing:.06em;c
 .qbar i{display:block;height:100%;background:var(--accent)}
 .qbody{display:grid;gap:14px}
 .qq{font-size:clamp(19px,2.6vw,23px);font-weight:500}
+.fixlab{font:600 12px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--bad)}
+.fixq{border-left:3px solid var(--bad);padding-left:12px;margin-top:-6px}
 .qsub{color:var(--ink-2);font-size:15px;margin-top:-8px}
 .blank{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--accent);text-align:center;color:var(--accent)}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}

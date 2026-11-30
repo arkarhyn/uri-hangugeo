@@ -80,6 +80,12 @@ These come from the review of batches 1 to 3 (dual coding and signalling: show t
 - **Multiple choice:** `{k:"mc", q:"prompt", c:[correct, wrong, wrong, wrong], why:"short reason"}`. The correct answer is always first; the page shuffles the choices. Optional `sub` adds a smaller line under the prompt, and `svg` puts a picture above it. Make sure no "wrong" choice is also a correct answer to the prompt as worded. That's the most common bug.
 - **Sentence builder:** `{k:"build", q:"English prompt", ok:["accepted sentence", "another accepted order"], x:["extra wrong tile"]}`. The tiles are the words of `ok[0]` plus `x`, so every other accepted sentence must use only those words. Answers can end in `?` if `ok[0]` does, because the `?` is part of the last tile.
 
+- **Which one is wrong?** `{k:"wrong", q:"Which sentence is wrong?", c:[wrongSentence, right, right, right], fix:"corrected sentence", why:"..."}`. Four sentences, exactly one with a real mistake (wrong particle, irregular form or ending), listed first; the page shuffles. `fix` is optional and shown in the feedback. Check that the other three are truly correct.
+- **Fix it:** `{k:"fix", q:"the wrong sentence", c:[fixedVersion, otherWrong, otherWrong, otherWrong], why:"..."}`. The sentence in `q` is shown with a red "Fix it" label; the learner picks the corrected version (first in `c`). `q` takes bracket markup.
+- **Conjugation tiles:** `{k:"conj", q:"춥다 → polite present", dict:"춥다", ok:"추워요", tiles:["추","워","요","춥","어"], why:"[s:추][c:워][e:요]"}`. The learner taps pieces to build the form; they join with no spaces. `ok` is a string or an array of accepted forms, and each must be buildable from `tiles` (each tile used once). Add a few decoy tiles. `dict` is optional and not shown.
+
+`wrong`, `fix` and `conj` work in `ex` or `pool`; the checker rejects any other `k`.
+
 Aim for about 12 multiple-choice items and 2 builders in `ex`, plus 6 to 9 in `pool` with `poolN` of 3 or 4.
 
 ### Say it in Korean

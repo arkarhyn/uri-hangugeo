@@ -107,6 +107,7 @@ for (const L of LESSONS) {
     const tag = `${where} item ${i + 1} (${it.q})`;
     if (!it.q) bad(L, `${tag}: no q`);
     markup(L, tag, it.why);
+    if (it.k === 'fix') markup(L, tag, it.q);
     if (it.k === 'mc') {
       if (!Array.isArray(it.c) || it.c.length < 2) bad(L, `${tag}: needs c with the right answer first`);
       else if (new Set(it.c).size !== it.c.length) bad(L, `${tag}: duplicate choices`);
@@ -118,6 +119,21 @@ for (const L of LESSONS) {
         const pool = [...tiles];
         for (const w of s.split(' ')) { const k = pool.indexOf(w); if (k < 0) { bad(L, `${tag}: "${s}" uses "${w}", which isn't a tile`); break; } pool.splice(k, 1); }
       });
+    } else if (it.k === 'wrong' || it.k === 'fix') {
+      // wrong: c[0] is the one mistaken sentence. fix: q is the mistaken sentence, c[0] its fixed version.
+      if (!Array.isArray(it.c) || it.c.length !== 4) bad(L, `${tag}: ${it.k} needs exactly 4 choices in c`);
+      else if (new Set(it.c).size !== 4) bad(L, `${tag}: duplicate choices`);
+      if (!it.why) bad(L, `${tag}: no why`);
+      if (it.k === 'wrong') markup(L, tag, it.fix);
+    } else if (it.k === 'conj') {
+      const oks = [].concat(it.ok || []);
+      if (!oks.length || oks.some(o => typeof o !== 'string' || !o)) { bad(L, `${tag}: needs ok (string or array)`); return; }
+      if (!Array.isArray(it.tiles) || it.tiles.length < 2) { bad(L, `${tag}: needs tiles[]`); return; }
+      if (new Set(it.tiles).size !== it.tiles.length) bad(L, `${tag}: duplicate tiles`);
+      if (!it.why) bad(L, `${tag}: no why`);
+      // Every accepted form must be buildable by joining tiles in some order, each used at most once.
+      const canBuild = (str, left) => !str || left.some((t, k) => str.startsWith(t) && canBuild(str.slice(t.length), left.filter((_, m) => m !== k)));
+      oks.forEach(o => { if (!canBuild(o, it.tiles)) bad(L, `${tag}: "${o}" can't be built from the tiles`); });
     } else bad(L, `${tag}: unknown kind "${it.k}"`);
   });
   if (L.pool && !(L.poolN > 0)) bad(L, 'has pool but no poolN');

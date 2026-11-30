@@ -68,7 +68,11 @@ LESSONS.push({
     {k:"mc",q:"살다 + -(으)면",c:["살면","살으면","사면","사으면"],why:"No 으 for a ㄹ stem. 사면 is from 사다 (to buy)."},
     {k:"mc",q:"Which ending makes the ㄹ of 만들다 drop?",c:["-세요","-어요","-고","-지만"],why:"The ㄹ drops before ㄴ, ㅂ and ㅅ, and 세요 starts with ㅅ."},
     {k:"mc",q:"바쁘다 + -(으)세요",c:["바쁘세요","바빠세요","바쁘으세요","바뻐세요"],why:"-세요 doesn't start with 아/어, and 바쁘 already ends in a vowel, so nothing changes: [s:바쁘][e:세요]."},
-    {k:"mc",q:"예쁘다 + -아/어서",c:["예뻐서","예빠서","예쁘서","예뻤서"],why:"Same base as 예뻐요."}
+    {k:"mc",q:"예쁘다 + -아/어서",c:["예뻐서","예빠서","예쁘서","예뻤서"],why:"Same base as 예뻐요."},
+    {k:"conj",q:"바쁘다 → polite present",dict:"바쁘다",ok:"바빠요",tiles:["바","빠","요","뻐","쁘","어"],why:"[s:바][c:빠][e:요]: the ㅡ drops, and 바 has ㅏ, so 아."},
+    {k:"conj",q:"크다 → polite present",dict:"크다",ok:"커요",tiles:["커","요","카","크","어"],why:"[c:커][e:요]: a one-syllable ㅡ stem takes 어."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["머리가 아퍼요.","오늘 너무 바빠요.","정말 예뻐요.","불 좀 꺼 주세요."],fix:"머리가 [c:아파][e:요].",why:"아프다 has 아 before the ㅡ, so it takes 아: 아파요, not 아퍼요."},
+    {k:"fix",q:"편지를 쓰었어요.",c:["편지를 썼어요.","편지를 쌌어요.","편지를 썻어요.","편지를 쓰었요."],why:"쓰다 → 써 → 썼어요. The ㅡ drops and 어 merges in."}
   ],
   poolN:4,
   say:[
