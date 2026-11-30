@@ -14,7 +14,7 @@ LESSONS.push({
      note:"See also: the Where things are lesson and Thinking out loud."},
     {h:"Follow the answer", p:"The answer is mostly requests with -(으)세요, plus (으)로 for the direction. 분 걸려요 tells you how long it takes.",
      ex:[["쭉 가세요. 그리고 [오른쪽으로] 가세요.","Go straight. Then go to the right."],["횡단보도를 [건너세요].","Cross at the crosswalk."],["약국은 은행 [옆에] 있어요.","The pharmacy is next to the bank."],["여기서 오 분 [걸려요].","It takes five minutes from here."]],
-     note:["Missed it? Say 잠깐만요. 다시 말해 [주세요]. (Hang on. Please say it again.)","See also: Going places and Do this, don't do that."]},
+     note:["Missed it? Say 잠깐만요. 다시 말해 [주세요]. (Hang on. Please say it again.)","See also: Going places and Do this, don't do that.","See also: the Subway and on foot topic, for the same words on a whole trip across Seoul."]},
     {h:"Where you're going, and why", p:"Place + 에 + 가요, and -(으)러 for the reason. The place can come before or after the reason.",
      ex:[["약 사[러] 약국에 가요.","I'm going to the pharmacy to buy medicine."],["친구 만나[러] 지하철역에 가요.","I'm going to the subway station to meet a friend."],["물 사[러] 편의점에 갔어요.","I went to the convenience store to buy water."],["점심 먹[으러] 식당에 가요.","I'm going to a restaurant to eat lunch."]],
      note:"See also: Going somewhere to do something and Going places."},
