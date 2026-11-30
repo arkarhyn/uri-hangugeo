@@ -63,7 +63,11 @@ LESSONS.push({
     {k:"mc",q:"\"Please pick one.\"",c:["하나 골라 주세요.","하나 고라 주세요.","하나 골러 주세요.","하나 고르어 주세요."],why:"고르다 → 골라."},
     {k:"mc",q:"모르다 + -(으)면",c:["모르면","몰라면","몰르면","모르으면"],why:"르 changes only before 아/어. Before 으 endings it's a vowel stem."},
     {k:"mc",q:"입다 in the 해요 form",c:["입어요","이워요","입워요","이와요"],why:"입다 is a regular ㅂ verb."},
-    {k:"mc",q:"쉽다 + -(으)ㄹ 거예요",c:["쉬울 거예요","쉽을 거예요","쉬워 거예요","쉽 거예요"],why:"쉽 + 을 → 쉬울."}
+    {k:"mc",q:"쉽다 + -(으)ㄹ 거예요",c:["쉬울 거예요","쉽을 거예요","쉬워 거예요","쉽 거예요"],why:"쉽 + 을 → 쉬울."},
+    {k:"conj",q:"춥다 → polite present",dict:"춥다",ok:"추워요",tiles:["추","워","요","춥","어","와"],why:"[s:추][c:워][e:요]: ㅂ becomes 우, and 우 + 어 → 워."},
+    {k:"conj",q:"모르다 → polite present",dict:"모르다",ok:"몰라요",tiles:["몰","라","요","모","러"],why:"[c:몰라][e:요]: the ㅡ drops, an extra ㄹ attaches to 모, and 모 has ㅗ, so 아."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["어제 정말 춥었어요.","이거 너무 매워요.","하나 골라 주세요.","학교에 걸어서 갔어요."],fix:"어제 정말 [c:추웠][e:어요].",why:"춥다 → 추워 → 추웠어요. ㅂ stays only before a consonant."},
+    {k:"fix",q:"지하철이 빠라요.",c:["지하철이 빨라요.","지하철이 빨러요.","지하철이 빠르아요.","지하철이 빠르요."],why:"빠르다 → 빨라요: the ㅡ drops, an extra ㄹ attaches, and 빠 has ㅏ, so 아."}
   ],
   poolN:4,
   say:[

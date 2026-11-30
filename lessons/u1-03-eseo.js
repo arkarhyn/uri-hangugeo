@@ -39,6 +39,11 @@ LESSONS.push({
     {k:"build",q:"I cook at home.",ok:["저는 집에서 요리해요"],x:["집에"]},
     {k:"build",q:"Where do you work?",ok:["어디서 일해요?"],x:["어디에"]}
   ],
+  pool:[
+    {k:"wrong",q:"Which sentence is wrong?",c:["카페에 커피를 마셔요.","화장실이 어디에 있어요?","저는 지금 학교에 가요.","체육관에서 운동해요."],fix:"카페[에서] 커피를 마셔요.",why:"Drinking is an action done at the café, so 에서, not 에."},
+    {k:"fix",q:"시장에 과일을 사요.",c:["시장에서 과일을 사요.","시장을 과일에서 사요.","시장에서 과일에 사요.","시장에서 과일을 있어요."],why:"Buying is an action done at the market: [s:시장][e:에서]."}
+  ],
+  poolN:2,
   say:[
     {en:"I study at the library.", ko:"도서관[에서] 공부해요.", ban:"도서관[에서] 공부해.", hint:"place + 에서 + action"},
     {en:"I drink coffee at a café.", ko:"카페[에서] 커피를 마셔요.", ban:"카페[에서] 커피를 마셔.", alt:["카페에서 커피 마셔요."], banAlt:["카페에서 커피 마셔."]},
