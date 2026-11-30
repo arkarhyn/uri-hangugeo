@@ -943,18 +943,40 @@ function dlgLineHTML(D,l,j,o){
 // A dialogue with a clean field has two scripts: As spoken (lines: fillers, fragments, dropped particles)
 // and Clean (clean: the same scene in full textbook sentences). The switch swaps the script every mode uses,
 // and a question's cwhy (if any) replaces its why, so the explanation quotes the script on screen.
+// Keep the reader's place across a re-render of the conversation pane. If the bar is pinned (you've
+// scrolled into the script), note the first line showing under it and how far down the script it
+// is, redraw, then scroll the line at the same point of the new script back to the same height.
+// Scripts can differ in length (Clean drops some lines), so the point is matched by fraction.
+const hdrH=()=>{ const h=$("header"); return h?h.getBoundingClientRect().bottom:0; };
+function keepPlace(pane, redraw){
+  const bar=$(".dbar",pane);
+  if(!bar || bar.getBoundingClientRect().top > hdrH()+2){ redraw(); return; }
+  const below=bar.getBoundingClientRect().bottom, ls=$$(".dl",pane), cur=ls.find(x=>x.getBoundingClientRect().bottom>below+4);
+  const frac=cur?ls.indexOf(cur)/Math.max(1,ls.length-1):null, off=cur?cur.getBoundingClientRect().top:0;
+  redraw();
+  const nl=$$(".dl",pane);
+  if(frac!==null && nl.length>1) window.scrollBy(0, nl[Math.round(frac*(nl.length-1))].getBoundingClientRect().top-off);
+  else if(frac!==null && nl.length) window.scrollBy(0, nl[0].getBoundingClientRect().top-off);
+  else window.scrollBy(0, pane.getBoundingClientRect().top-hdrH());  // nothing to match: keep the bar at the top
+}
+{ const setHdr=()=>{ const h=$("header"); if(h) document.documentElement.style.setProperty("--hdr", h.offsetHeight+"px"); };
+  setHdr(); addEventListener("resize",setHdr); if(window.ResizeObserver && $("header")) new ResizeObserver(setHdr).observe($("header")); }
 function renderDlgTab(L,pane){
   const scenes=dlgList(L), at=Math.min(dlgScene[L.id]||0, scenes.length-1);
   const D0=scenes[at], two=Array.isArray(D0.clean)&&D0.clean.length>0, clean=two&&dlgStyle==="clean";
   const D = clean ? {...D0, lines:D0.clean, q:(D0.q||[]).map(x=>x.cwhy?{...x, why:x.cwhy}:x)} : D0;
-  pane.innerHTML = `${scenes.length>1?`<div class="modes dscenes" role="group" aria-label="Which scene">${scenes.map((s,i)=>`<button data-sc="${i}" aria-pressed="${i===at}">${isTopic(L)?"":`${i+1}. `}${esc(s.title||"Scene")}</button>`).join("")}</div>`:""}<p class="dscene">${hl(D.scene)}</p>
-    <div class="dcast">${D.cast.map(([n,lv,en],i)=>`<span class="dchip spk${i}">${esc(n)}${en?` <span class="muted">${esc(en)}</span>`:""}<span class="lvtag">${LV[lv]}</span></span>`).join("")}</div>
+  // The scene, mode and script buttons sit in one bar that stays pinned under the header while you
+  // scroll, so you can flip As spoken / Clean (or A / B / C) mid-script and stay on the same line.
+  pane.innerHTML = `<div class="dbar">${scenes.length>1?`<div class="modes dscenes" role="group" aria-label="Which scene">${scenes.map((s,i)=>`<button data-sc="${i}" aria-pressed="${i===at}">${isTopic(L)?"":`${i+1}. `}${esc(s.title||"Scene")}</button>`).join("")}</div>`:""}
     <div class="dmodes"><div class="modes" role="group" aria-label="How to use the dialogue">${DLG_MODES.map(([k,t])=>`<button data-dm="${k}" aria-pressed="${dlgMode===k}">${t}</button>`).join("")}</div>
-    ${two?`<div class="modes dstyle" role="group" aria-label="Which version of the script">${DLG_STYLES.map(([k,t])=>`<button data-ds="${k}" aria-pressed="${(clean?"clean":"spoken")===k}">${t}</button>`).join("")}</div>`:""}</div>
+    ${two?`<div class="modes dstyle" role="group" aria-label="Which version of the script">${DLG_STYLES.map(([k,t])=>`<button data-ds="${k}" aria-pressed="${(clean?"clean":"spoken")===k}">${t}</button>`).join("")}</div>`:""}</div></div>
+    <p class="dscene">${hl(D.scene)}</p>
+    <div class="dcast">${D.cast.map(([n,lv,en],i)=>`<span class="dchip spk${i}">${esc(n)}${en?` <span class="muted">${esc(en)}</span>`:""}<span class="lvtag">${LV[lv]}</span></span>`).join("")}</div>
     <div id="dbody"></div>`;
-  $$("[data-sc]",pane).forEach(b=>b.onclick=()=>{ dlgScene[L.id]=+b.dataset.sc; renderDlgTab(L,pane); });
-  $$("[data-dm]",pane).forEach(b=>b.onclick=()=>{ dlgMode=b.dataset.dm; lsSet(DLGM_KEY,dlgMode); renderDlgTab(L,pane); });
-  $$("[data-ds]",pane).forEach(b=>b.onclick=()=>{ dlgStyle=b.dataset.ds; lsSet(DLGS_KEY,dlgStyle); renderDlgTab(L,pane); });
+  const re=()=>keepPlace(pane, ()=>renderDlgTab(L,pane));
+  $$("[data-sc]",pane).forEach(b=>b.onclick=()=>{ dlgScene[L.id]=+b.dataset.sc; re(); });
+  $$("[data-dm]",pane).forEach(b=>b.onclick=()=>{ dlgMode=b.dataset.dm; lsSet(DLGM_KEY,dlgMode); re(); });
+  $$("[data-ds]",pane).forEach(b=>b.onclick=()=>{ dlgStyle=b.dataset.ds; lsSet(DLGS_KEY,dlgStyle); re(); });
   stopPlay(); keyHandler=null;
   const body=$("#dbody",pane);
   if(dlgMode==="role") dlgRolePlay(L,D,body); else if(dlgMode==="listen") dlgListen(L,D,body); else dlgRead(L,D,body);
@@ -976,7 +998,7 @@ function dlgRead(L,D,body){
       <div class="dlg" id="dlg">${D.lines.map((l,j)=>dlgLineHTML(D,l,j,{ko:true,en:dlgEn})).join("")}</div>
       ${D.note?[].concat(D.note).map(noteHTML).join(""):""}`;
     playBtn($("#dplay",body), D, $("#dlg",body), D.lines.map((_,j)=>j), "▶ Play all");
-    $("#den",body).onclick=()=>{ stopPlay(); dlgEn=!dlgEn; lsSet(DLGEN_KEY,dlgEn?"1":"0"); draw(); };
+    $("#den",body).onclick=()=>{ stopPlay(); dlgEn=!dlgEn; lsSet(DLGEN_KEY,dlgEn?"1":"0"); keepPlace(body.parentElement, draw); };
   };
   draw();
 }
