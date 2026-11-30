@@ -158,6 +158,31 @@ roles:[
 - Plan rows are Warm-up, Teach, Dialogue, Say it, **Role cards**, Check. Session mode opens the Role cards tab on the "Role cards" step.
 - Grammar: highlight only what the `needs` lessons teach, and use nothing beyond them, unit 1, the past and 반말.
 
+### Topics (unit 5): words in context
+
+A topic teaches everyday vocabulary for one situation (eating out, a hotel, body parts). It's built on one idea: **words stick through repetition in context**. A word is never listed once and left; it comes back in a passage and in three versions of the same conversation, so you meet it over and over in sentences that make sense. Files are `lessons/u5-<nn>-<id>.js` with `unit:5`, and they show on the lessons page under "Topics: words in context". **Topics are never locked.**
+
+- `uses:["order","requests",...]` (optional) lists the lessons a topic leans on. They show as link chips on the lessons page and the lesson header, with no lock.
+- `src` may be empty. `say`, `dlg`, `roles` and `passage` are required. Slides are short (3 or 4): the event at a glance, the key fixed phrases, who uses which speech level.
+- **`vocab`: 15 to 20 target words**, single headwords (`["반찬","side dishes"]`), verbs in dictionary form (`["주문하다","to order"]`). An entry may hold a pair, `["따로 / 같이","separately / together"]`, and each part matches on its own. Pick words a learner would actually hear in that situation, not a dictionary list.
+- **Target-word marks** `{word}` and `{form|lemma}` go in passage and dialogue Korean (both scripts), and may go in slide examples and Say-it answers. `{반찬}` marks a word as written in vocab; `{주문할게요|주문하다}` marks a conjugated form and names its vocab entry. Only the word goes inside the braces, not its particle: `{반찬}을`. Marks combine with grammar brackets either way (`{[주세요]|주다}`). The site underlines marked words, and tapping one shows its meaning. Talk rows, vocab, `alt` and `banAlt` are shown plain, so no marks there.
+- **`passage`**: 8 to 14 short sentences of connected Korean that set the scene before the conversations, polite 해요 by default (`lv:"ban"` for 반말):
+  ```js
+  passage:{title:"우리 동네 식당", intro:"English line on what this is.", lines:[["{반찬}이 많이 나와요.","Lots of side dishes come out."], ...]}
+  ```
+  Write it as one person telling you about the place or the routine (a friend explaining, a diary entry), so it introduces most of the words calmly, in an order that follows the event.
+- **`dlg`: exactly three conversations of the same scene**, titled `"A: ..."`, `"B: ..."`, `"C: ..."`:
+  - **A, the core:** the standard exchange start to finish, using most of the words.
+  - **B, same scene, new details and one hitch:** a different day, a different order, one thing goes wrong (no table, sold out, wrong dish). The same words come back recombined.
+  - **C, retold or flipped:** someone tells a friend about it in 반말, or the scene from the other side. The same words again, now in casual speech.
+  Each has As-spoken `lines` and a `clean` script, with marks in both, plus 2 or 3 `q`. A may run to 12 lines, since a topic covers a whole event.
+- **The repetition rule** (the checker fails without it): every vocab word is marked in **3 or more sentences** across the passage and the three As-spoken scripts, and in **at least 2 of the 3 conversations**. That is the floor: aim for 4 to 6 meetings for the core words.
+- Practice gets **cloze items automatically**: each run takes 6 marked sentences (`clozeN` to change it), blanks the target word and offers four target words from the topic. The English stays on screen, so only one fits. Add 6 to 10 of your own `ex` items as usual (mc, plus a build or two).
+- The Words tab shows, for each word, how many sentences it was met in, the first one, and the rest folded under it.
+- **Natural air.** These are the most "real life" lessons on the site: write the As-spoken scripts the way staff and customers actually talk (staff set phrases like 어서 오세요, 몇 분이세요?, 주문하시겠어요?; customers' 저기요, fragments, 네네). Keep the Talk unit's glue (음, 아, 그럼, 근데) where it fits, and don't overdo it.
+- Grammar: only what the site already teaches (units 1 to 3), plus staff set phrases taught as chunks.
+- Plan rows: Warm-up, Teach, Passage, Conversation A, Conversation B, Conversation C, Words, Say it, Role cards, Check. Session mode opens the Passage tab, the right conversation (by the letter in the title) and the Words tab on those steps. Keep it near 45 minutes.
+
 ### Recap card (optional)
 
 Every lesson gets a Recap tab with no extra data: the title, the goals as a "You can" list, every `steps` chain, the first two slide tables, and the first 5 Say-it sentences (or the first 5 slide examples if there is no `say`). It prints on one page with the Print button. To override the derived parts, add:

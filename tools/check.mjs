@@ -27,6 +27,7 @@ const markup = (L, where, str) => {
   if (typeof str !== 'string') return;
   const open = (str.match(/\[/g) || []).length, close = (str.match(/\]/g) || []).length;
   if (open !== close) { bad(L, `${where}: unbalanced brackets in "${str}"`); return; }
+  tgtCheck(L, where, str);
   for (const m of str.matchAll(/\[([^\]]*)\]/g)) {
     const t = m[1];
     if (t.includes('[')) bad(L, `${where}: nested brackets in "${str}"`);
@@ -36,16 +37,63 @@ const markup = (L, where, str) => {
   }
 };
 // Same as strip() in app.js: drops [x:...] parts and the bracket markup.
-const strip = s => String(s).replace(/\[x:[^\]]*\]/g, '').replace(/\[[secx]:/g, '').replace(/[\[\]]/g, '');
+// {word} or {form|lemma}: a topic's target word (unit 5). The lemma must be a vocab entry (or one part of "a / b").
+const TGT_RE = /\{([^{}|]+)(?:\|([^{}]+))?\}/g;
+const vocabOf = (L, w) => (L.vocab || []).find(([k]) => k === w || String(k).split(' / ').includes(w));
+function tgtCheck(L, where, str) {
+  if (!/[{}]/.test(str)) return;
+  if (L.unit !== 5) { bad(L, `${where}: { } target-word marks are only for topics (unit:5)`); return; }
+  const open = (str.match(/\{/g) || []).length, close = (str.match(/\}/g) || []).length, marks = [...str.matchAll(TGT_RE)];
+  if (open !== close || marks.length !== open) { bad(L, `${where}: broken or nested { } in "${str}"`); return; }
+  marks.forEach(m => { const w = m[2] || strip(m[1]); if (!vocabOf(L, w)) bad(L, `${where}: {${m[1]}${m[2] ? '|' + m[2] : ''}} is not in vocab (add it, or write {form|lemma})`); });
+}
+const strip = s => String(s).replace(TGT_RE, '$1').replace(/\[x:[^\]]*\]/g, '').replace(/\[[secx]:/g, '').replace(/[\[\]]/g, '');
 const sentences = s => (s.replace(/\([^)]*\)|"[^"]*"/g, '').match(/[.!?](\s|$)/g) || []).length;
 const ids = new Set();
 const ID = /^[a-z][a-z0-9-]{1,23}$/;
+
+// Topics (unit 5): 15 to 20 words, a passage, three conversations A/B/C of the same scene, and each word
+// marked at least 3 times (passage + the As-spoken scripts) and in at least 2 of the 3 conversations.
+function topicCheck(L) {
+  const byId = Object.fromEntries(LESSONS.map(x => [x.id, x]));
+  const nv = (L.vocab || []).length;
+  if (nv < 15 || nv > 20) bad(L, `topic has ${nv} words (15 to 20)`);
+  if (L.uses !== undefined) { if (!Array.isArray(L.uses)) bad(L, 'uses must be an array of lesson ids'); else L.uses.forEach(id => { if (!byId[id]) bad(L, `uses "${id}" is not a lesson id`); else if (byId[id].unit === 5) bad(L, `uses "${id}" is a topic`); }); }
+  if (!L.say || !L.dlg || !Array.isArray(L.roles) || !L.roles.length) bad(L, 'topic needs say[], dlg and roles[]');
+  const P = L.passage;
+  if (!P || !Array.isArray(P.lines) || !P.lines.length) { bad(L, 'topic needs passage:{title, intro?, lines:[[korean, english],...]}'); return; }
+  for (const k of Object.keys(P)) if (!['title', 'intro', 'lv', 'lines'].includes(k)) bad(L, `passage: unknown field "${k}"`);
+  if (P.lv !== undefined && !['yo', 'ban'].includes(P.lv)) bad(L, 'passage: lv must be "yo" or "ban"');
+  if (P.lines.length < 8 || P.lines.length > 14) warn(L, `passage: ${P.lines.length} sentences (aim for 8 to 14)`);
+  if (P.intro !== undefined) markup(L, 'passage intro', P.intro);
+  P.lines.forEach((l, i) => {
+    const at = `passage line ${i + 1}`;
+    if (!Array.isArray(l) || l.length !== 2 || typeof l[0] !== 'string' || !/[가-힣]/.test(l[0]) || typeof l[1] !== 'string' || !l[1] || /[가-힣]/.test(l[1])) { bad(L, `${at}: needs [korean, english]`); return; }
+    markup(L, at, l[0]);
+    const e = strip(l[0]).replace(/[.?!…"'\s]+$/, '');
+    if ((P.lv || 'yo') === 'yo' && !/(요|죠|니다|니까)$/.test(e)) bad(L, `${at}: polite passage line "${strip(l[0])}" doesn't end in 요 or 니다`);
+    if (P.lv === 'ban' && /(요|죠|니다)$/.test(e)) bad(L, `${at}: 반말 passage line ends like polite speech`);
+  });
+  const scenes = [].concat(L.dlg || []);
+  if (scenes.length !== 3) { bad(L, `topic needs exactly 3 conversations (A, B, C), has ${scenes.length}`); return; }
+  scenes.forEach((D, i) => { if (!D || !new RegExp('^' + 'ABC'[i] + ': \\S').test(D.title || '')) bad(L, `conversation ${i + 1}: title must start "${'ABC'[i]}: "`); });
+  const count = new Map((L.vocab || []).map(([k]) => [k, { n: 0, in: new Set() }]));
+  const add = (ko, where) => { const seen = new Set(); for (const m of String(ko).matchAll(TGT_RE)) { const v = vocabOf(L, m[2] || strip(m[1])); if (!v || seen.has(v[0])) continue; seen.add(v[0]); const c = count.get(v[0]); c.n++; if (where !== null) c.in.add(where); } };
+  P.lines.forEach(l => Array.isArray(l) && add(l[0], null));
+  scenes.forEach((D, i) => (D && Array.isArray(D.lines) ? D.lines : []).forEach(l => Array.isArray(l) && add(l[1], i)));
+  for (const [k, c] of count) {
+    if (c.n < 3) bad(L, `word "${k}" is marked in ${c.n} sentence(s); it needs 3 or more across the passage and conversations`);
+    else if (c.in.size < 2) bad(L, `word "${k}" appears in ${c.in.size} of the 3 conversations; it needs 2 or more`);
+  }
+  // The clean scripts should mark the words too, so the meanings still work after the switch.
+  scenes.forEach((D, i) => { if (D && Array.isArray(D.clean) && D.clean.length && !D.clean.some(l => /\{/.test(l[1] || ''))) warn(L, `conversation ${'ABC'[i]} clean script has no { } marks`); });
+}
 
 for (const L of LESSONS) {
   if (!ID.test(L.id || '')) bad(L, `id "${L.id}" must match ${ID}`);
   if (ids.has(L.id)) bad(L, 'duplicate id'); ids.add(L.id);
   for (const f of ['ko', 'title', 'blurb', 'after']) if (typeof L[f] !== 'string' || !L[f]) bad(L, `missing ${f}`);
-  for (const f of ['src', 'goals', 'slides', 'vocab', 'ex', 'plan', 'talk']) if (!Array.isArray(L[f]) || (!L[f].length && !(f === 'src' && L.unit === 4))) bad(L, `missing ${f}[]`);
+  for (const f of ['src', 'goals', 'slides', 'vocab', 'ex', 'plan', 'talk']) if (!Array.isArray(L[f]) || (!L[f].length && !(f === 'src' && (L.unit === 4 || L.unit === 5)))) bad(L, `missing ${f}[]`);
   // Scenarios (unit 4): no new grammar, so src may be empty, but needs[] lists the lessons they build on.
   if (L.unit === 4) {
     const byId = Object.fromEntries(LESSONS.map(x => [x.id, x]));
@@ -57,6 +105,7 @@ for (const L of LESSONS) {
     if (!Array.isArray(L.roles) || !L.roles.length) bad(L, 'scenario needs roles[] (role cards)');
     if (!L.say || !L.dlg) bad(L, 'scenario needs say[] and dlg');
   } else if (L.needs !== undefined) bad(L, 'needs is only for scenarios (unit:4)');
+  if (L.unit === 5) topicCheck(L); else if (L.uses !== undefined || L.passage !== undefined) bad(L, 'uses and passage are only for topics (unit:5)');
   if (L.roles !== undefined) {
     (Array.isArray(L.roles) ? L.roles : []).forEach((S, i) => {
       const tag = `roles ${i + 1}`;
@@ -99,7 +148,8 @@ for (const L of LESSONS) {
     if (s.t) { const w = s.t[0].length; s.t.forEach((r, j) => { if (r.length !== w) bad(L, `${at} table row ${j} has ${r.length} cells, header has ${w}`); }); }
     (s.ex || []).forEach((e, j) => { if (e.length !== 2) bad(L, `slide ${i + 1} example ${j + 1} needs [korean, english]`); });
   });
-  (L.vocab || []).forEach((v, i) => { if (v.length !== 2 || !v[0] || !v[1]) bad(L, `vocab ${i + 1} needs [korean, english]`); });
+  (L.vocab || []).forEach((v, i) => { if (v.length !== 2 || !v[0] || !v[1]) bad(L, `vocab ${i + 1} needs [korean, english]`); else if (/[{}\[\]]/.test(v.join(''))) bad(L, `vocab ${i + 1}: no markup in vocab`); });
+  (L.talk || []).forEach((t, i) => { if (Array.isArray(t) && /[{}]/.test(t.join(''))) bad(L, `talk ${i + 1}: talk rows are shown plain, so leave out { }`); });
   (L.plan || []).forEach((p, i) => { if (p.length !== 3 || isNaN(+p[0])) bad(L, `plan row ${i + 1} needs ["minutes", title, text]`); });
   (L.talk || []).forEach((t, i) => { if (![2, 4, 6].includes(t.length) || t.some(x => typeof x !== 'string' || !x)) bad(L, `talk ${i + 1} needs [korean, english], plus [answer, its english] and [follow-up, its english] if given`); });
   const items = [...(L.ex || []).map(x => ['ex', x]), ...(L.pool || []).map(x => ['pool', x])];
@@ -155,7 +205,7 @@ for (const L of LESSONS) {
       [].concat(it.ko || [], it.alt || []).forEach(s => { const e = end(s), pre = end(e.replace(/,[^,]*$/, "")); if (!politeEnd.test(e) && !(e.includes(",") && politeEnd.test(pre))) bad(L, `${tag}: polite answer "${s}" doesn't end in 요 or 니다`); });
       [].concat(it.ban || [], it.banAlt || []).forEach(s => { if (/(요|죠|니다|니까)$/.test(end(s))) bad(L, `${tag}: 반말 answer "${s}" ends like polite speech`); });
       if (it.ko && it.ban && strip(it.ko) === strip(it.ban)) bad(L, `${tag}: ko and ban are the same`);
-      [it.alt, it.banAlt].forEach(a => (a || []).forEach(x => { if (/[\[\]]/.test(x)) bad(L, `${tag}: alternatives are shown plain, so leave out [ ] markup`); }));
+      [it.alt, it.banAlt].forEach(a => (a || []).forEach(x => { if (/[\[\]{}]/.test(x)) bad(L, `${tag}: alternatives are shown plain, so leave out [ ] and { } markup`); }));
     });
   }
   // Dialogue: {scene, cast:[[name, "yo"|"ban", english?]], lines:[[name, korean, english, level?]], clean?:[same], q?:[mc + cwhy?], note?}.
@@ -239,10 +289,12 @@ if (process.argv.includes('--dump-say')) {
 if (process.argv.includes('--dump-dlg')) {
 // Lines from the second scene on have n like "s2-3" or "s2-c3".
   const rows = (L, D, arr, p) => (arr || []).map((l, i) => ({ lesson: L.id, n: p + (i + 1), who: l[0], ko: strip(l[1]), en: l[2], lv: l[3] || (D.cast.find(c => c[0] === l[0]) || [])[1] }));
-  process.stdout.write(JSON.stringify(LESSONS.flatMap(L => [].concat(L.dlg || []).flatMap((D, si) => { const s = si ? `s${si + 1}-` : ''; return [...rows(L, D, D.lines, s), ...rows(L, D, D.clean, s + 'c')]; }))));
+  // Passage sentences come along with n "p1", "p2", ... and who "passage".
+  const prow = L => ((L.passage && L.passage.lines) || []).map((l, i) => ({ lesson: L.id, n: 'p' + (i + 1), who: 'passage', ko: strip(l[0]), en: l[1], lv: L.passage.lv || 'yo' }));
+  process.stdout.write(JSON.stringify(LESSONS.flatMap(L => [...prow(L), ...[].concat(L.dlg || []).flatMap((D, si) => { const s = si ? `s${si + 1}-` : ''; return [...rows(L, D, D.lines, s), ...rows(L, D, D.clean, s + 'c')]; })])));
   process.exit(errs.length ? 1 : 0);
 }
 if (warns.length && process.argv.includes('--style')) console.log(warns.map(w => 'style: ' + w).join('\n') + '\n');
 else if (warns.length) console.log(`${warns.length} style note(s); run with --style to list them.`);
 if (errs.length) { console.error(errs.join('\n')); console.error(`\n${errs.length} problem(s).`); process.exit(1); }
-console.log(`OK: ${LESSONS.length} lessons, ${LESSONS.reduce((n, L) => n + L.ex.length + (L.pool || []).length, 0)} practice items, ${LESSONS.reduce((n, L) => n + (L.say || []).length, 0)} say-it sentences, ${LESSONS.reduce((n, L) => n + [].concat(L.dlg || []).length, 0)} dialogue scenes.`);
+console.log(`OK: ${LESSONS.length} lessons, ${LESSONS.reduce((n, L) => n + L.ex.length + (L.pool || []).length, 0)} practice items, ${LESSONS.reduce((n, L) => n + (L.say || []).length, 0)} say-it sentences, ${LESSONS.reduce((n, L) => n + [].concat(L.dlg || []).length, 0)} dialogue scenes, ${LESSONS.filter(L => L.unit === 5).length} topic(s).`);

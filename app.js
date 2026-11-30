@@ -1,7 +1,7 @@
 "use strict";
 const LMAP = Object.fromEntries(LESSONS.map(l=>[l.id,l]));
 // Unit 2 = new lessons (shown first); unit 3 = speaking glue (fillers, reactions, connectors); unit 1 = what the KSM class covered, kept as review.
-const UNITS = [{u:2, name:"New lessons", short:"New"}, {u:3, name:"Talk like people talk", short:"Talk"}, {u:4, name:"Scenarios", short:"Scenario"}, {u:1, name:"Review from class", short:"Review"}];
+const UNITS = [{u:2, name:"New lessons", short:"New"}, {u:3, name:"Talk like people talk", short:"Talk"}, {u:4, name:"Scenarios", short:"Scenario"}, {u:5, name:"Topics: words in context", short:"Topic"}, {u:1, name:"Review from class", short:"Review"}];
 const unitOf = L => L.unit || 1;
 const inUnit = u => LESSONS.filter(l=>unitOf(l)===u);
 const lnum = L => inUnit(unitOf(L)).indexOf(L) + 1;
@@ -42,8 +42,13 @@ function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.rando
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // [x] = the yellow highlight; [s:x] stem, [e:x] ending, [c:x] the part that changed, [x:x] a dropped part.
 const ROLES = {s:"stem", e:"ending", c:"changed", x:"dropped"};
-const hl = s => String(s).replace(/\[(?:([secx]):)?([^\]]+)\]/g,(_,r,t)=>r?`<span class="r-${r}">${t}</span>`:`<span class="p">${t}</span>`).replace(/___/g,'<span class="blank">?</span>');
-const strip = s => String(s).replace(/\[x:[^\]]*\]/g,"").replace(/\[[secx]:/g,"").replace(/[\[\]]/g,"").replace(/___/g,"");
+// {word} or {form|lemma} marks a topic's target word (unit 5): an underlined span you tap for its meaning.
+// The lemma is the vocab entry it belongs to, so 먹었어요 and 먹어 both count as 먹다.
+const TGT_RE = /\{([^{}|]+)(?:\|([^{}]+))?\}/g;
+const hl = s => String(s).replace(/\[(?:([secx]):)?([^\]]+)\]/g,(_,r,t)=>r?`<span class="r-${r}">${t}</span>`:`<span class="p">${t}</span>`).replace(/___/g,'<span class="blank">?</span>')
+  .replace(TGT_RE,(_,f,w)=>`<span class="tgt" data-w="${esc(w||f.replace(/<[^>]*>/g,""))}" role="button" tabindex="0">${f}</span>`);
+const unTgt = s => String(s).replace(TGT_RE,"$1");
+const strip = s => unTgt(s).replace(/\[x:[^\]]*\]/g,"").replace(/\[[secx]:/g,"").replace(/[\[\]]/g,"").replace(/___/g,"");
 const rolesIn = o => { const j=JSON.stringify(o); return Object.keys(ROLES).filter(r=>j.includes(`[${r}:`)); };
 const legendHTML = rs => rs.length ? `<div class="legend" aria-label="Colour key">${rs.map(r=>`<span class="r-${r}">${ROLES[r]}</span>`).join("")}</div>` : "";
 const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
@@ -120,6 +125,7 @@ function setCovered(id,on){ const r=lessonRec(id); r.cov=on; if(!on) delete r.co
 // Scenarios: lessons with no new grammar that list the lessons they build on in needs[].
 // One is locked for you until all of those are done; "Open anyway" opens it for this visit.
 const isScn = L => unitOf(L)===4;
+const isTopic = L => unitOf(L)===5;
 const needsLeft = L => (L.needs||[]).filter(id=>status(id)!=="done");
 const openAnyway = new Set();
 
@@ -236,12 +242,33 @@ let view="home", keyHandler=null, leaveHook=null, lessonTab="slides", slideIdx={
 document.addEventListener("keydown", e=>{ if(keyHandler && !e.metaKey && !e.ctrlKey && !e.altKey) keyHandler(e); });
 document.addEventListener("click", e=>{
   const s=e.target.closest("[data-say]"); if(s){ say(s.dataset.say, s.dataset.v); return; }
+  const t=e.target.closest(".tgt"); if(t){ e.stopPropagation(); showGloss(t); return; }
+  if(!e.target.closest(".gloss")) hideGloss();
 });
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") hideGloss();
+  const t=e.target.closest && e.target.closest(".tgt"); if(t && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); e.stopPropagation(); showGloss(t); }
+}, true);
 window.addEventListener("hashchange", route);
+// Target words: the open lesson's vocab entry for a lemma. An entry like "앞 / 옆" matches each part.
+let curL=null;
+const vocabOf = (L,w) => (L&&L.vocab||[]).find(([k])=>k===w || k.split(" / ").includes(w));
+function hideGloss(){ const g=$(".gloss"); if(g) g.remove(); $$(".tgt.on").forEach(x=>x.classList.remove("on")); }
+function showGloss(el){
+  const was=el.classList.contains("on"); hideGloss(); if(was) return;
+  const v=vocabOf(curL, el.dataset.w); if(!v) return;
+  el.classList.add("on");
+  const g=document.createElement("div"); g.className="gloss"; g.setAttribute("role","tooltip");
+  g.innerHTML=`<span class="ko">${esc(v[0])}</span> <span>${esc(v[1])}</span>${sayBtn(v[0])}`;
+  document.body.appendChild(g);
+  const r=el.getBoundingClientRect(), w=g.offsetWidth;
+  g.style.left=Math.max(8, Math.min(window.scrollX+r.left, window.scrollX+document.documentElement.clientWidth-w-8))+"px";
+  g.style.top=(window.scrollY+r.bottom+6)+"px";
+}
 function route(){
   document.body.classList.remove("on-recap");
   const h=(location.hash||"#home").slice(1);
-  keyHandler=null; stopPlay();
+  keyHandler=null; stopPlay(); hideGloss(); curL=null;
   if(leaveHook){ const f=leaveHook; leaveHook=null; f(); }
   if(h.startsWith("lesson-") && LMAP[h.slice(7)]){ view="lesson"; renderLesson(h.slice(7)); }
   else if(h==="gym"){ view="gym"; renderGym(); }
@@ -261,7 +288,7 @@ function renderHome(){
   const doneN = LESSONS.filter(l=>status(l.id)==="done").length;
   app.innerHTML = `
   <section class="hero">
-    <div class="eyebrow">After the KSM textbook · ${inUnit(2).length} new · ${inUnit(3).length} talk · ${inUnit(4).length} scenarios · ${inUnit(1).length} review · ${doneN} done</div>
+    <div class="eyebrow">After the KSM textbook · ${inUnit(2).length} new · ${inUnit(3).length} talk · ${inUnit(4).length} scenarios · ${inUnit(5).length} topics · ${inUnit(1).length} review · ${doneN} done</div>
     ${wg("우리 한국어")}
     <p class="lede">New lessons that pick up where class stopped: the past tense, plans and suggestions, ordering and shopping, and joining sentences. The lessons from class are below as review. Each lesson has slides to teach from, a practice quiz, flashcards and a lesson plan.</p>
     <div class="continue">
@@ -272,8 +299,9 @@ function renderHome(){
   ${!myName?`<a class="card nameprompt" href="#who"><span><b>Who's studying?</b> Set your name so your scores show up on the Progress page.</span><span class="btn">Set name</span></a>`:""}
   ${UNITS.map(U=>`<h2 class="unit-h">${U.name}</h2>
   ${U.u===4?`<p class="muted unit-p">Real situations that use several lessons at once. Each one opens when you've done the lessons it builds on; tap a lesson to go to it.</p>`:""}
+  ${U.u===5?`<p class="muted unit-p">Everyday words by topic, learned the way they stick: a short passage, then the same scene three times (A, B, C) so every word comes back in context. Always open; the lessons each one leans on are linked if you need them.</p>`:""}
   <div class="list">
-    ${inUnit(U.u).map((l,i)=>{ if(isScn(l)) return scnRow(l,i); const st=status(l.id), r=state.lessons[l.id];
+    ${inUnit(U.u).map((l,i)=>{ if(isScn(l)) return scnRow(l,i); if(isTopic(l)) return topicRow(l,i); const st=status(l.id), r=state.lessons[l.id];
       return `<a class="row" href="#lesson-${l.id}">
         <div class="num">${i+1}</div>
         <div><h3>${esc(l.title)} <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p></div>
@@ -302,18 +330,31 @@ function scnRow(l,i){
   </div>`;
 }
 
+// A topic on the lessons list: never locked. Its uses[] are plain links to the lessons it leans on.
+function topicRow(l,i){
+  const st=status(l.id), r=state.lessons[l.id];
+  return `<div class="row scn">
+    <div class="num">${i+1}</div>
+    <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
+      ${(l.uses||[]).length?`<div class="needs uses" aria-label="Leans on">${l.uses.map(needChip).join("")}</div>`:""}</div>
+    <span class="chip ${st==="new"?"open":st}">${st==="new"?`${l.vocab.length} words`:STATUS_TXT[st]}${r&&r.best?` · ${Math.round(r.best*100)}%`:""}</span>
+  </div>`;
+}
+
 /* ---------------- lesson ---------------- */
 function renderLesson(id){
   const L=LMAP[id], n=lnum(L), U=unitInfo(L), scn=isScn(L), left=scn?needsLeft(L):[];
+  curL=L;
   const gated = left.length>0 && !openAnyway.has(L.id);
   app.innerHTML = `
   <a class="crumb" href="#home">← All lessons</a>
   <div class="lhead">
-    <div class="eyebrow">${scn?`Scenario ${n} of ${inUnit(4).length}`:`${U.short} · Lesson ${n} of ${inUnit(U.u).length}`}</div>
+    <div class="eyebrow">${scn?`Scenario ${n} of ${inUnit(4).length}`:isTopic(L)?`Topic ${n} of ${inUnit(5).length} · ${L.vocab.length} words`:`${U.short} · Lesson ${n} of ${inUnit(U.u).length}`}</div>
     ${wg(L.ko)}
     <h1>${esc(L.title)}</h1>
     ${L.src.length?`<div class="src">Full explanation on How to Study Korean: ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n} (${esc(SRC[k].t)})</a>`).join(" · ")}</div>`:""}
     ${unitOf(L)===1?covHTML(L):""}
+    ${isTopic(L)&&(L.uses||[]).length?`<div class="needs uses"><span class="muted">Leans on</span>${L.uses.map(needChip).join("")}</div>`:""}
   </div>
   ${scn?gateHTML(L,left,gated):""}
   ${gated?"":`<div class="tabs" role="tablist">
@@ -352,7 +393,9 @@ function gateHTML(L,left,gated){
   </section>`;
 }
 // The Say it and Dialogue tabs show only on lessons that have them.
-const lessonTabs = L => [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["words","Words"],["recap","Recap"],["plan","Lesson plan"]];
+// A topic reads in the order it's learned: the passage, the three conversations, then the words in context.
+const lessonTabs = L => isTopic(L) ? [["slides","Slides"],...(L.passage?[["passage","Passage"]]:[]),...(L.dlg?[["dlg","Conversations"]]:[]),["words","Words"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["recap","Recap"],["plan","Lesson plan"]]
+  : [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["words","Words"],["recap","Recap"],["plan","Lesson plan"]];
 // fromTab: a tab was clicked. Otherwise a button inside a tab asked for another one (Practice's
 // "Say it in Korean →"); in a session that moves to the matching step instead of leaving it.
 function goTab(L,k,fromTab){
@@ -372,6 +415,7 @@ function showTab(L){
   else if(lessonTab==="slides") renderSlides(L,pane);
   else if(lessonTab==="practice") renderPractice(L,pane);
   else if(lessonTab==="say") renderSayTab(L,pane);
+  else if(lessonTab==="passage") renderPassage(L,pane);
   else if(lessonTab==="dlg") renderDlgTab(L,pane);
   else if(lessonTab==="roles") renderRoles(L,pane);
   else if(lessonTab==="words") renderWords(L,pane);
@@ -419,7 +463,53 @@ function renderSlides(L,pane){
   keyHandler=e=>{ if(e.key==="ArrowRight"){ if(i<L.slides.length-1){ i++; draw(); } } else if(e.key==="ArrowLeft"){ if(i>0){ i--; draw(); } } };
   draw();
 }
+// Every place a topic's target word is marked: vocab entry -> [{ko, en, where}], passage first, then the
+// conversations' As-spoken scripts in order. Words and the cloze practice are both built from this.
+function tgtUses(L){
+  const out=new Map((L.vocab||[]).map(([k])=>[k,[]]));
+  const add=(ko,en,where)=>{ const seen=new Set();
+    for(const m of String(ko).matchAll(TGT_RE)){ const v=vocabOf(L, m[2]||strip(m[1])); if(v && !seen.has(v[0])){ seen.add(v[0]); out.get(v[0]).push({ko,en,where,form:strip(m[1])}); } } };
+  if(L.passage) L.passage.lines.forEach(([ko,en])=>add(ko,en,"Passage"));
+  dlgList(L).forEach((D,i)=>D.lines.forEach(l=>add(l[1],l[2],D.title||`Conversation ${i+1}`)));
+  return out;
+}
+const ctxHTML = u => `<div class="ex">${sayBtn(u.ko)}<div><div class="k1 ko">${hl(u.ko)}</div><div class="e1">${esc(u.en)} <span class="wwhere">${esc(u.where)}</span></div></div></div>`;
+// A topic's Words tab: each word with how often you met it and the first sentence it came in.
+function renderTopicWords(L,pane){
+  const U=tgtUses(L);
+  pane.innerHTML = `<p class="muted" style="margin-top:0">Every word with the sentence you first met it in. Try to remember the meaning from the sentence before you tap the word.</p>
+  <div class="wlist">${L.vocab.map(([k,e])=>{ const us=U.get(k)||[];
+    return `<div class="wrow" data-k="${esc(k)}"><div class="whead"><button class="wface"><span class="f1 ko">${esc(k)}</span><span class="b1">${esc(e)}</span></button>${sayBtn(k)}<span class="wn">met ${us.length}×</span></div>
+      ${us.length?`<div class="wctx">${ctxHTML(us[0])}${us.length>1?`<details class="wall"><summary>The other ${us.length-1}</summary><div class="exs">${us.slice(1).map(ctxHTML).join("")}</div></details>`:""}</div>`:""}</div>`; }).join("")}</div>
+  <div class="brow" style="margin-top:14px"><button class="btn" id="shuf">Shuffle</button><button class="btn" id="flipall">Show all meanings</button></div>`;
+  $$(".wrow",pane).forEach(r=>{ const k=r.dataset.k; $$(".tgt",r).forEach(t=>{ const v=vocabOf(L,t.dataset.w); if(v&&v[0]===k) t.classList.add("me"); }); });
+  $$(".wface",pane).forEach(b=>b.onclick=()=>b.closest(".wrow").classList.toggle("flipped"));
+  $("#shuf",pane).onclick=()=>{ L.vocab=shuffle(L.vocab.slice()); renderTopicWords(L,pane); };
+  $("#flipall",pane).onclick=()=>{ const any=$$(".wrow:not(.flipped)",pane).length; $$(".wrow",pane).forEach(c=>c.classList.toggle("flipped", !!any)); };
+}
+// The passage: a short piece of connected Korean that sets the scene before the conversations.
+// English sits under each sentence; with English hidden, tap a sentence to see just its English.
+function renderPassage(L,pane){
+  const P=L.passage;
+  const draw=()=>{
+    pane.innerHTML = `${P.intro?`<p class="dscene">${hl(P.intro)}</p>`:""}
+      <div class="brow"><button class="btn primary" id="pplay">▶ Play all</button><button class="btn" id="pen" aria-pressed="${!dlgEn}">${dlgEn?"Hide English":"Show English"}</button></div>
+      <article class="psg${dlgEn?"":" noen"}" id="psg">${P.title?`<h3>${esc(P.title)}</h3>`:""}${P.lines.map(([k,e],j)=>`<div class="pl" data-j="${j}"><div><div class="ko pko">${hl(k)}</div><div class="e1">${esc(e)}</div></div>${sayBtn(k)}</div>`).join("")}</article>
+      ${!dlgEn?`<p class="muted dtip">Tap a sentence to see its English. Tap an underlined word for its meaning.</p>`:`<p class="muted dtip">Tap an underlined word for its meaning.</p>`}
+      ${L.dlg?`<div class="brow"><button class="btn" id="todlg">Conversations →</button></div>`:""}`;
+    const box=$("#psg",pane), btn=$("#pplay",pane), mark=i=>$$(".pl",box).forEach(x=>x.classList.toggle("cur", +x.dataset.j===i));
+    let stop=null;
+    const reset=()=>{ stop=null; btn.textContent="▶ Play all"; mark(-1); };
+    btn.onclick=()=>{ if(stop){ stop(); return; } btn.textContent="■ Stop"; const s=playAll(P.lines.map(l=>[l[0],0]), mark, reset); if(btn.textContent!=="▶ Play all") stop=s; };
+    $("#pen",pane).onclick=()=>{ stopPlay(); dlgEn=!dlgEn; lsSet(DLGEN_KEY,dlgEn?"1":"0"); draw(); };
+    $$(".pl",box).forEach(r=>r.onclick=e=>{ if(e.target.closest(".tgt,.say")) return; r.classList.toggle("show"); });
+    const td=$("#todlg",pane); if(td) td.onclick=()=>goTab(L,"dlg");
+    const rec=lessonRec(L.id); rec.at=Date.now(); save();
+  };
+  draw();
+}
 function renderWords(L,pane){
+  if(L.passage) return renderTopicWords(L,pane);
   pane.innerHTML = `<p class="muted" style="margin-top:0">Tap a card to see the meaning. Try to say it before you flip.</p>
   <div class="cards">${L.vocab.map(([k,e])=>`<div class="fc"><button class="fc-face"><span><span class="f1 ko">${esc(k)}</span><span class="b1">${esc(e)}</span></span></button>${sayBtn(k)}</div>`).join("")}</div>
   <div class="brow" style="margin-top:14px"><button class="btn" id="shuf">Shuffle</button><button class="btn" id="flipall">Flip all</button></div>`;
@@ -451,7 +541,8 @@ function renderRecap(L,pane){
         ${tabs.map(tbl).join("")}
       </div>
     </div>
-    ${ex.length?`<h3>${fromSay?"Five sentences":"Examples"}</h3><div class="exs rcex">${ex.map(([k,e])=>`<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div></div>`).join("")}</div>`:""}</article>`;
+    ${ex.length?`<h3>${fromSay?"Five sentences":"Examples"}</h3><div class="exs rcex">${ex.map(([k,e])=>`<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div></div>`).join("")}</div>`:""}
+    ${isTopic(L)?`<h3>The ${L.vocab.length} words</h3><div class="rcwords">${L.vocab.map(([k,e])=>`<div><span class="ko">${esc(k)}</span> <span class="muted">${esc(e)}</span></div>`).join("")}</div>`:""}</article>`;
   $("#rcprint",pane).onclick=()=>window.print();
 }
 function renderPlan(L,pane){
@@ -486,7 +577,9 @@ function stepKind(L,t){
   if(/^warm/i.test(t)) return "warm";
   if(/^check$/i.test(t)) return "practice";
   if(/^say it$/i.test(t) && L.say && L.say.length) return "say";
-  if(/^dialogue$/i.test(t) && L.dlg) return "dlg";
+  if(/^(dialogue|conversations?( [abc])?)$/i.test(t) && L.dlg) return "dlg";
+  if(/^passage$/i.test(t) && L.passage) return "passage";
+  if(/^words( in context)?$/i.test(t) && L.passage) return "words";
   if(/^role cards$/i.test(t) && L.roles && L.roles.length) return "roles";
   return "do";
 }
@@ -502,7 +595,7 @@ function stepSlides(L,text){
   return [...out].filter(x=>x>=1 && x<=L.slides.length).sort((a,b)=>a-b).map(x=>x-1);
 }
 // Other places a step's text sends you, as buttons that open them under the step.
-const SES_MORE=[[/Words tab/,"words","Words"],[/Dialogue tab/,"dlg","Dialogue"],[/Practice tab/,"practice","Practice"],[/Say it tab/,"say","Say it"],[/Role cards tab/,"roles","Role cards"]];
+const SES_MORE=[[/Words tab/,"words","Words"],[/Passage tab/,"passage","Passage"],[/(Dialogue|Conversations) tab/,"dlg","Dialogue"],[/Practice tab/,"practice","Practice"],[/Say it tab/,"say","Say it"],[/Role cards tab/,"roles","Role cards"]];
 function renderSession(L,pane){
   const n=L.plan.length, i=Math.min(sesStep[L.id]||0, n);
   keyHandler=null; stopPlay();
@@ -535,7 +628,9 @@ function renderSession(L,pane){
   if(kind==="warm") x.innerHTML=`<div class="talk sestalk">${L.talk.map(talkHTML).join("")}</div>`;
   if(kind==="practice") renderPractice(L,x);
   if(kind==="say") renderSayTab(L,x);
-  if(kind==="dlg") renderDlgTab(L,x);
+  if(kind==="dlg"){ const m=/ ([abc])$/i.exec(t); if(m) dlgScene[L.id]=Math.min("abc".indexOf(m[1].toLowerCase()), dlgList(L).length-1); renderDlgTab(L,x); }
+  if(kind==="passage") renderPassage(L,x);
+  if(kind==="words") renderWords(L,x);
   if(kind==="roles") renderRoles(L,x);
   if(sl.length){ const box=document.createElement("div"); x.prepend(box); sesSlides(L,box,sl); }
   $$("[data-more]",pane).forEach(b=>b.onclick=()=>{
@@ -547,7 +642,7 @@ function renderSession(L,pane){
     b.setAttribute("aria-pressed","true");
     mx=document.createElement("div"); mx.id="sesmorex"; mx.className="sesmorex"; x.append(mx);
     const k=b.dataset.more;
-    if(k==="words") renderWords(L,mx); else if(k==="dlg") renderDlgTab(L,mx); else if(k==="roles") renderRoles(L,mx); else if(k==="practice") renderPractice(L,mx); else renderSayTab(L,mx);
+    if(k==="words") renderWords(L,mx); else if(k==="passage") renderPassage(L,mx); else if(k==="dlg") renderDlgTab(L,mx); else if(k==="roles") renderRoles(L,mx); else if(k==="practice") renderPractice(L,mx); else renderSayTab(L,mx);
   });
 }
 function sesWire(L,pane){
@@ -696,7 +791,22 @@ function practiceItems(L){
   const items=L.ex.slice();
   if(L.pool) items.push(...shuffle(L.pool.slice()).slice(0, L.poolN||3));
   for(let s=0;s<(L.scenes||0);s++) items.push(makeScene());
+  if(L.passage) items.push(...clozeItems(L, L.clozeN||6));
   return shuffle(items);
+}
+// Topic cloze: a sentence from the passage or a conversation with one target word blanked, and four
+// target words from the same topic to pick from. The English stays on screen, so only one choice fits.
+function clozeItems(L,n){
+  const U=tgtUses(L), keys=shuffle([...U.keys()].filter(k=>U.get(k).length)).slice(0,n), out=[];
+  for(const k of keys){
+    const u=pick(U.get(k)); let hit=false;
+    const q=String(u.ko).replace(TGT_RE,(m,f,w)=>{ const v=vocabOf(L,w||strip(f)); if(!hit && v && v[0]===k){ hit=true; return "___"; } return f; });
+    // Distractors: forms of the topic's other words, as they appear in the text.
+    const forms=[...U.entries()].filter(([kk])=>kk!==k).flatMap(([,us])=>us.map(x=>x.form)).filter(f=>f!==u.form);
+    const v=vocabOf(L,k);
+    out.push({k:"mc", q, sub:u.en, c:uniq4(u.form, [...new Set(forms)]), why:`${v[0]}: ${v[1]}. From ${u.where}.`});
+  }
+  return out;
 }
 function renderPractice(L,pane){
   const rec=lessonRec(L.id);
@@ -835,7 +945,7 @@ function renderDlgTab(L,pane){
   const scenes=dlgList(L), at=Math.min(dlgScene[L.id]||0, scenes.length-1);
   const D0=scenes[at], two=Array.isArray(D0.clean)&&D0.clean.length>0, clean=two&&dlgStyle==="clean";
   const D = clean ? {...D0, lines:D0.clean, q:(D0.q||[]).map(x=>x.cwhy?{...x, why:x.cwhy}:x)} : D0;
-  pane.innerHTML = `${scenes.length>1?`<div class="modes dscenes" role="group" aria-label="Which scene">${scenes.map((s,i)=>`<button data-sc="${i}" aria-pressed="${i===at}">${i+1}. ${esc(s.title||"Scene")}</button>`).join("")}</div>`:""}<p class="dscene">${hl(D.scene)}</p>
+  pane.innerHTML = `${scenes.length>1?`<div class="modes dscenes" role="group" aria-label="Which scene">${scenes.map((s,i)=>`<button data-sc="${i}" aria-pressed="${i===at}">${isTopic(L)?"":`${i+1}. `}${esc(s.title||"Scene")}</button>`).join("")}</div>`:""}<p class="dscene">${hl(D.scene)}</p>
     <div class="dcast">${D.cast.map(([n,lv,en],i)=>`<span class="dchip spk${i}">${esc(n)}${en?` <span class="muted">${esc(en)}</span>`:""}<span class="lvtag">${LV[lv]}</span></span>`).join("")}</div>
     <div class="dmodes"><div class="modes" role="group" aria-label="How to use the dialogue">${DLG_MODES.map(([k,t])=>`<button data-dm="${k}" aria-pressed="${dlgMode===k}">${t}</button>`).join("")}</div>
     ${two?`<div class="modes dstyle" role="group" aria-label="Which version of the script">${DLG_STYLES.map(([k,t])=>`<button data-ds="${k}" aria-pressed="${(clean?"clean":"spoken")===k}">${t}</button>`).join("")}</div>`:""}</div>

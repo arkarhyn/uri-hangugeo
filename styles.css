@@ -404,3 +404,40 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--ink-
 
 /* The card carries the title, so the big lesson heading steps aside on this tab. */
 body.on-recap .lhead{display:none}
+
+/* Topics (unit 5): target words, the passage, words in context */
+.tgt{text-decoration:underline dotted var(--mark);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer;border-radius:2px}
+.tgt:hover,.tgt.on{background:var(--mark-soft)}
+.tgt:focus-visible{outline:2px solid var(--mark);outline-offset:1px}
+.tgt.me{background:var(--mark-soft);text-decoration-style:solid}
+.gloss{position:absolute;z-index:50;display:flex;align-items:center;gap:8px;max-width:min(320px,calc(100vw - 16px));background:var(--raised);border:1px solid var(--mark);border-radius:var(--r);padding:6px 8px 6px 12px;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:15px}
+.gloss .ko{font-family:var(--f-ko);font-size:1.15em;color:var(--ink)}
+.gloss .say{width:26px;height:26px;flex:none}
+.uses{align-items:center}
+.lhead .uses{margin-top:10px}
+.psg{border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin:14px 0 6px;display:grid;gap:2px}
+.psg h3{margin:0 0 8px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:6px 8px;border-radius:var(--r)}
+.pl.cur{background:var(--raised)}
+.pko{font-family:var(--f-ko);font-size:1.22em;line-height:1.7}
+.pl .e1{color:var(--ink-2);font-size:.92em}
+.psg.noen .pl{cursor:pointer}
+.psg.noen .pl .e1{display:none}
+.psg.noen .pl.show .e1{display:block}
+.wlist{display:grid;gap:8px}
+.wrow{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:8px}
+.whead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wface{background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:baseline;gap:12px;border:1px solid var(--line-2);border-radius:var(--r);padding:4px 12px;min-width:8em}
+.wface .f1{font-family:var(--f-ko);font-size:20px}
+.wface .b1{display:none;color:var(--ink-2);font-size:15px}
+.wrow.flipped .wface{background:var(--accent-soft)}
+.wrow.flipped .b1{display:inline}
+.whead .say{width:28px;height:28px}
+.wn{margin-left:auto;font:700 12px/1.5 var(--f-ui);color:var(--ink-2)}
+.wctx{display:grid;gap:6px;padding-left:4px}
+.wwhere{font:600 11px/1.4 var(--f-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin-left:6px}
+.wall summary{cursor:pointer;color:var(--ink-2);font-size:14px}
+.wall .exs{margin-top:6px}
+.rcwords{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 18px}
+.rcwords .ko{font-family:var(--f-ko)}
+@media print{.tgt{text-decoration:none}.gloss{display:none}}
