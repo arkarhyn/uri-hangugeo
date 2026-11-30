@@ -290,7 +290,7 @@ function renderHome(){
   <section class="hero">
     <div class="eyebrow">After the KSM textbook · ${inUnit(2).length} new · ${inUnit(3).length} talk · ${inUnit(4).length} scenarios · ${inUnit(5).length} topics · ${inUnit(1).length} review · ${doneN} done</div>
     ${wg("우리 한국어")}
-    <p class="lede">New lessons that pick up where class stopped: the past tense, plans and suggestions, ordering and shopping, and joining sentences. The lessons from class are below as review. Each lesson has slides to teach from, a practice quiz, flashcards and a lesson plan.</p>
+    <p class="lede">New lessons that pick up where class stopped: the past tense, plans and suggestions, ordering and shopping, and joining sentences. The lessons from class are below as review. Each lesson has slides to teach from, a practice quiz, flashcards and a study-together plan.</p>
     <div class="continue">
       ${next ? `<a class="btn primary" href="#lesson-${next.id}">${status(next.id)==="new"?"Start":"Continue"}: ${esc(next.title)}</a>` : `<a class="btn primary" href="#review">All lessons done. Mixed review</a>`}
       <a class="btn" href="#gym">Number Gym</a>
@@ -354,6 +354,7 @@ function renderLesson(id){
     <h1>${esc(L.title)}</h1>
     ${L.src.length?`<div class="src">Full explanation on How to Study Korean: ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n} (${esc(SRC[k].t)})</a>`).join(" · ")}</div>`:""}
     ${unitOf(L)===1?covHTML(L):""}
+    ${gated?"":`<button class="btn primary studytog" id="studyTog">Study together ▶</button>`}
     ${isTopic(L)&&(L.uses||[]).length?`<div class="needs uses"><span class="muted">Leans on</span>${L.uses.map(needChip).join("")}</div>`:""}
   </div>
   ${scn?gateHTML(L,left,gated):""}
@@ -365,6 +366,7 @@ function renderLesson(id){
   const oa=$("#openAnyway"); if(oa) oa.onclick=()=>{ openAnyway.add(L.id); renderLesson(id); };
   if(gated) return;
   $$(".tabs button").forEach(b=>b.onclick=()=>goTab(L, b.dataset.tab, true));
+  $("#studyTog").onclick=()=>{ startSession(L); window.scrollTo({top:$(".tabs").offsetTop-8}); };
   showTab(L);
 }
 // Unit 1 lessons were taught in class: one tap counts one as done without redoing the quiz.
@@ -394,8 +396,8 @@ function gateHTML(L,left,gated){
 }
 // The Say it and Dialogue tabs show only on lessons that have them.
 // A topic reads in the order it's learned: the passage, the three conversations, then the words in context.
-const lessonTabs = L => isTopic(L) ? [["slides","Slides"],...(L.passage?[["passage","Passage"]]:[]),...(L.dlg?[["dlg","Conversations"]]:[]),["words","Words"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["recap","Recap"],["plan","Lesson plan"]]
-  : [["slides","Slides"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["words","Words"],["recap","Recap"],["plan","Lesson plan"]];
+const lessonTabs = L => isTopic(L) ? [["slides","Slides"],["plan","Study together"],...(L.passage?[["passage","Passage"]]:[]),...(L.dlg?[["dlg","Conversations"]]:[]),["words","Words"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["recap","Recap"]]
+  : [["slides","Slides"],["plan","Study together"],["practice","Practice"],...(L.say&&L.say.length?[["say","Say it"]]:[]),...(L.dlg?[["dlg","Dialogue"]]:[]),...(L.roles&&L.roles.length?[["roles","Role cards"]]:[]),["words","Words"],["recap","Recap"]];
 // fromTab: a tab was clicked. Otherwise a button inside a tab asked for another one (Practice's
 // "Say it in Korean →"); in a session that moves to the matching step instead of leaving it.
 function goTab(L,k,fromTab){
@@ -403,7 +405,7 @@ function goTab(L,k,fromTab){
   if(!fromTab && lessonTab==="session"){ const j=L.plan.findIndex(p=>stepKind(L,p[1])===k); if(j>=0){ sesStep[L.id]=j; showTab(L); return; } }
   lessonTab=k; showTab(L);
 }
-// The session sits under the Lesson plan tab, and only for the lesson it was started in.
+// The session sits under the Study together tab, and only for the lesson it was started in.
 function showTab(L){
   keyHandler=null; stopPlay();
   if(lessonTab==="session" && sesFor!==L.id) lessonTab="plan";
@@ -441,8 +443,9 @@ function noteHTML(n){
 function renderSlides(L,pane){
   const rec=lessonRec(L.id); if(!rec.at){ rec.at=Date.now(); save(); }
   let i=Math.min(slideIdx[L.id]||0, L.slides.length-1);
-  // The last slide leads to the next tab in this lesson's order (Passage for a topic, Practice for grammar).
-  const tabs=lessonTabs(L), after=tabs[tabs.findIndex(([k])=>k==="slides")+1]||["practice","Practice"];
+  // The last slide leads to the next content tab in this lesson's order (Passage for a topic, Practice for
+  // grammar), skipping Study together, which sits right after Slides.
+  const tabs=lessonTabs(L), after=tabs.slice(tabs.findIndex(([k])=>k==="slides")+1).find(([k])=>k!=="plan")||["practice","Practice"];
   pane.innerHTML = `<ul class="goals">${L.goals.map(g=>`<li>${hl(g)}</li>`).join("")}</ul>
     <section class="slide" id="slide" aria-live="polite"></section>
     <div class="snav">
@@ -555,7 +558,7 @@ function renderPlan(L,pane){
   <div class="talk">${L.talk.map(talkHTML).join("")}</div>
   <h3 class="section-h">After the session</h3>
   <p style="margin:0">${afterHTML(L)}</p>`;
-  $("#runses",pane).onclick=()=>{ sesFor=L.id; sesStep[L.id]=0; goTab(L,"session"); };
+  $("#runses",pane).onclick=()=>startSession(L);
 }
 const afterHTML = L => `${esc(L.after)} ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n}</a>`).join(" · ")}`;
 // A conversation question: [korean, english] or [korean, english, sample answer, its english, follow-up, its english].
@@ -575,6 +578,8 @@ function talkHTML(t){
 // its title and the slides from its text ("Slides 4 to 6", "Slide 7", "Slides 4 and 5", "then slide 5"),
 // so plans need no extra fields. Only one lesson's session is live at a time (sesFor).
 let sesStep={}, sesFor=null;
+// Starts the lesson's session at step 1: the header's "Study together" button and the plan's "Run as a session".
+function startSession(L){ sesFor=L.id; sesStep[L.id]=0; goTab(L,"session",true); }
 function stepKind(L,t){
   if(/^warm/i.test(t)) return "warm";
   if(/^check$/i.test(t)) return "practice";
@@ -603,7 +608,7 @@ function renderSession(L,pane){
   keyHandler=null; stopPlay();
   const chips=`<div class="seschips" role="group" aria-label="Steps">${L.plan.map(([m,t],j)=>`<button data-st="${j}" aria-current="${j===i}"${j<i?' class="past"':""}><span class="sn">${j+1}</span>${esc(t)}</button>`).join("")}</div>`;
   if(i>=n){
-    pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Lesson plan</button></div>${chips}
+    pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Study together</button></div>${chips}
       <div class="sescard score"><div class="eyebrow">Session done</div><div class="big">${L.plan.reduce((s,p)=>s+(+p[0]),0)}′</div>
       <p style="margin:0;max-width:60ch">${afterHTML(L)}</p>
       <div class="brow"><button class="btn" id="sesagain">From the top</button>${(()=>{ const nx=inUnit(unitOf(L))[lnum(L)]; return nx?`<a class="btn primary" href="#lesson-${nx.id}">Next lesson →</a>`:""; })()}</div></div>`;
@@ -613,7 +618,7 @@ function renderSession(L,pane){
   }
   const [m,t,d]=L.plan[i], kind=stepKind(L,t), sl=kind==="do"||kind==="warm" ? stepSlides(L,t+" "+d) : [];
   const more=kind==="do"||kind==="warm" ? SES_MORE.filter(([re,k])=>re.test(d) && lessonTabs(L).some(([x])=>x===k)) : [];
-  pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Lesson plan</button>
+  pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Study together</button>
       <div class="stimer" id="stimer"><span class="tclock" aria-live="off"></span><button class="btn" id="stgo"></button><button class="btn" id="stre">Reset</button></div></div>
     ${chips}
     <div class="sescard">
