@@ -237,10 +237,13 @@ function pullMine(){
   if(JSON.stringify(state)===before) return false;
   saveLocal(); return true;
 }
+// Names kept out of Progress (test accounts). Compared lowercased with spaces removed.
+const HIDDEN_NAMES = ["testuser"];
+const hiddenName = n => HIDDEN_NAMES.includes(String(n||"").replace(/\s+/g,"").toLowerCase());
 function aggregate(rows){
   const by={};
   for(const r of rows){
-    const name=normName(r.who); if(!name) continue;
+    const name=normName(r.who); if(!name || hiddenName(name)) continue;
     const k=name.toLowerCase(), p=by[k]||(by[k]={name, data:{lessons:{},gym:{},review:{best:0}}, last:0});
     const ts=+new Date(r.when)||0; if(ts>p.last) p.last=ts;
     const right=+r.right||0, total=+r.total||0, pct=total?right/total:0;
@@ -1252,7 +1255,7 @@ async function renderWho(){
 function lastLocal(){ return Math.max(0, ...Object.values(state.lessons).map(x=>+x.at||0)); }
 async function renderProgress(){
   if(SHEET_URL && sheetRows===null){
-    app.innerHTML = `<div class="lhead"><div class="eyebrow">Both of us</div>${wg("진도")}<h1>Progress</h1><p class="lede" style="margin:0">Loading scores from the shared sheet…</p></div>`;
+    app.innerHTML = `<div class="lhead">${wg("진도")}<h1>Progress</h1><p class="lede" style="margin:0">Loading scores from the shared sheet…</p></div>`;
     await fetchSheet();
     if(view!=="progress") return;
   }
@@ -1266,10 +1269,10 @@ async function renderProgress(){
     if(x.cov && !(x.slides && x.best>=0.8)) return '<span class="chip done">Class</span>';
     const st = recDone(x) ? "done" : "started";
     return `<span class="chip ${st}">${x.best?Math.round(x.best*100)+"%":(x.slides?"Slides":"Opened")}</span>`; };
-  const note = !SHEET_URL ? "Progress saves on this device only. Once the shared Google Sheet is set up, both of your scores show up here."
+  const note = !SHEET_URL ? "Progress saves on this device only. Once the shared Google Sheet is set up, everyone's scores show up here."
     : sheetErr ? "Couldn't load the shared sheet just now, so this shows this device only. Try Refresh in a minute."
     : "Scores from the shared Google Sheet, plus anything on this device that hasn't been sent yet.";
-  app.innerHTML = `<div class="lhead"><div class="eyebrow">Both of us</div>${wg("진도")}<h1>Progress</h1><p class="lede" style="margin:0">${note}</p></div>
+  app.innerHTML = `<div class="lhead">${wg("진도")}<h1>Progress</h1><p class="lede" style="margin:0">${note}</p></div>
   ${!myName?`<a class="card nameprompt" href="#who"><span>Set your name so your scores are labelled.</span><span class="btn">Set name</span></a>`:""}
   <div class="card cal" id="cal"></div>
   <div class="tw card" style="padding:0"><table class="ptable">
