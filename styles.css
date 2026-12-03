@@ -225,10 +225,19 @@ th{font:700 12px/1.4 var(--f-ui);text-transform:uppercase;letter-spacing:.06em;c
 .cd.blank{border-color:transparent}
 .cd.future{opacity:.35}
 .cd.on{color:var(--ink);border-color:var(--line-2)}
-.cd.all{background:var(--good-soft)}
+/* shading by how many studied: h1 few ... h4 everyone */
+.h1,.h2,.h3,.h4{background:var(--good-soft)}
+.h1{background:color-mix(in srgb,var(--good) 12%,transparent)}
+.h2{background:color-mix(in srgb,var(--good) 26%,transparent)}
+.h3{background:color-mix(in srgb,var(--good) 40%,transparent)}
+.h4{background:color-mix(in srgb,var(--good) 58%,transparent)}
 .cd.today{border:2px solid var(--mark);padding:3px 5px}
-.dots{display:flex;gap:4px;flex-wrap:wrap}
-.dots i,.legend i{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
+.dots{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.dots i,.legend i{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.dots b{font:700 11px/1 var(--f-ui);color:var(--ink)}
+.heatkey{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px;font:13px/1.4 var(--f-ui)}
+.heatkey i{width:18px;height:12px;border-radius:2px;border:1px solid var(--line);display:inline-block}
+.heatkey i:last-of-type{margin-right:4px}
 .legend{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:12px;font:14px/1.4 var(--f-ui)}
 .legend span{display:inline-flex;align-items:center;gap:7px}
 @media (max-width:560px){.cd{min-height:44px;padding:3px 4px}.cd.today{padding:2px 3px}.dots{gap:3px}.dots i{width:10px;height:10px}}

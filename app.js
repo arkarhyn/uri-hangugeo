@@ -1293,7 +1293,11 @@ async function renderProgress(){
 // quiz, the mixed review or a Number Gym streak. Dates are in this device's local time.
 const pad2 = n => String(n).padStart(2,"0");
 const dayKey = t => { const d=new Date(t); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); };
-const PCOL = ["var(--accent)","var(--mark)","var(--blue)","var(--r-c)","var(--r-e)"];
+// Person colors: the first five are the original ones, so existing people keep theirs.
+const PCOL = ["var(--accent)","var(--mark)","var(--blue)","var(--r-c)","var(--r-e)","var(--r-s)","var(--seal)","var(--ink)"];
+const DOT_MAX = 4; // more people than this on one day: show DOT_MAX-1 dots and "+N"
+// Day shading: darker the more people studied. Level 4 only when everyone did.
+const heat = (n,total) => !n ? 0 : n===total ? 4 : Math.min(3, Math.ceil(n/total*3));
 let calYM = null;
 function studyDays(people){
   const sets = people.map(()=>new Set());
@@ -1319,9 +1323,11 @@ function renderCal(people, sets){
   for(let i=0;i<lead;i++) cells+='<div class="cd blank"></div>';
   for(let d=1; d<=days; d++){
     const k=ym+"-"+pad2(d), who=people.map((p,i)=>sets[i].has(k)?i:-1).filter(i=>i>=0);
-    const cls=["cd", who.length?"on":"", who.length>1&&who.length===people.length?"all":"", k===today?"today":"", k>today?"future":""].filter(Boolean).join(" ");
+    const h=heat(who.length, people.length);
+    const cls=["cd", who.length?"on":"", h?"h"+h:"", k===today?"today":"", k>today?"future":""].filter(Boolean).join(" ");
     const label=new Date(y,m,d).toLocaleDateString(undefined,{month:"short",day:"numeric"})+": "+(who.length?who.map(i=>people[i].name).join(", "):"no study");
-    cells+=`<div class="${cls}" title="${esc(label)}" aria-label="${esc(label)}"><span>${d}</span><span class="dots">${who.map(i=>`<i style="background:${PCOL[i%PCOL.length]}"></i>`).join("")}</span></div>`;
+    const shown=who.length>DOT_MAX ? who.slice(0,DOT_MAX-1) : who, more=who.length-shown.length;
+    cells+=`<div class="${cls}" title="${esc(label)}" aria-label="${esc(label)}"><span>${d}</span><span class="dots">${shown.map(i=>`<i style="background:${PCOL[i%PCOL.length]}"></i>`).join("")}${more?`<b>+${more}</b>`:""}</span></div>`;
   }
   const monthName=new Date(y,m,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
   const legend=people.map((p,i)=>{ const n=[...sets[i]].filter(k=>k.startsWith(ym)).length;
@@ -1330,7 +1336,8 @@ function renderCal(people, sets){
     <h2>${monthName}</h2>
     <button class="btn" id="calNext" aria-label="Next month"${ym>=today.slice(0,7)?" disabled":""}>›</button></div>
     <div class="calgrid">${cells}</div>
-    <div class="legend">${legend}</div>`;
+    <div class="legend">${legend}</div>
+    ${people.length>1?`<div class="heatkey muted">Shading: <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> fewer to more of you studied; darkest = everyone.</div>`:""}`;
   const go=step=>{ const d=new Date(calYM[0], calYM[1]+step, 1); calYM=[d.getFullYear(), d.getMonth()]; renderCal(people, sets); };
   $("#calPrev").onclick=()=>go(-1); $("#calNext").onclick=()=>go(1);
 }
