@@ -241,7 +241,8 @@ function pullMine(){
 // on this device. Compared lowercased with spaces removed.
 const HIDDEN_NAMES = ["testuser"];
 const flatName = n => String(n||"").replace(/\s+/g,"").toLowerCase();
-const hiddenName = n => HIDDEN_NAMES.includes(flatName(n)) && flatName(n)!==flatName(myName);
+const testName = n => HIDDEN_NAMES.includes(flatName(n));
+const hiddenName = n => testName(n) && flatName(n)!==flatName(myName);
 function aggregate(rows){
   const by={};
   for(const r of rows){
@@ -1302,6 +1303,7 @@ const dayKey = t => { const d=new Date(t); return d.getFullYear()+"-"+pad2(d.get
 const PCOL = ["var(--accent)","var(--mark)","var(--blue)","var(--r-c)","var(--r-e)","var(--r-s)","var(--seal)","var(--ink)"];
 const DOT_MAX = 4; // more people than this on one day: show DOT_MAX-1 dots and "+N"
 // Day shading: darker the more people studied. Level 4 only when everyone did.
+// Test accounts still get a dot on their own device, but never count toward the shading.
 const heat = (n,total) => !n ? 0 : n===total ? 4 : Math.min(3, Math.ceil(n/total*3));
 let calYM = null;
 function studyDays(people){
@@ -1324,11 +1326,12 @@ function renderCal(people, sets){
   const all=[].concat(...sets.map(s=>[...s])).sort();
   const first=all.length ? all[0].slice(0,7) : today.slice(0,7);
   const [y,m]=calYM, ym=y+"-"+pad2(m+1), days=new Date(y,m+1,0).getDate(), lead=new Date(y,m,1).getDay();
+  const real=people.map((p,i)=>testName(p.name)?-1:i).filter(i=>i>=0);
   let cells="일월화수목금토".split("").map(d=>`<div class="dow">${d}</div>`).join("");
   for(let i=0;i<lead;i++) cells+='<div class="cd blank"></div>';
   for(let d=1; d<=days; d++){
     const k=ym+"-"+pad2(d), who=people.map((p,i)=>sets[i].has(k)?i:-1).filter(i=>i>=0);
-    const h=heat(who.length, people.length);
+    const h=heat(who.filter(i=>real.includes(i)).length, real.length);
     const cls=["cd", who.length?"on":"", h?"h"+h:"", k===today?"today":"", k>today?"future":""].filter(Boolean).join(" ");
     const label=new Date(y,m,d).toLocaleDateString(undefined,{month:"short",day:"numeric"})+": "+(who.length?who.map(i=>people[i].name).join(", "):"no study");
     const shown=who.length>DOT_MAX ? who.slice(0,DOT_MAX-1) : who, more=who.length-shown.length;
@@ -1342,7 +1345,7 @@ function renderCal(people, sets){
     <button class="btn" id="calNext" aria-label="Next month"${ym>=today.slice(0,7)?" disabled":""}>›</button></div>
     <div class="calgrid">${cells}</div>
     <div class="legend">${legend}</div>
-    ${people.length>1?`<div class="heatkey muted">Shading: <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> fewer to more of you studied; darkest = everyone.</div>`:""}`;
+    ${real.length>1?`<div class="heatkey muted">Shading: <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i> fewer to more of you studied; darkest = everyone.</div>`:""}`;
   const go=step=>{ const d=new Date(calYM[0], calYM[1]+step, 1); calYM=[d.getFullYear(), d.getMonth()]; renderCal(people, sets); };
   $("#calPrev").onclick=()=>go(-1); $("#calNext").onclick=()=>go(1);
 }
