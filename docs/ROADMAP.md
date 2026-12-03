@@ -114,6 +114,13 @@ The lesson plan becomes a set of steps you click through like the slides, not a 
 
 **3.9 "What to reteach"** (already in PLAN.md Phase 2). A Progress panel listing each person's most-missed Practice items per lesson, so you know what to open the next session with. Say-it ratings aren't included, because they stay on the device.
 
+**Built 2026-12-03 (branch `review-tools`), with three more he picked from the same brainstorm:**
+- *What to reteach:* every Practice or Mixed review question answered wrong is sent to the Sheet as a slides event `mis-<lesson>-<code>` (`<code>` hashes the question), and a later right answer as `fix-<lesson>-<code>`. The Progress page lists open misses for everyone (most people, then most misses), grouped by lesson, with a "Practise these" quiz. A right answer clears the miss only for the name set on that device. Generated questions (scene, topic cloze) aren't tracked.
+- *Session log:* the Study together "Session done" screen has **Save this session**: who was there (names from the Sheet, you ticked) and which steps felt shaky. Sent as `ses-<lesson>` (one row per person) and `shk-<lesson>-<step>`, shown on Progress under Recent sessions.
+- *Mixed review, weighted:* up to 5 of your open misses, then questions from lessons you've started (all lessons until you've started two), lessons practised longer ago coming up more.
+- *Number Gym:* Dates (유월, 시월) and Phone numbers (공, dash read as 에), plus two switches: **Hear it** (spoken only, pick the number from near misses) and **Quick** (6 to 10 seconds a question; running out is a miss).
+- No Apps Script change for the first three (the prefixes ride on the `slides` kind, like `cov-`). The two new gym modes need the script's `gym` list updated and redeployed, or their streaks aren't saved to the Sheet.
+
 **3.14 Talk like people talk (unit 3, the speaking glue).** Asked for 2026-11-25. The grammar lessons give the structure, but not the glue that holds a real conversation together: the pauses, reactions, hedges and fragments. Using only what the lessons teach still sounds like a textbook. In his words, he wants "conversations for us to go over that read naturally, read more naturally." Two parts that feed each other:
 
 - **A short unit of glue lessons**, shown on the lessons page as "Talk like people talk" (`unit:3`, files `lessons/u3-<nn>-<id>.js`). Each has the usual slides, quiz, Say-it and dialogue, but teaches fixed spoken chunks rather than a grammar point:

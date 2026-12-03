@@ -27,7 +27,7 @@ const HEAD = ["When", "Who", "Activity", "Item", "Right", "Total", "Percent", "I
 const LESSON_RE = /^[a-z][a-z0-9-]{1,23}$/;
 const ITEMS = {
   review: ["mixed"],
-  gym: ["sino", "native", "time", "count", "money", "mix"]
+  gym: ["sino", "native", "time", "count", "money", "date", "phone", "mix"]
 };
 function itemOk_(kind, item) {
   if (kind === "lesson" || kind === "slides") return LESSON_RE.test(item);

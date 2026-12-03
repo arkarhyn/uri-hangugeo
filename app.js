@@ -139,6 +139,65 @@ function wirePips(L){ $$("#lpips [data-pip]").forEach(b=>b.onclick=()=>{ goTab(L
 // so the Apps Script needs no new activity kind. aggregate() and studyDays() read it back.
 const COV_RE=/^(cov|unc)-/;
 function setCovered(id,on){ const r=lessonRec(id); r.cov=on; if(!on) delete r.cov; save(); logEvent("slides",(on?"cov-":"unc-")+id,0,0); }
+// Question and session marks go the same way, as slides events with a prefix (no Apps Script change):
+//   mis-<lesson>-<code>  a Practice or review question answered wrong
+//   fix-<lesson>-<code>  the same question answered right later, which closes the miss
+//   ses-<lesson>         a finished Study together session, one row for each person who was there
+//   shk-<lesson>-<step>  a session step someone marked as shaky
+// <code> is a hash of the question, so it survives reordering but not editing the question.
+// Only questions written in a lesson's ex and pool are tracked (not the made-up scene or cloze ones).
+const LOG_RE=/^(mis|fix|ses|shk)-/;
+const fnv = s => { let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36).padStart(7,"0"); };
+const QKEY=new Map(), QBYKEY=new Map(); // question object <-> "<lesson id>-<code>"
+LESSONS.forEach(L=>L.ex.concat(L.pool||[]).forEach(it=>{ const k=L.id+"-"+fnv([it.k,it.q,JSON.stringify(it.c||it.ok||it.tiles)].join("|")); QKEY.set(it,k); QBYKEY.set(k,{L,it}); }));
+// This device keeps its own copy of the marks it sent, so the lists are right before the Sheet answers.
+const QLOG_KEY="uri-hangugeo.qlog";
+function qlog(){ try{ const a=JSON.parse(localStorage.getItem(QLOG_KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function logMark(item, who){
+  const at=Date.now(), w=normName(who||myName);
+  logEvent("slides", item, 0, 0, w, at);
+  const a=qlog(); a.push({who:w, item, at}); try{ localStorage.setItem(QLOG_KEY, JSON.stringify(a.slice(-600))); }catch(e){}
+}
+// Every mark from the Sheet plus this device's own, oldest first, each once.
+function markRows(){
+  const seen=new Set(), out=[];
+  const add=(who,item,at)=>{ who=normName(who||myName); if(!who || !LOG_RE.test(item)) return;
+    const k=item+"|"+at+"|"+nameKey(who); if(seen.has(k)) return; seen.add(k); out.push({who,item,at}); };
+  for(const r of sheetRows||[]) if(r.kind==="slides") add(r.who, String(r.item), +new Date(r.when)||0);
+  for(const e of qlog()) add(e.who, String(e.item), +e.at||0);
+  return out.sort((a,b)=>a.at-b.at);
+}
+// nameKey -> {name, q: Map(question key -> {n: times missed, open: not right since, at})}
+function missLog(){
+  const by=new Map();
+  for(const r of markRows()){
+    const m=/^(mis|fix)-(.+)$/.exec(r.item); if(!m || !QBYKEY.has(m[2]) || hiddenName(r.who)) continue;
+    const pk=nameKey(r.who); if(!by.has(pk)) by.set(pk,{name:r.who, q:new Map()});
+    const q=by.get(pk).q, x=q.get(m[2])||{n:0,open:false,at:0};
+    if(m[1]==="mis"){ x.n++; x.open=true; } else x.open=false;
+    x.at=r.at; q.set(m[2],x);
+  }
+  return by;
+}
+const openOf = (log,name) => { const p=log.get(nameKey(name)); return p ? [...p.q].filter(([,x])=>x.open).map(([k])=>k) : []; };
+// quiz() calls this after every answer: a miss is logged, and a right answer closes your open miss.
+function noteResult(it, ok){
+  const k=QKEY.get(it); if(!k || !myName) return;
+  if(!ok) logMark("mis-"+k);
+  else if(openOf(missLog(), myName).includes(k)) logMark("fix-"+k);
+}
+// Saved sessions, newest first: marks for one lesson within 10 minutes of each other are one session.
+function recentSessions(n){
+  const out=[];
+  const near=(id,at)=>{ let s=out.find(x=>x.id===id && Math.abs(x.at-at)<6e5); if(!s) out.push(s={id,at,who:[],shaky:[]}); return s; };
+  for(const r of markRows()){
+    let m=/^ses-(.+)$/.exec(r.item);
+    if(m && LMAP[m[1]]){ const s=near(m[1],r.at); if(!hiddenName(r.who) && !s.who.some(w=>nameKey(w)===nameKey(r.who))) s.who.push(r.who); continue; }
+    m=/^shk-(.+)-(\d+)$/.exec(r.item);
+    if(m && LMAP[m[1]]){ const s=near(m[1],r.at), t=(LMAP[m[1]].plan[+m[2]]||[])[1]; if(t && !s.shaky.includes(t)) s.shaky.push(t); }
+  }
+  return out.filter(s=>s.who.length).sort((a,b)=>b.at-a.at).slice(0,n);
+}
 // Scenarios: lessons with no new grammar that list the lessons they build on in needs[].
 // One is locked for you until all of those are done; "Open anyway" opens it for this visit.
 const isScn = L => unitOf(L)===4;
@@ -185,9 +244,9 @@ function newId(){
   try{ crypto.getRandomValues(b); }catch(e){ for(let i=0;i<b.length;i++) b[i]=Math.random()*256|0; }
   return Date.now().toString(36)+"-"+Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
 }
-function logEvent(kind, item, right, total){
+function logEvent(kind, item, right, total, who, at){
   if(!SHEET_URL) return;
-  const p=loadPending(); p.push({id:newId(), who:myName, kind, item, right, total, at:Date.now()}); savePending(p);
+  const p=loadPending(); p.push({id:newId(), who:who||myName, kind, item, right, total, at:at||Date.now()}); savePending(p);
   flushLog();
 }
 // Sends queued events and drops only the ones the Sheet confirms (saved, already there, or rejected).
@@ -252,6 +311,7 @@ function aggregate(rows){
     const right=+r.right||0, total=+r.total||0, pct=total?right/total:0;
     const L = id => p.data.lessons[id]||(p.data.lessons[id]={slides:false,best:0,tries:0,at:0});
     if(r.kind==="lesson"){ const x=L(r.item); x.best=Math.max(x.best,pct); x.tries++; }
+    else if(r.kind==="slides" && LOG_RE.test(r.item)){ /* question and session marks: read by missLog() and recentSessions() */ }
     else if(r.kind==="slides" && COV_RE.test(r.item)){ const x=L(r.item.slice(4)); if(r.item[0]==="c") x.cov=true; else delete x.cov; }
     else if(r.kind==="slides"){ L(r.item).slides=true; }
     else if(r.kind==="review"){ p.data.review.best=Math.max(p.data.review.best,pct); }
@@ -334,7 +394,7 @@ function renderHome(){
   <div class="tools">
     <a class="tool" href="#say"><h3>Say it in Korean</h3><p>English sentences to say out loud in Korean, polite or 반말, then check. Ones you miss come back first.</p></a>
     <a class="tool" href="#gym"><h3>Number Gym</h3><p>Endless drills: Sino and native numbers, clock times, counters, ages and prices.</p></a>
-    <a class="tool" href="#review"><h3>Mixed review</h3><p>Twelve questions drawn from every lesson. Good for warming up before class time together.</p></a>
+    <a class="tool" href="#review"><h3>Mixed review</h3><p>Twelve questions from the lessons you've started, with the ones you got wrong first. Good for warming up before class time together.</p></a>
     <a class="tool" href="#progress"><h3>Progress</h3><p>Lesson scores for each of us, side by side.</p></a>
   </div>`;
 }
@@ -637,9 +697,11 @@ function renderSession(L,pane){
     pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Study together</button></div>${chips}
       <div class="sescard score"><div class="eyebrow">Session done</div><div class="big">${L.plan.reduce((s,p)=>s+(+p[0]),0)}′</div>
       <p style="margin:0;max-width:60ch">${afterHTML(L)}</p>
-      <div class="brow"><button class="btn" id="sesagain">From the top</button>${(()=>{ const nx=inUnit(unitOf(L))[lnum(L)]; return nx?`<a class="btn primary" href="#lesson-${nx.id}">Next lesson →</a>`:""; })()}</div></div>`;
+      <div class="brow"><button class="btn" id="sesagain">From the top</button>${(()=>{ const nx=inUnit(unitOf(L))[lnum(L)]; return nx?`<a class="btn primary" href="#lesson-${nx.id}">Next lesson →</a>`:""; })()}</div></div>
+      <div class="card sessave" id="sessave"></div>`;
     sesWire(L,pane);
-    $("#sesagain",pane).onclick=()=>{ sesStep[L.id]=0; renderSession(L,pane); };
+    $("#sesagain",pane).onclick=()=>{ sesStep[L.id]=0; delete sesSaved[L.id]; renderSession(L,pane); };
+    sesSave(L, $("#sessave",pane));
     return;
   }
   const [m,t,d]=L.plan[i], kind=stepKind(L,t), sl=kind==="do"||kind==="warm" ? stepSlides(L,t+" "+d) : [];
@@ -677,6 +739,33 @@ function renderSession(L,pane){
     const k=b.dataset.more;
     if(k==="words") renderWords(L,mx); else if(k==="passage") renderPassage(L,mx); else if(k==="dlg") renderDlgTab(L,mx); else if(k==="roles") renderRoles(L,mx); else if(k==="practice") renderPractice(L,mx); else renderSayTab(L,mx);
   });
+}
+// End of a session: who was there and which steps felt shaky, sent to the Sheet (ses- / shk- marks)
+// and shown on the Progress page. Names come from the Sheet; the person on this device is ticked.
+const sesSaved={};   // lesson id -> saved during this visit
+async function sesSave(L, box){
+  if(sesSaved[L.id]){ box.innerHTML=`<h3>Session saved</h3><p class="muted" style="margin:0">It's on the Progress page under Recent sessions.</p>`; return; }
+  if(!myName){ box.innerHTML=`<h3>Save this session</h3><p class="muted" style="margin:0"><a href="#who">Set your name</a> first, so the session is saved under it.</p>`; return; }
+  const names=()=>{ const out=[myName]; for(const p of sheetRows?aggregate(sheetRows):[]) if(!testName(p.name) && !out.some(n=>nameKey(n)===nameKey(p.name))) out.push(p.name); return out; };
+  const draw=()=>{
+    // a redraw (names arriving from the Sheet) keeps whatever was already ticked
+    const on=$$(".tog",box).length ? new Set($$(".tog[aria-pressed=true]",box).map(b=>b.dataset.who!=null?"w:"+nameKey(b.dataset.who):"s:"+b.dataset.shk)) : null;
+    box.innerHTML=`<h3>Save this session</h3>
+      <p class="muted" style="margin:0 0 10px">For the Progress page: who was here, and what to go over next time.</p>
+      <div class="sslab">Who was here?</div><div class="brow">${names().map((n,i)=>`<button class="btn tog" data-who="${esc(n)}" aria-pressed="${on?on.has("w:"+nameKey(n)):i===0}">${esc(n)}</button>`).join("")}</div>
+      <div class="sslab">Anything shaky? Tap the steps to go over again.</div><div class="brow">${L.plan.map(([,t],j)=>`<button class="btn tog" data-shk="${j}" aria-pressed="${!!on&&on.has("s:"+j)}">${esc(t)}</button>`).join("")}</div>
+      <div class="brow" style="margin-top:12px"><button class="btn primary" id="sssave">Save session</button></div>`;
+    $$(".tog",box).forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")!=="true"));
+    $("#sssave",box).onclick=()=>{
+      const who=$$("[data-who]",box).filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.who);
+      if(!who.length){ toast("Tick at least one name."); return; }
+      who.forEach(n=>logMark("ses-"+L.id, n));
+      $$("[data-shk]",box).filter(b=>b.getAttribute("aria-pressed")==="true").forEach(b=>logMark("shk-"+L.id+"-"+b.dataset.shk));
+      sesSaved[L.id]=true; sesSave(L, box);
+    };
+  };
+  draw();
+  if(SHEET_URL && sheetRows===null){ await fetchSheet(); if(box.isConnected && !sesSaved[L.id]) draw(); }
 }
 function sesWire(L,pane){
   const go=j=>{ sesStep[L.id]=j; renderSession(L,pane); window.scrollTo({top:$(".tabs").offsetTop-8}); };
@@ -747,6 +836,7 @@ function quiz(el, items, done){
     const body=$(".qbody",el), foot=$(".qfoot",el);
     const finish=(ok, answer)=>{
       if(ok) right++;
+      noteResult(it, ok);
       foot.hidden=false; foot.className="qfoot "+(ok?"ok":"no");
       // "wrong": the answer is the mistaken sentence, so say the corrected one (it.fix) instead.
       const spoken = it.k==="wrong" ? (it.fix||"") : answer;
@@ -1124,12 +1214,30 @@ function renderRoles(L,pane){
   $$("[data-rc]",pane).forEach(b=>b.onclick=()=>{ roleAt[L.id]=+b.dataset.rc; renderRoles(L,pane); });
 }
 
+// Twelve questions: up to 5 you got wrong and haven't got right since, then the rest from lessons
+// you've started (all lessons until you've started two), lessons practised longer ago coming up more.
+function reviewItems(){
+  const open=shuffle(openOf(missLog(), myName)).slice(0,5).map(k=>QBYKEY.get(k).it);
+  const touched=LESSONS.filter(L=>{ const r=state.lessons[L.id]; return r && (r.tries||r.slides||r.cov); });
+  const from=touched.length>=2 ? touched : LESSONS, now=Date.now(), items=open.slice(), cand=[];
+  from.forEach(L=>{ const r=state.lessons[L.id], w=1+Math.min(30,(now-((r&&r.at)||0))/864e5);
+    L.ex.concat(L.pool||[]).forEach(it=>{ if(!items.includes(it)) cand.push([it,w]); }); });
+  while(items.length<11 && cand.length){
+    let x=Math.random()*cand.reduce((s,c)=>s+c[1],0), i=0;
+    while(i<cand.length-1 && x>cand[i][1]){ x-=cand[i][1]; i++; }
+    items.push(cand[i][0]); cand.splice(i,1);
+  }
+  if(from.some(L=>L.scenes)) items.push(makeScene());
+  return {items:shuffle(items), nOpen:open.length, mine:from!==LESSONS};
+}
 function renderReview(){
-  app.innerHTML = `<div class="lhead"><div class="eyebrow">All lessons</div>${wg("복습")}<h1>Mixed review</h1>
-    <p class="lede" style="margin:0">Twelve questions from across every lesson, different each time. Best score: ${Math.round((state.review.best||0)*100)}%.</p></div><div id="qz"></div>`;
-  const pool=[]; LESSONS.forEach(L=>L.ex.concat(L.pool||[]).forEach(x=>pool.push(x)));
-  const items=shuffle(pool).slice(0,11); items.push(makeScene());
-  quiz($("#qz"), shuffle(items), (right,total)=>{
+  const R=reviewItems();
+  const how=(R.mine?"Questions from the lessons you've started, with ones you practised longest ago coming up more.":"Questions from across every lesson. Once you've started two lessons, it sticks to yours.")
+    +(R.nOpen?` ${R.nOpen} ${R.nOpen===1?"is one":"are ones"} you got wrong before.`:"");
+  app.innerHTML = `<div class="lhead"><div class="eyebrow">${R.mine?"Your lessons":"All lessons"}</div>${wg("복습")}<h1>Mixed review</h1>
+    <p class="lede" style="margin:0">${how} Best score: ${Math.round((state.review.best||0)*100)}%.</p></div><div id="qz"></div>`;
+  const items=R.items;
+  quiz($("#qz"), items, (right,total)=>{
     const pct=right/total; state.review.best=Math.max(state.review.best||0,pct); save(); logEvent("review", "mixed", right, total);
     $("#qz").innerHTML = `<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div>
       <div class="brow"><button class="btn primary" id="again">New set</button><a class="btn" href="#say">Say it in Korean</a><a class="btn" href="#home">Lessons</a></div></div>`;
@@ -1138,83 +1246,127 @@ function renderReview(){
 }
 
 /* ---------------- number gym ---------------- */
-const GYM_MODES=[["sino","Sino 일 이 삼"],["native","Native 하나 둘"],["time","Time"],["count","Counters & age"],["money","Money"],["mix","Mixed"]];
+const GYM_MODES=[["sino","Sino 일 이 삼"],["native","Native 하나 둘"],["time","Time"],["count","Counters & age"],["money","Money"],["date","Dates"],["phone","Phone numbers"],["mix","Mixed"]];
 let gymMode="sino";
 const COUNT_ITEMS=[["고양이","🐱","마리"],["강아지","🐶","마리"],["사과","🍎","개"],["책","📕","권"],["커피","☕","잔"],["맥주","🍺","잔"],["표","🎫","장"],["차","🚗","대"],["학생","🧑‍🎓","명"]];
 const COUNTERS=["개","명","마리","권","잔","장","대"];
 function gymQ(mode){
-  if(mode==="mix") mode=pick(["sino","native","time","count","money"]);
+  if(mode==="mix") mode=pick(["sino","native","time","count","money","date","phone"]);
   if(mode==="sino"){
     const r=Math.random(), n = r<.4 ? rand(11,99) : r<.8 ? rand(100,9999) : rand(10000,99999);
     const ans=sino(n);
     const c=[sino(n+1), sino(Math.max(1,n-1)), sino(n+10), n>=100?sino(n+100):sino(n+20), sino(n,true), n<100?native(n):sino(n*10)];
-    return {mode, big:n.toLocaleString("en-US"), sub:"Read it with Sino-Korean numbers", ans, c:uniq4(ans,c), why:n>=10000?"Group by 만: "+Math.floor(n/10000)+" 만, then the rest.":"Leave off 일 before 십, 백, 천 and 만."};
+    const sw=String(n).replace(/(\d)(\d)$/,"$2$1");
+    return {mode, big:n.toLocaleString("en-US"), alts:[n+1,n-1,n+10,n<10000?n*10:n+100,+sw].filter(x=>x>0&&x!==n).map(x=>x.toLocaleString("en-US")), sub:"Read it with Sino-Korean numbers", ans, c:uniq4(ans,c), why:n>=10000?"Group by 만: "+Math.floor(n/10000)+" 만, then the rest.":"Leave off 일 before 십, 백, 천 and 만."};
   }
   if(mode==="native"){
     const n=rand(1,99), ans=native(n), t=Math.floor(n/10), o=n%10;
     const c=[sino(n), n<99?native(n+1):native(n-2), n>1?native(n-1):native(n+2), t<9&&t>0?NT[t+1]+NO[o]:native(Math.min(99,n+10)), t>1?NT[t-1]+NO[o]:"" , t>0&&o>0?NO[t]+"열"+NO[o]:""];
-    return {mode, big:String(n), sub:"Count it in native Korean", ans, c:uniq4(ans,c), why:"Native numbers have a word for each ten: 열, 스물, 서른, 마흔, 쉰, 예순, 일흔, 여든, 아흔."};
+    return {mode, big:String(n), alts:[n+1,n-1,n+10,n-10,+(String(n).split("").reverse().join(""))].filter(x=>x>0&&x<100&&x!==n).map(String), sub:"Count it in native Korean", ans, c:uniq4(ans,c), why:"Native numbers have a word for each ten: 열, 스물, 서른, 마흔, 쉰, 예순, 일흔, 여든, 아흔."};
   }
   if(mode==="time"){
     const h=rand(1,12), m=pick([0,0,5,10,15,20,25,30,35,40,45,50,55]);
     const mm = x => x ? " "+sino(x)+" 분" : "";
     const ans=nativeA(h)+" 시"+mm(m);
     const c=[sino(h)+" 시"+mm(m), native(h)+" 시"+mm(m), m?nativeA(h)+" 시 "+native(m)+" 분":nativeA(h)+" 시간", nativeA(h%12+1)+" 시"+mm(m), m?nativeA(h)+" 시"+mm((m+30)%60||15):sino(h)+" 시간"];
-    return {mode, big:`${h}:${String(m).padStart(2,"0")}`, sub:"What time is it?", ans, c:uniq4(ans,c), why:"Hours are native (with 한, 두, 세, 네 shortened); minutes are Sino."+(m===30?" You can also say "+nativeA(h)+" 시 반.":"")};
+    const hm=(a,b)=>`${a}:${String(b).padStart(2,"0")}`;
+    return {mode, big:hm(h,m), alts:[hm(h%12+1,m), hm(h>1?h-1:12,m), hm(h,(m+10)%60), hm(h,(m+50)%60), hm(h,m===30?0:30)], sub:"What time is it?", ans, c:uniq4(ans,c), why:"Hours are native (with 한, 두, 세, 네 shortened); minutes are Sino."+(m===30?" You can also say "+nativeA(h)+" 시 반.":"")};
   }
   if(mode==="count"){
     if(Math.random()<.3){
       const a=rand(1,99), ans=nativeA(a)+" 살";
       const c=[sino(a)+" 살", native(a)+" 살", nativeA(a===99?98:a+1)+" 살", sino(a)+" 세 살", nativeA(Math.max(1,a-1))+" 살"];
-      return {mode, big:`${a} years old`, sub:"Say the age", ans, c:uniq4(ans,c), why:"Age with 살 uses native numbers. 20 is 스무 살; 21 is 스물한 살."};
+      return {mode, big:`${a} years old`, alts:[a+1,a-1,a+10,a>10?a-10:a+20].filter(x=>x>0&&x<100).map(x=>x+" years old"), sub:"Say the age", ans, c:uniq4(ans,c), why:"Age with 살 uses native numbers. 20 is 스무 살; 21 is 스물한 살."};
     }
     const [nm,emo,ctr]=pick(COUNT_ITEMS), k=rand(1,6), ans=`${nm} ${nativeA(k)} ${ctr}`;
     const wrongC=shuffle(COUNTERS.filter(x=>x!==ctr));
     const c=[`${nm} ${native(k)} ${ctr}`, `${nm} ${sino(k)} ${ctr}`, `${nm} ${nativeA(k)} ${wrongC[0]}`, `${nm} ${nativeA(k)} ${wrongC[1]}`, `${nm} ${nativeA(k===6?5:k+1)} ${ctr}`];
-    return {mode, big:emo.repeat(k), emo:true, sub:`How do you say this? (${nm})`, ans, c:uniq4(ans,c), why:`${nm} takes ${ctr}, with a native number before it.`};
+    return {mode, big:emo.repeat(k), alts:[k+1,k-1,k+2].filter(x=>x>0).map(x=>emo.repeat(x)), emo:true, sub:`How do you say this? (${nm})`, ans, c:uniq4(ans,c), why:`${nm} takes ${ctr}, with a native number before it.`};
+  }
+  if(mode==="date"){
+    // 6월 and 10월 drop their last sound: 유월, 시월. Days are Sino with 일.
+    const MON = x => x===6 ? "유월" : x===10 ? "시월" : sino(x)+"월";
+    const mo=rand(1,12), d=rand(1,28), say=(a,b)=>MON(a)+" "+sino(b)+" 일", ans=say(mo,d);
+    const fmt=(a,b)=>new Date(2026,a-1,b).toLocaleDateString("en-US",{month:"long",day:"numeric"});
+    const c=[mo===6?"육월 "+sino(d)+" 일":mo===10?"십월 "+sino(d)+" 일":native(mo)+" 월 "+sino(d)+" 일", MON(mo)+" "+native(d)+" 일", say(mo%12+1,d), say(mo,d%28+1)];
+    return {mode, big:fmt(mo,d), alts:[fmt(mo%12+1,d), fmt(mo>1?mo-1:12,d), fmt(mo,d%28+1), fmt(mo===6?10:mo===10?6:(mo+5)%12+1,d)], sub:"Say the date", ans, c:uniq4(ans,c), why:"Months and days are Sino numbers. June is 유월 and October is 시월 (not 육월, 십월)."};
+  }
+  if(mode==="phone"){
+    // Read digit by digit with Sino numbers, 0 as 공, and each dash as 에.
+    const DG=["공","일","이","삼","사","오","육","칠","팔","구"], rd=x=>[...x].map(ch=>DG[+ch]).join("");
+    const four=()=>String(rand(0,9999)).padStart(4,"0"), a=four(), b=four();
+    const say=(x,y)=>"공일공에 "+rd(x)+"에 "+rd(y), ans=say(a,b), show=(x,y)=>"010-"+x+"-"+y;
+    const bump=(x,i)=>x.slice(0,i)+((+x[i]+rand(1,9))%10)+x.slice(i+1), swap=(x,i)=>x.slice(0,i)+x[i+1]+x[i]+x.slice(i+2);
+    const near=[[bump(a,rand(0,3)),b],[a,bump(b,rand(0,3))],[swap(a,rand(0,2)),b],[a,swap(b,rand(0,2))],[b,a]].filter(([x,y])=>x+y!==a+b);
+    return {mode, big:show(a,b), alts:near.map(([x,y])=>show(x,y)), sub:"Read the phone number", ans, c:uniq4(ans,near.map(([x,y])=>say(x,y))), why:"Phone numbers are read digit by digit in Sino numbers: 0 is 공, and each dash is read as 에."};
   }
   const n=rand(2,198)*500, ans=sino(n)+" 원";
   const th=Math.floor(n/1000), rest=n%1000;
   const c=[sino(n+1000)+" 원", sino(Math.max(500,n-500))+" 원", sino(n*10)+" 원", sino(th)+"천"+(rest?sino(rest):"")+" 원", sino(n,true)+" 원"];
-  return {mode:"money", big:"₩"+n.toLocaleString("en-US"), sub:"Read the price", ans, c:uniq4(ans,c), why:"Money uses Sino numbers, grouped by 만 (10,000)."};
+  return {mode:"money", big:"₩"+n.toLocaleString("en-US"), alts:[n+500,n-500,n+1000,n*10,n+5000].filter(x=>x>0).map(x=>"₩"+x.toLocaleString("en-US")), sub:"Read the price", ans, c:uniq4(ans,c), why:"Money uses Sino numbers, grouped by 만 (10,000)."};
 }
+// Two switches, kept on this device: Hear it (the number is spoken, never shown, and you pick
+// which one you heard) and Quick (a few seconds per question; running out counts as a miss).
+const GYMEAR_KEY="uri-hangugeo.gymEar", GYMQUICK_KEY="uri-hangugeo.gymQuick";
+let gymEar=lsGet(GYMEAR_KEY,"0")==="1", gymQuick=lsGet(GYMQUICK_KEY,"0")==="1";
+const gymSecs = q => (q.mode==="phone"?10:q.mode==="date"?7:6) + (gymEar?3:0);
 function renderGym(){
-  let streak=0, q=null, answered=false, runBest=0;
-  const logRun=()=>{ if(runBest>=3) logEvent("gym", gymMode, runBest, 0); runBest=0; };
+  let streak=0, q=null, answered=false, runBest=0, timer=0;
+  const logRun=()=>{ clearTimeout(timer); if(runBest>=3) logEvent("gym", gymMode, runBest, 0); runBest=0; };
   leaveHook=logRun;
   app.innerHTML = `<div class="lhead"><div class="eyebrow">Drills</div>${wg("숫자 연습")}<h1>Number Gym</h1>
     <p class="lede" style="margin:0">Pick a drill and keep going. Press 1 to 4 to answer and Enter for the next one.</p></div>
     <div class="modes">${GYM_MODES.map(([k,t])=>`<button data-m="${k}" aria-pressed="${k===gymMode}">${t}</button>`).join("")}</div>
+    <div class="brow gymsw"><button class="btn tog" id="gear" aria-pressed="${gymEar}" title="The number is spoken, not shown. Pick the one you heard.">Hear it</button><button class="btn tog" id="gquick" aria-pressed="${gymQuick}" title="A few seconds per question. Running out counts as a miss.">Quick</button></div>
     <div class="quiz">
       <div class="stats"><span>Streak <b id="gs">0</b></span><span>Best <b id="gb">0</b></span><span>Answered <b id="gn">0</b></span></div>
+      <div class="gtime" id="gtime" hidden><i></i></div>
       <div class="qbody"><div id="gbig"></div><div class="qsub" id="gsub" style="text-align:center;margin:0"></div><div class="choices" id="gch"></div></div>
       <div class="qfoot" id="gfoot" hidden></div>
     </div>`;
   const rec = () => state.gym[gymMode] || (state.gym[gymMode]={best:0,n:0});
   const stats=()=>{ $("#gs").textContent=streak; $("#gb").textContent=rec().best; $("#gn").textContent=rec().n; };
   const next=()=>{
+    clearTimeout(timer);
     q=gymQ(gymMode); answered=false;
-    $("#gbig").className="gymq"+(q.emo?" emo":""); $("#gbig").textContent=q.big;
-    $("#gsub").textContent=q.sub;
-    const opts=shuffle(q.c.slice());
-    $("#gch").innerHTML=opts.map((o,j)=>`<button class="choice" data-j="${j}"><span class="kbd">${j+1}</span><span class="ko">${esc(o)}</span></button>`).join("");
+    // Hear it: the choices are the number written out, with near misses (13 or 30, a digit swapped).
+    const ans = gymEar ? q.big : q.ans, opts=shuffle(gymEar ? uniq4(q.big, q.alts) : q.c.slice());
+    const big=$("#gbig");
+    if(gymEar){ big.className="gymq gear"; big.innerHTML=`<button class="btn" id="greplay">${PLAY} Play again</button>`; $("#greplay").onclick=()=>say(q.ans); say(q.ans); }
+    else { big.className="gymq"+(q.emo?" emo":""); big.textContent=q.big; }
+    $("#gsub").textContent=gymEar ? "Which one did you hear? (R plays it again)" : q.sub;
+    $("#gch").innerHTML=opts.map((o,j)=>`<button class="choice" data-j="${j}"><span class="kbd">${j+1}</span><span class="${gymEar?"":"ko"}">${esc(o)}</span></button>`).join("");
     $("#gfoot").hidden=true;
     const btns=$$("#gch .choice");
-    btns.forEach(b=>b.onclick=()=>{
-      if(answered) return; answered=true;
-      const o=opts[+b.dataset.j], ok=o===q.ans;
-      btns.forEach(x=>{ x.disabled=true; if(opts[+x.dataset.j]===q.ans) x.classList.add("right"); });
-      if(!ok) b.classList.add("wrong");
+    const done=(b)=>{
+      if(answered) return; answered=true; clearTimeout(timer);
+      $("#gtime").hidden=true;
+      const o=b?opts[+b.dataset.j]:null, ok=o===ans;
+      btns.forEach(x=>{ x.disabled=true; if(opts[+x.dataset.j]===ans) x.classList.add("right"); });
+      if(b && !ok) b.classList.add("wrong");
       const r=rec(); r.n++;
       if(ok){ streak++; if(streak>r.best){ r.best=streak; runBest=streak; } } else { logRun(); streak=0; }
       save(); stats();
       const f=$("#gfoot"); f.hidden=false; f.className="qfoot "+(ok?"ok":"no");
-      f.innerHTML=`<div><strong>${ok?"Correct":"Not quite"}</strong> · <span class="ko">${esc(q.ans)}</span> ${sayBtn(q.ans)}<p>${hl(q.why)}</p></div><button class="btn primary" id="gnext">Next</button>`;
+      f.innerHTML=`<div><strong>${ok?"Correct":b?"Not quite":"Out of time"}</strong> · ${gymEar?`${esc(q.big)} · `:""}<span class="ko">${esc(q.ans)}</span> ${sayBtn(q.ans)}<p>${hl(q.why)}</p></div><button class="btn primary" id="gnext">Next</button>`;
       $("#gnext").onclick=next; $("#gnext").focus({preventScroll:true});
-    });
-    keyHandler=e=>{ const n=+e.key; if(!answered && n>=1 && n<=4) btns[n-1].click(); else if(answered && e.key==="Enter"){ e.preventDefault(); next(); } };
+    };
+    btns.forEach(b=>b.onclick=()=>done(b));
+    if(gymQuick){
+      const tb=$("#gtime"), bar=$("i",tb), secs=gymSecs(q);
+      tb.hidden=false; bar.style.transition="none"; bar.style.width="100%";
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ bar.style.transition=`width ${secs}s linear`; bar.style.width="0%"; }));
+      timer=setTimeout(()=>{ if(tb.isConnected) done(null); }, secs*1000);
+    } else $("#gtime").hidden=true;
+    keyHandler=e=>{ const n=+e.key;
+      if(!answered && n>=1 && n<=4) btns[n-1].click();
+      else if(gymEar && !answered && (e.key==="r"||e.key==="R")) say(q.ans);
+      else if(answered && e.key==="Enter"){ e.preventDefault(); next(); } };
   };
   $$(".modes button").forEach(b=>b.onclick=()=>{ logRun(); gymMode=b.dataset.m; streak=0; $$(".modes button").forEach(x=>x.setAttribute("aria-pressed", x===b)); stats(); next(); });
+  // Switching either one starts a new streak, so a streak always means one way of drilling.
+  $("#gear").onclick=()=>{ logRun(); gymEar=!gymEar; lsSet(GYMEAR_KEY,gymEar?"1":"0"); $("#gear").setAttribute("aria-pressed",gymEar); streak=0; stats(); next(); };
+  $("#gquick").onclick=()=>{ logRun(); gymQuick=!gymQuick; lsSet(GYMQUICK_KEY,gymQuick?"1":"0"); $("#gquick").setAttribute("aria-pressed",gymQuick); streak=0; stats(); next(); };
   stats(); next();
 }
 
@@ -1278,6 +1430,7 @@ async function renderProgress(){
   app.innerHTML = `<div class="lhead">${wg("진도")}<h1>Progress</h1><p class="lede" style="margin:0">${note}</p></div>
   ${!myName?`<a class="card nameprompt" href="#who"><span>Set your name so your scores are labelled.</span><span class="btn">Set name</span></a>`:""}
   <div class="card cal" id="cal"></div>
+  <div class="card reteach" id="reteach"></div>
   <div class="tw card" style="padding:0"><table class="ptable">
     <thead><tr><th>Lesson</th>${people.map((p,i)=>`<th class="nm" data-i="${i}"></th>`).join("")}</tr></thead>
     <tbody>
@@ -1292,6 +1445,44 @@ async function renderProgress(){
   $$(".nm").forEach(el=>{ const p=people[+el.dataset.i]; el.textContent = p.name + (p.isMe && myName ? " (you)" : ""); });
   const rb=$("#refresh"); if(rb) rb.onclick=()=>{ sheetRows=null; renderProgress(); };
   renderCal(people, studyDays(people));
+  renderReteach();
+}
+
+/* ---------------- what to reteach ---------------- */
+// Practice and review questions someone got wrong and hasn't got right since (most people first,
+// then most misses), plus the last few Study together sessions and the steps marked shaky.
+const ansOf = it => it.ok ? [].concat(it.ok)[0] : it.c[0];
+function renderReteach(){
+  const box=$("#reteach"); if(!box) return;
+  const log=missLog(), tally=new Map();
+  for(const p of log.values()) for(const [k,x] of p.q) if(x.open){
+    const t=tally.get(k)||{n:0,who:[],at:0}; t.n+=x.n; t.who.push([p.name,x.n]); t.at=Math.max(t.at,x.at); tally.set(k,t); }
+  const top=[...tally].sort((a,b)=>b[1].who.length-a[1].who.length || b[1].n-a[1].n || b[1].at-a[1].at).slice(0,12);
+  const groups=new Map(); top.forEach(([k,t])=>{ const L=QBYKEY.get(k).L; if(!groups.has(L)) groups.set(L,[]); groups.get(L).push([k,t]); });
+  const qRow=([k,t])=>{ const it=QBYKEY.get(k).it;
+    return `<li><div class="rtq${/[가-힣]/.test(it.q)?" ko":""}">${hl(it.q)}</div>
+      <div class="rta">${it.k==="wrong"?"Mistake":"Answer"}: <span class="ko">${esc(ansOf(it))}</span></div>
+      <div class="rtwho">${t.who.map(([n,c])=>`<span class="chip">${esc(n)}${c>1?" ×"+c:""}</span>`).join("")}</div></li>`; };
+  const sess=recentSessions(5);
+  const day=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  box.innerHTML = `<h2>What to reteach</h2>
+    <p class="muted rtp">Practice and Mixed review questions someone got wrong and hasn't got right since. Getting one right clears it for whoever is studying on this device.</p>
+    ${top.length?[...groups].map(([L,rows])=>`<h3 class="rth"><a href="#lesson-${L.id}">${esc(L.title)}</a></h3><ul class="rtl">${rows.map(qRow).join("")}</ul>`).join("")
+      +`<div class="brow"><button class="btn primary" id="rtgo">Practise these ${top.length}</button></div><div id="rtqz"></div>`
+      :`<p class="muted">Nothing to reteach yet. Questions anyone gets wrong show up here until they get them right.</p>`}
+    <h3 class="rth">Recent sessions</h3>
+    ${sess.length?`<ul class="rtl rts">${sess.map(s=>`<li><b>${day(s.at)}</b> · <a href="#lesson-${s.id}">${esc(LMAP[s.id].title)}</a> · ${s.who.map(esc).join(", ")}${s.shaky.length?`<div class="rta">Shaky: ${s.shaky.map(esc).join(", ")}</div>`:""}</li>`).join("")}</ul>`
+      :`<p class="muted">No sessions saved yet. At the end of Study together, "Save this session" records who was there and what felt shaky.</p>`}`;
+  const go=$("#rtgo",box); if(!go) return;
+  go.onclick=()=>{
+    const qz=$("#rtqz",box); go.disabled=true;
+    quiz(qz, shuffle(top.map(([k])=>QBYKEY.get(k).it)), (right,total)=>{
+      qz.innerHTML=`<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div><div class="brow"><button class="btn primary" id="rtback">Back to the list</button></div></div>`;
+      // Sending the marks clears the cached Sheet rows, so reload them before redrawing everyone's list.
+      $("#rtback",qz).onclick=async()=>{ if(SHEET_URL && sheetRows===null) await fetchSheet(); if(view==="progress") renderReteach(); };
+    });
+    qz.scrollIntoView({block:"start"});
+  };
 }
 
 /* ---------------- study calendar ---------------- */
