@@ -237,9 +237,11 @@ function pullMine(){
   if(JSON.stringify(state)===before) return false;
   saveLocal(); return true;
 }
-// Names kept out of Progress (test accounts). Compared lowercased with spaces removed.
+// Test accounts, kept out of Progress for everyone except whoever is studying as that name
+// on this device. Compared lowercased with spaces removed.
 const HIDDEN_NAMES = ["testuser"];
-const hiddenName = n => HIDDEN_NAMES.includes(String(n||"").replace(/\s+/g,"").toLowerCase());
+const flatName = n => String(n||"").replace(/\s+/g,"").toLowerCase();
+const hiddenName = n => HIDDEN_NAMES.includes(flatName(n)) && flatName(n)!==flatName(myName);
 function aggregate(rows){
   const by={};
   for(const r of rows){
