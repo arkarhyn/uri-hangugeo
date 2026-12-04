@@ -3,15 +3,17 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { staleTags } from './stamp.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const tagged = [...html.matchAll(/<script src="(lessons\/[^"]+\.js)"><\/script>/g)].map(m => m[1]);
+const tagged = [...html.matchAll(/<script src="(lessons\/[^"?]+\.js)(?:\?v=[0-9a-f]*)?"><\/script>/g)].map(m => m[1]);
 const onDisk = fs.readdirSync(path.join(root, 'lessons')).filter(f => f.endsWith('.js')).map(f => 'lessons/' + f);
 const loadErrs = [];
 onDisk.filter(f => !tagged.includes(f)).forEach(f => loadErrs.push(`${f} has no <script> tag in index.html, so the site never loads it`));
 tagged.filter(f => !onDisk.includes(f)).forEach(f => loadErrs.push(`index.html loads ${f}, which doesn't exist`));
 if (tagged[0] !== 'lessons/sources.js') loadErrs.push('lessons/sources.js must be the first lesson script in index.html');
+staleTags(html).forEach(f => loadErrs.push(`${f} changed but its ?v= cache-buster in index.html didn't: run node tools/stamp.mjs`));
 if (loadErrs.length) { console.error(loadErrs.join('\n')); process.exit(1); }
 let SRC, LESSONS;
 try {
