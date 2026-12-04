@@ -9,7 +9,6 @@ const unitInfo = L => UNITS.find(x=>x.u===unitOf(L));
 
 /* ---------------- Korean helpers ---------------- */
 const hasBatchim = w => { const c=w.charCodeAt(w.length-1); return c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28!==0; };
-const isRieul = w => { const c=w.charCodeAt(w.length-1); return c>=0xAC00 && c<=0xD7A3 && (c-0xAC00)%28===8; };
 const iGa = w => w + (hasBatchim(w) ? "이" : "가");
 const SD=["","일","이","삼","사","오","육","칠","팔","구"];
 function sino4(n, one){ // 1..9999; one=true says 일 before 천/백/십 (a common mistake)
@@ -110,9 +109,12 @@ function mergeState(a,b){
     out.gym[m]={best:Math.max(+x.best||0,+y.best||0), n:Math.max(+x.n||0,+y.n||0)}; }
   return out;
 }
-function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
-function save(){ saveLocal(); }
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 function lessonRec(id){ return state.lessons[id] || (state.lessons[id]={slides:false,best:0,tries:0,at:0}); }
+// Notes that the lesson was worked on just now (its "last studied" time and the calendar dot).
+function touch(L){ const rec=lessonRec(L.id); rec.at=Date.now(); save(); return rec; }
+const nextLesson = L => inUnit(unitOf(L))[lnum(L)];
+const planMins = L => L.plan.reduce((s,p)=>s+(+p[0]),0);
 // A lesson is done after its last slide and a practice score of 80%+, or when it's marked
 // "Covered in class" (the unit 1 review lessons, so scenarios don't make you redo class).
 const recDone = x => !!x && (!!x.cov || (x.slides && x.best>=0.8));
@@ -167,7 +169,7 @@ function qlog(){ try{ const a=JSON.parse(localStorage.getItem(QLOG_KEY)||"[]"); 
 function logMark(item, who){
   const at=Date.now(), w=normName(who||myName);
   logEvent("slides", item, 0, 0, w, at);
-  const a=qlog(); a.push({who:w, item, at}); try{ localStorage.setItem(QLOG_KEY, JSON.stringify(a.slice(-600))); }catch(e){}
+  markVer++; const a=qlog(); a.push({who:w, item, at}); try{ localStorage.setItem(QLOG_KEY, JSON.stringify(a.slice(-600))); }catch(e){}
 }
 // Every mark from the Sheet plus this device's own, oldest first, each once.
 function markRows(){
@@ -179,7 +181,13 @@ function markRows(){
   return out.sort((a,b)=>a.at-b.at);
 }
 // nameKey -> {name, q: Map(question key -> {n: times missed, open: not right since, at})}
+// Kept until the Sheet rows, this device's marks (markVer) or the name change, since quiz() asks after every answer.
+let markVer=0, missMemo=null;
 function missLog(){
+  const m=missMemo; if(m && m.rows===sheetRows && m.ver===markVer && m.name===myName) return m.log;
+  const log=buildMissLog(); missMemo={rows:sheetRows, ver:markVer, name:myName, log}; return log;
+}
+function buildMissLog(){
   ensureCloze();
   const by=new Map();
   for(const r of markRows()){
@@ -306,7 +314,7 @@ function pullMine(){
   const me=aggregate(sheetRows).find(p=>nameKey(p.name)===k); if(!me) return false;
   const before=JSON.stringify(state); state=mergeState(state, me.data);
   if(JSON.stringify(state)===before) return false;
-  saveLocal(); return true;
+  save(); return true;
 }
 // Test accounts, kept out of Progress for everyone except whoever is studying as that name
 // on this device. Compared lowercased with spaces removed.
@@ -415,7 +423,7 @@ function renderHome(){
 const needChip = id => { const N=LMAP[id], st=status(id);
   return `<a class="need ${st}" href="#lesson-${id}" title="${esc(N.title)}: ${STATUS_TXT[st]}"><span class="ko">${esc(N.ko)}</span>${st==="done"?'<span class="tick" aria-label="done">✓</span>':""}</a>`; };
 function scnRow(l,i){
-  const left=needsLeft(l), st=status(l.id), r=state.lessons[l.id], all=l.needs.length;
+  const left=needsLeft(l), st=status(l.id), all=l.needs.length;
   return `<div class="row scn${left.length?" locked":""}">
     <div class="num">${i+1}</div>
     <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
@@ -427,7 +435,7 @@ function scnRow(l,i){
 
 // A topic on the lessons list: never locked. Its uses[] are plain links to the lessons it leans on.
 function topicRow(l,i){
-  const st=status(l.id), r=state.lessons[l.id];
+  const st=status(l.id);
   return `<div class="row scn">
     <div class="num">${i+1}</div>
     <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
@@ -482,13 +490,13 @@ function gateHTML(L,left,gated){
       ${unitOf(N)===1&&st!=="done"?`<button class="linkbtn" data-cov="${id}">Covered in class</button>`:""}</li>`; }).join("");
   if(!left.length) return `<details class="gate open"><summary>Builds on ${all} lessons, all done ✓</summary><ul class="glist">${rows}</ul></details>`;
   if(!gated) return `<details class="gate open early"><summary>Opened early: ${all-left.length} of ${all} lessons done. Show them</summary><ul class="glist">${rows}</ul></details>`;
-  return `<section class="gate${gated?" shut":""}">
-    <div class="gtop"><div><div class="eyebrow">${gated?"Locked":"Opened early"}</div>
+  return `<section class="gate shut">
+    <div class="gtop"><div><div class="eyebrow">Locked</div>
       <h2>${all-left.length} of ${all} lessons done</h2>
-      <p class="muted">${gated?`Finish ${left.length===1?"this lesson":`these ${left.length} lessons`} and the scenario opens. Tap one to go straight to it.`:"Some of the lessons this builds on aren't done yet. They're below if you need them."}</p></div>
+      <p class="muted">Finish ${left.length===1?"this lesson":`these ${left.length} lessons`} and the scenario opens. Tap one to go straight to it.</p></div>
       <div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${all-left.length}"><i style="width:${Math.round((all-left.length)/all*100)}%"></i></div></div>
     <ul class="glist">${rows}</ul>
-    ${gated?`<div class="brow"><button class="btn" id="openAnyway">Open anyway</button><span class="muted">For studying together when one of you is ahead.</span></div>`:""}
+    <div class="brow"><button class="btn" id="openAnyway">Open anyway</button><span class="muted">For studying together when one of you is ahead.</span></div>
   </section>`;
 }
 // The Say it and Dialogue tabs show only on lessons that have them.
@@ -521,13 +529,18 @@ function showTab(L){
   else if(lessonTab==="recap") renderRecap(L,pane);
   else renderPlan(L,pane);
 }
+const tableHTML = t => `<div class="tw"><table><thead><tr>${t[0].map(c=>`<th>${hl(c)}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r=>`<tr>${r.map(c=>`<td class="ko">${hl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+// A change chain (stem -> ... -> final form); withSay adds a play button for the final form.
+const chainHTML = (c,withSay) => `<div class="chain">${c.map((x,j)=>(j?`<span class="arr" aria-label="becomes"></span>`:"")+`<span class="stp ko${j===c.length-1?" fin":""}">${hl(x)}</span>`).join("")}${withSay?sayBtn(c[c.length-1]):""}</div>`;
+const exHTML = ([k,e]) => `<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div></div>`;
+function present(el){ if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast("Full screen isn't available here.")); else toast("Full screen isn't available here."); }
 function slideHTML(s){
   let h=`<h2>${hl(s.h)}</h2>`;
   // A change chain leads: the worked example first, then the rule in p.
-  if(s.steps) h+=`<div class="steps">${s.steps.map(c=>`<div class="chain">${c.map((x,j)=>(j?`<span class="arr" aria-label="becomes"></span>`:"")+`<span class="stp ko${j===c.length-1?" fin":""}">${hl(x)}</span>`).join("")}${sayBtn(c[c.length-1])}</div>`).join("")}</div>`;
+  if(s.steps) h+=`<div class="steps">${s.steps.map(c=>chainHTML(c,true)).join("")}</div>`;
   if(s.p) h+=`<p>${hl(s.p)}</p>`;
-  if(s.t) h+=`<div class="tw"><table><thead><tr>${s.t[0].map(c=>`<th>${hl(c)}</th>`).join("")}</tr></thead><tbody>${s.t.slice(1).map(r=>`<tr>${r.map(c=>`<td class="ko">${hl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  if(s.ex) h+=`<div class="exs">${s.ex.map(([k,e])=>`<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div></div>`).join("")}</div>`;
+  if(s.t) h+=tableHTML(s.t);
+  if(s.ex) h+=`<div class="exs">${s.ex.map(exHTML).join("")}</div>`;
   if(s.note) h+=[].concat(s.note).map(noteHTML).join("");
   return h;
 }
@@ -561,7 +574,7 @@ function renderSlides(L,pane){
   };
   $("#prev").onclick=()=>{ if(i>0){ i--; draw(); } };
   $("#next").onclick=()=>{ if(i<L.slides.length-1){ i++; draw(); } else goTab(L,after[0]); };
-  $("#fs").onclick=()=>{ const el=$("#slide"); if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast("Full screen isn't available here.")); else toast("Full screen isn't available here."); };
+  $("#fs").onclick=()=>present($("#slide"));
   keyHandler=e=>{ if(e.key==="ArrowRight"){ if(i<L.slides.length-1){ i++; draw(); } } else if(e.key==="ArrowLeft"){ if(i>0){ i--; draw(); } } };
   draw();
 }
@@ -595,20 +608,17 @@ function renderPassage(L,pane){
   const P=L.passage;
   const draw=()=>{
     pane.innerHTML = `${P.intro?`<p class="dscene">${hl(P.intro)}</p>`:""}
-      <div class="brow"><button class="btn primary" id="pplay">▶ Play all</button><button class="btn" id="pen" aria-pressed="${!dlgEn}">${dlgEn?"Hide English":"Show English"}</button></div>
+      <div class="brow"><button class="btn primary" id="pplay"></button><button class="btn" id="pen" aria-pressed="${!dlgEn}">${dlgEn?"Hide English":"Show English"}</button></div>
       <article class="psg${dlgEn?"":" noen"}" id="psg">${P.title?`<h3>${esc(P.title)}</h3>`:""}${P.lines.map(([k,e],j)=>`<div class="pl" data-j="${j}"><div><div class="ko pko">${hl(k)}</div><div class="e1">${esc(e)}</div></div>${sayBtn(k)}</div>`).join("")}</article>
       ${!dlgEn?`<p class="muted dtip">Tap a sentence to see its English. Tap an underlined word for its meaning.</p>`:`<p class="muted dtip">Tap an underlined word for its meaning.</p>`}
       ${L.dlg?`<div class="brow"><button class="btn" id="todlg">Conversations →</button></div>`:""}`;
-    const box=$("#psg",pane), btn=$("#pplay",pane), mark=i=>$$(".pl",box).forEach(x=>x.classList.toggle("cur", +x.dataset.j===i));
-    let stop=null;
-    const reset=()=>{ stop=null; btn.textContent="▶ Play all"; mark(-1); };
-    btn.onclick=()=>{ if(stop){ stop(); return; } btn.textContent="■ Stop"; const s=playAll(P.lines.map(l=>[l[0],0]), mark, reset); if(btn.textContent!=="▶ Play all") stop=s; };
+    const box=$("#psg",pane);
+    playBtn($("#pplay",pane), box, P.lines.map((l,j)=>[l[0],0,j]), "▶ Play all");
     $("#pen",pane).onclick=()=>{ stopPlay(); dlgEn=!dlgEn; lsSet(DLGEN_KEY,dlgEn?"1":"0"); draw(); };
     $$(".pl",box).forEach(r=>r.onclick=e=>{ if(e.target.closest(".tgt,.say")) return; r.classList.toggle("show"); });
     const td=$("#todlg",pane); if(td) td.onclick=()=>goTab(L,"dlg");
-    const rec=lessonRec(L.id); rec.at=Date.now(); save();
   };
-  draw();
+  touch(L); draw();
 }
 function renderWords(L,pane){
   if(L.passage) return renderTopicWords(L,pane);
@@ -616,8 +626,8 @@ function renderWords(L,pane){
   <div class="cards">${L.vocab.map(([k,e])=>`<div class="fc"><button class="fc-face"><span><span class="f1 ko">${esc(k)}</span><span class="b1">${esc(e)}</span></span></button>${sayBtn(k)}</div>`).join("")}</div>
   <div class="brow" style="margin-top:14px"><button class="btn" id="shuf">Shuffle</button><button class="btn" id="flipall">Flip all</button></div>`;
   $$(".fc-face",pane).forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("flipped"));
-  $("#shuf").onclick=()=>{ L.vocab=shuffle(L.vocab.slice()); renderWords(L,pane); };
-  $("#flipall").onclick=()=>{ const any=$$(".fc:not(.flipped)",pane).length; $$(".fc",pane).forEach(c=>c.classList.toggle("flipped", !!any)); };
+  $("#shuf",pane).onclick=()=>{ L.vocab=shuffle(L.vocab.slice()); renderWords(L,pane); };
+  $("#flipall",pane).onclick=()=>{ const any=$$(".fc:not(.flipped)",pane).length; $$(".fc",pane).forEach(c=>c.classList.toggle("flipped", !!any)); };
 }
 // One-screen recap, derived from the lesson's own data. Optional L.recap={rules:[...], ex:[[ko,en],...]} overrides
 // the goals list and the sentences. Prints alone on one page (see @media print).
@@ -629,26 +639,24 @@ function renderRecap(L,pane){
   const tabs=sl.filter(s=>s.t).slice(0,2).map(s=>s.t);
   const fromSay=!R.ex && L.say && L.say.length;
   const ex=(R.ex || (fromSay ? L.say.map(x=>[x.ko,x.en]) : [].concat(...sl.map(s=>s.ex||[])))).slice(0,5);
-  const tbl=t=>`<div class="tw"><table><thead><tr>${t[0].map(c=>`<th>${hl(c)}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r=>`<tr>${r.map(c=>`<td class="ko">${hl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  const chain=c=>`<div class="chain">${c.map((x,j)=>(j?`<span class="arr" aria-label="becomes"></span>`:"")+`<span class="stp ko${j===c.length-1?" fin":""}">${hl(x)}</span>`).join("")}</div>`;
   pane.innerHTML=`<article class="recap" id="recap">
     <div class="rchead"><div><span class="ko rcko">${esc(L.ko)}</span> <strong>${esc(L.title)}</strong></div>
       <button class="btn rcprint" id="rcprint">Print</button></div>
     <div class="rcgrid">
       <div class="rccol">
         ${rules.length?`<h3>${R.rules?"Rules":"You can"}</h3><ul class="rcl">${rules.map(g=>`<li>${hl(g)}</li>`).join("")}</ul>`:""}
-        ${chains.length?`<h3>How it changes</h3><div class="rcsteps">${chains.map(chain).join("")}</div>`:""}
+        ${chains.length?`<h3>How it changes</h3><div class="rcsteps">${chains.map(c=>chainHTML(c)).join("")}</div>`:""}
       </div>
       <div class="rccol">
-        ${tabs.map(tbl).join("")}
+        ${tabs.map(tableHTML).join("")}
       </div>
     </div>
-    ${ex.length?`<h3>${fromSay?"Five sentences":"Examples"}</h3><div class="exs rcex">${ex.map(([k,e])=>`<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div></div>`).join("")}</div>`:""}
+    ${ex.length?`<h3>${fromSay?"Five sentences":"Examples"}</h3><div class="exs rcex">${ex.map(exHTML).join("")}</div>`:""}
     ${isTopic(L)?`<h3>The ${L.vocab.length} words</h3><div class="rcwords">${L.vocab.map(([k,e])=>`<div><span class="ko">${esc(k)}</span> <span class="muted">${esc(e)}</span></div>`).join("")}</div>`:""}</article>`;
   $("#rcprint",pane).onclick=()=>window.print();
 }
 function renderPlan(L,pane){
-  const total=L.plan.reduce((s,p)=>s+(+p[0]),0);
+  const total=planMins(L);
   pane.innerHTML = `<div class="planhead"><p class="muted" style="margin:0">A ${total}-minute session for teaching this together. Run it step by step on a shared screen.</p><button class="btn primary" id="runses">Run as a session →</button></div>
   <div class="plan">${L.plan.map(([m,t,d])=>`<div class="step"><div class="min">${m}′</div><div><h3>${esc(t)}</h3><p>${hl(d)}</p></div></div>`).join("")}</div>
   <h3 class="section-h">Conversation questions</h3>
@@ -707,9 +715,9 @@ function renderSession(L,pane){
   if(i>=n){
     if((L.slides||[]).length) markSlides(L);
     pane.innerHTML = `<div class="seshead"><button class="btn" id="sesplan">← Study together</button></div>${chips}
-      <div class="sescard score"><div class="eyebrow">Session done</div><div class="big">${L.plan.reduce((s,p)=>s+(+p[0]),0)}′</div>
+      <div class="sescard score"><div class="eyebrow">Session done</div><div class="big">${planMins(L)}′</div>
       <p style="margin:0;max-width:60ch">${afterHTML(L)}</p>
-      <div class="brow"><button class="btn" id="sesagain">From the top</button>${(()=>{ const nx=inUnit(unitOf(L))[lnum(L)]; return nx?`<a class="btn primary" href="#lesson-${nx.id}">Next lesson →</a>`:""; })()}</div></div>
+      <div class="brow"><button class="btn" id="sesagain">From the top</button>${nextLesson(L)?`<a class="btn primary" href="#lesson-${nextLesson(L).id}">Next lesson →</a>`:""}</div></div>
       <div class="card sessave" id="sessave"></div>`;
     sesWire(L,pane);
     $("#sesagain",pane).onclick=()=>{ sesStep[L.id]=0; delete sesSaved[L.id]; renderSession(L,pane); };
@@ -799,7 +807,7 @@ function sesSlides(L,box,idx){
       ${idx.length>1?`<div class="snav"><button class="btn" data-sv="-1"${i===0?" disabled":""}>← Slide ${i?idx[i-1]+1:""}</button><span class="muted">${i+1} of ${idx.length} for this step</span><div class="brow"><button class="btn" data-fs>Present</button><button class="btn" data-sv="1"${i===idx.length-1?" disabled":""}>Slide ${i<idx.length-1?idx[i+1]+1:""} →</button></div></div>`
       :`<div class="snav"><span></span><button class="btn" data-fs>Present</button></div>`}`;
     $$("[data-sv]",box).forEach(b=>b.onclick=()=>{ i+=+b.dataset.sv; draw(); });
-    $("[data-fs]",box).onclick=()=>{ const el=$(".slide",box); if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast("Full screen isn't available here.")); else toast("Full screen isn't available here."); };
+    $("[data-fs]",box).onclick=()=>present($(".slide",box));
   };
   keyHandler=e=>{ if(e.key==="ArrowRight" && i<idx.length-1){ i++; draw(); } else if(e.key==="ArrowLeft" && i>0){ i--; draw(); } };
   draw();
@@ -984,7 +992,7 @@ function renderPractice(L,pane){
   quiz($("#qz",pane), practiceItems(L), (right,total)=>{
     const pct=right/total, prev=rec.best;
     rec.tries++; rec.best=Math.max(rec.best,pct); rec.at=Date.now(); save(); logEvent("lesson", L.id, right, total); refreshPips(L);
-    const nextL=inUnit(unitOf(L))[lnum(L)];
+    const nextL=nextLesson(L);
     $("#qz",pane).innerHTML = `<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div>
       <p class="muted" style="margin:0">${pct>=0.8?(rec.slides?"Lesson complete.":"Passed. Go through the slides to finish the lesson."):"80% completes the lesson. Look over the slides and try again."}${prev&&pct>prev?" New best.":""}</p>
       <div class="brow"><button class="btn" id="again">Practise again</button>${L.say&&L.say.length?`<button class="btn${pct>=0.8?" primary":""}" id="tosay">Say it in Korean →</button>`:""}${nextL&&pct>=0.8?`<a class="btn${L.say&&L.say.length?"":" primary"}" href="#lesson-${nextL.id}">Next lesson →</a>`:""}</div></div>`;
@@ -1048,7 +1056,7 @@ function sayScore(counts, rated, again, extra){
 function renderSayTab(L,pane){
   pane.innerHTML = `<p class="muted" style="margin-top:0">Read the English, say it out loud in Korean, then check. Together: one reads the English, the other answers. Your ratings stay on this device.</p><div id="sq"></div>`;
   const run=cards=>sayRun($("#sq",pane), cards, {done:(counts,rated)=>{
-    const rec=lessonRec(L.id); rec.at=Date.now(); save();
+    touch(L);
     const s=sayScore(counts, rated, "Whole set again", (L.dlg?`<button class="btn" id="todlg">Dialogue →</button>`:"")+`<a class="btn" href="#say">Say-it Gym</a>`);
     $("#sq",pane).className=""; $("#sq",pane).innerHTML=s.html;
     const rd=$("#redo",pane); if(rd) rd.onclick=()=>run(s.redo);
@@ -1149,23 +1157,24 @@ function renderDlgTab(L,pane){
   const body=$("#dbody",pane);
   if(dlgMode==="role") dlgRolePlay(L,D,body); else if(dlgMode==="listen") dlgListen(L,D,body); else dlgRead(L,D,body);
 }
-const markCur = (box,i) => $$(".dl",box).forEach(x=>x.classList.toggle("cur", +x.dataset.j===i));
-// Play all / Stop on one button. lines: indexes into D.lines.
-function playBtn(btn, D, box, idx, label){
+const markCur = (box,j) => $$("[data-j]",box).forEach(x=>x.classList.toggle("cur", +x.dataset.j===j));
+// Play all / Stop on one button. items: [korean, speaker, j], where j is the line's data-j in box.
+function playBtn(btn, box, items, label){
   let stop=null;
   const reset=()=>{ stop=null; btn.textContent=label; markCur(box,-1); };
   btn.textContent=label;
   btn.onclick=()=>{ if(stop){ stop(); return; }
     btn.textContent="■ Stop";
-    const s=playAll(idx.map(j=>[D.lines[j][1], spkI(D,D.lines[j][0])]), i=>markCur(box,idx[i]), reset);
+    const s=playAll(items.map(([t,v])=>[t,v]), i=>markCur(box,items[i][2]), reset);
     if(btn.textContent!==label) stop=s; };
 }
+const dlgItems = D => D.lines.map((l,j)=>[l[1], spkI(D,l[0]), j]);
 function dlgRead(L,D,body){
   const draw=()=>{
     body.innerHTML = `<div class="brow"><button class="btn primary" id="dplay"></button><button class="btn" id="den" aria-pressed="${!dlgEn}">${dlgEn?"Hide English":"Show English"}</button></div>
       <div class="dlg" id="dlg">${D.lines.map((l,j)=>dlgLineHTML(D,l,j,{ko:true,en:dlgEn})).join("")}</div>
       ${D.note?[].concat(D.note).map(noteHTML).join(""):""}`;
-    playBtn($("#dplay",body), D, $("#dlg",body), D.lines.map((_,j)=>j), "▶ Play all");
+    playBtn($("#dplay",body), $("#dlg",body), dlgItems(D), "▶ Play all");
     $("#den",body).onclick=()=>{ stopPlay(); dlgEn=!dlgEn; lsSet(DLGEN_KEY,dlgEn?"1":"0"); keepPlace(body.parentElement, draw); };
   };
   draw();
@@ -1199,7 +1208,7 @@ function dlgRolePlay(L,D,body){
       keep(); k=0; shown=false; enter(); draw(); });
     $("#dauto",body).onclick=()=>{ dlgAuto=!dlgAuto; lsSet(DLGAUTO_KEY,dlgAuto?"1":"0"); if(!dlgAuto) stopPlay(); draw(); };
     if(done){
-      keyHandler=null; const rec=lessonRec(L.id); rec.at=Date.now(); save();
+      keyHandler=null; touch(L);
       const sw=$("#swap",body); if(sw) sw.onclick=()=>{ const n=nextOf(one()); me.clear(); me.add(n); keep(); k=0; shown=false; enter(); draw(); };
       $("#again",body).onclick=()=>{ k=0; shown=false; enter(); draw(); };
       (sw||$("#again",body)).focus({preventScroll:true});
@@ -1221,14 +1230,14 @@ function dlgListen(L,D,body){
     <div class="brow"><button class="btn primary" id="dplay"></button><button class="btn" id="dnext">${hasQ?"Questions →":"Show the script"}</button></div>
     <div class="dlg" id="dlg">${D.lines.map((l,j)=>dlgLineHTML(D,l,j,{ko:false,en:false})).join("")}</div>
     <div id="dq"></div>`;
-  playBtn($("#dplay",body), D, $("#dlg",body), D.lines.map((_,j)=>j), "▶ Play");
+  playBtn($("#dplay",body), $("#dlg",body), dlgItems(D), "▶ Play");
   const toScript=()=>{ dlgMode="read"; lsSet(DLGM_KEY,dlgMode); renderDlgTab(L,body.parentElement); };
   $("#dnext",body).onclick=()=>{
     if(!hasQ){ toScript(); return; }
     $("#dnext",body).disabled=true;
     const q=$("#dq",body);
     quiz(q, D.q.map(x=>Object.assign({k:"mc"},x)), (right,total)=>{
-      const rec=lessonRec(L.id); rec.at=Date.now(); save();
+      touch(L);
       q.className=""; q.innerHTML=`<div class="score"><div class="eyebrow">Listening</div><div class="big">${right} / ${total}</div>
         <div class="brow"><button class="btn primary" id="dread">Read the script</button><button class="btn" id="dagain">Listen again</button></div></div>`;
       $("#dread",q).onclick=toScript;
@@ -1238,7 +1247,6 @@ function dlgListen(L,D,body){
   };
 }
 
-/* ---------------- review ---------------- */
 /* ---------------- role cards (scenarios) ---------------- */
 // Each situation has two cards, A and B: who you are, what you want, phrases to reach for, and an
 // optional twist folded away so only that partner reads it. No script: you improvise, then swap.
@@ -1258,6 +1266,7 @@ function renderRoles(L,pane){
   $$("[data-rc]",pane).forEach(b=>b.onclick=()=>{ roleAt[L.id]=+b.dataset.rc; renderRoles(L,pane); });
 }
 
+/* ---------------- review ---------------- */
 // Twelve questions: up to 5 you got wrong and haven't got right since, then the rest from lessons
 // you've started (all lessons until you've started two), lessons practised longer ago coming up more.
 function reviewItems(){

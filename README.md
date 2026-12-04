@@ -1,6 +1,14 @@
 # 우리 한국어 교실
 
-Korean lessons for after the KSM textbook. **New lessons** (Unit 2) pick up where class stopped: the past tense, plans and suggestions, ordering and shopping, joining sentences with -고 / -지만 / -아서, casual speech (반말), -고 있어요, requests and "don't" (-(으)세요 / -지 마세요), 하고 / (이)랑 / 한테, have to / allowed to (-아/어야 해요 / -아/어도 돼요), irregular verbs (ㅡ, ㄹ, ㅂ, ㄷ, 르), comparisons with 보다 / 더 / 제일, "if" with -(으)면, and going somewhere to do something with -(으)러 가요. **Review from class** (Unit 1) keeps the seven class topics: polite and formal endings, honorific and humble speech, 에서, 있다/없다 with position words, 에 / (으)로 direction, Sino vs native numbers, and counters. Each lesson has slides, a practice quiz, flashcards and a lesson plan. There's also a Number Gym, a mixed review and a shared Progress page.
+Korean lessons for after the KSM textbook, in five units:
+
+- **New lessons** (Unit 2): grammar that picks up where class stopped (past tense, plans, linking, 반말, requests, irregulars, comparisons, -(으)면, reasons, modifiers, -(으)ㄹ 수 있다 and more).
+- **Talk like people talk** (Unit 3): fillers, reactions, connectors, softeners, trailing endings and spoken word order.
+- **Scenarios** (Unit 4): real situations that combine several lessons, opened once the lessons they build on are done.
+- **Topics** (Unit 5): everyday words learned in context, from a passage and three conversations.
+- **Review from class** (Unit 1): the seven KSM class topics.
+
+Each lesson has slides, a Study together session plan, practice, Say-it sentences (polite and 반말), dialogues and a recap. There's also a Say-it Gym, a Number Gym, a mixed review and a shared Progress page.
 
 The lesson text is original. Each lesson links to the matching free lesson on [How to Study Korean](https://www.howtostudykorean.com/).
 
