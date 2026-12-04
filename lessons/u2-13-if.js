@@ -41,7 +41,10 @@ LESSONS.push({
     {k:"mc",q:"\"If you don't know, ask.\"",c:["모르면 물어보세요.","몰라면 물어보세요.","모르으면 물어보세요.","모르면 물어보지 마세요."],why:"모르다 is a vowel stem before 면."},
     {k:"mc",q:"\"If you have time, let's go together.\"",c:["시간이 있으면 같이 가요.","시간이 있면 같이 가요.","시간이 없으면 같이 가요.","시간이 있지만 같이 가요."],why:"있다 has a consonant stem: 있으면."},
     {k:"build",q:"If you're cold, please close the window.",ok:["추우면 창문 닫아 주세요"],x:["춥으면"]},
-    {k:"build",q:"I hope the test is easy.",ok:["시험이 쉬우면 좋겠어요"],x:["쉽으면"]}
+    {k:"build",q:"I hope the test is easy.",ok:["시험이 쉬우면 좋겠어요"],x:["쉽으면"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["내일 날씨가 좋면 좋겠어요.","주말에 비가 안 오면 좋겠어요.","시간이 많으면 좋겠어요.","방학이 길면 좋겠어요."],fix:"내일 날씨가 [s:좋][e:으면] 좋겠어요.",why:"좋다 has a consonant stem, so it needs 으: 좋으면."},
+    {k:"fix",q:"서울에 살으면 지하철이 편해요.",c:["서울에 살면 지하철이 편해요.","서울에 살는면 지하철이 편해요.","서울에 살아면 지하철이 편해요.","서울에 살으면 지하철이 편하요."],why:"ㄹ stems never take 으: [s:살][e:면]."},
+    {k:"conj",q:"돕다 → -(으)면",dict:"돕다",ok:"도우면",tiles:["도","우","면","돕","으","와"],why:"[s:도][c:우][e:면]: ㅂ becomes 우 and takes the place of 으."}
   ],
   pool:[
     {k:"mc",q:"그럼 at the start of a sentence means…",c:["Then / in that case","But","Because","Also"],why:"그럼 is short for 그러면."},
@@ -51,7 +54,10 @@ LESSONS.push({
     {k:"mc",q:"\"What are you doing when class ends?\"",c:["수업이 끝나면 뭐 할 거예요?","수업이 끝나면 뭐 했어요?","수업이 끝나지만 뭐 할 거예요?","수업이 시작하면 뭐 할 거예요?"],why:"끝나면 = when it ends; 할 거예요 for the plan."},
     {k:"mc",q:"만약 내일 비가 ___ 어떻게 해요?",c:["오면","와요","오고","와서"],why:"만약 still needs -(으)면 on the verb."},
     {k:"mc",q:"\"I wish I had a lot of money.\"",c:["돈이 많으면 좋겠어요.","돈이 많면 좋겠어요.","돈이 많아서 좋겠어요.","돈이 없으면 좋겠어요."],why:"많다 has a consonant stem: 많으면."},
-    {k:"mc",q:"하다 + -(으)면",c:["하면","하으면","해면","할면"],why:"Vowel stem, so just 면."}
+    {k:"mc",q:"하다 + -(으)면",c:["하면","하으면","해면","할면"],why:"Vowel stem, so just 면."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["친구를 만나으면 같이 밥을 먹어요.","시간이 없으면 택시를 타요.","잠이 오면 커피를 마셔요.","숙제가 많으면 친구한테 물어봐요."],fix:"친구를 [s:만나][e:면] 같이 밥을 먹어요.",why:"만나다 ends in a vowel, so it takes just 면, with no 으."},
+    {k:"fix",q:"숙제가 어렵으면 저한테 물어보세요.",c:["숙제가 어려우면 저한테 물어보세요.","숙제가 어렵면 저한테 물어보세요.","숙제가 어려워면 저한테 물어보세요.","숙제가 어렵으면 저한테 물어봤어요."],why:"ㅂ becomes 우, which takes the place of 으: [s:어려][c:우][e:면]."},
+    {k:"conj",q:"듣다 → -(으)면",dict:"듣다",ok:"들으면",tiles:["들","으","면","듣","드"],why:"[c:들][e:으면]: ㄷ becomes ㄹ before 으."}
   ],
   poolN:4,
   say:[

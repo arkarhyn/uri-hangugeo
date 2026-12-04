@@ -34,7 +34,16 @@ LESSONS.push({
     {k:"mc",q:"\"The store is between the bank and the school.\"",c:["가게가 은행하고 학교 사이에 있어요.","가게가 사이 은행하고 학교에 있어요.","은행하고 학교가 가게 사이에 있어요.","가게가 은행하고 학교 옆에 있어요."],why:"A하고 B 사이에 = between A and B."},
     {k:"mc",q:"\"Is the teacher in the classroom?\" (respectfully)",c:["선생님이 교실에 계세요?","선생님이 교실에 있어요?","선생님께 교실에 계세요?","선생님이 교실에서 계세요?"],why:"계시다 is the honorific of 있다 for people, and it takes 에."},
     {k:"build",q:"The cat is under the chair.",ok:["고양이가 의자 밑에 있어요","고양이가 의자 아래에 있어요"],x:["위에","아래에"]},
-    {k:"build",q:"I have a car.",ok:["저는 차가 있어요"],x:["차를"]}
+    {k:"build",q:"I have a car.",ok:["저는 차가 있어요"],x:["차를"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["휴대폰이 위 책상에 있어요.","우산이 문 옆에 있어요.","식당이 은행 앞에 있어요.","저기에 화장실이 있어요."],fix:"휴대폰이 [책상 위에] 있어요.",why:"The reference object comes first: 책상 위에, not 위 책상에."},
+    {k:"fix",q:"민수가 저기에서 있어요.",c:["민수가 저기에 있어요.","민수가 저기에서 없어요.","민수가 저기를 있어요.","민수에게 저기에 있어요."],why:"있다 for where someone is takes 에, not 에서: [s:저기][e:에] 있어요."},
+    {k:"conj",q:"계시다 → polite present",dict:"계시다",ok:"계세요",tiles:["계","세","요","시","서","어"],why:"[s:계][e:세요]: the honorific 시 becomes 세 before 요."}
+  ],
+  poolN:2,
+  pool:[
+    {k:"wrong",q:"Which sentence is wrong?",c:["할머니께서 병원에서 계세요.","아버지는 회사에 계세요.","친구가 도서관에 있어요.","어머니께서 방에 계세요."],fix:"할머니께서 병원[에] 계세요.",why:"계시다 is the honorific of 있다, so it takes 에, not 에서."},
+    {k:"fix",q:"저는 우산을 없어요.",c:["저는 우산이 없어요.","저는 우산을 있어요.","저는 우산에 없어요.","저는 우산에서 없어요."],why:"What you have or lack takes 이/가: [s:우산][e:이] 없어요."},
+    {k:"conj",q:"없다 → polite present",dict:"없다",ok:"없어요",tiles:["없","어","요","업","아"],why:"[s:없][e:어요]: 없다 is regular, and ㅓ takes 어요."}
   ],
   say:[
     {en:"I have a car.", ko:"[c:저]는 차가 [있어요].", ban:"[c:나]는 차가 [있어].", alt:["차가 있어요."], banAlt:["차가 있어."], hint:"the thing you have takes 이/가"},

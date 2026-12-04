@@ -43,7 +43,10 @@ LESSONS.push({
     {k:"mc",q:"\"I met a friend and we watched a movie.\"",c:["친구를 만나서 영화를 봤어요.","친구를 만나지만 영화를 봤어요.","친구를 만났어서 영화를 봤어요.","친구를 만나요서 영화를 봤어요."],why:"With 만나다, -아서 means \"and then, with them\"."},
     {k:"mc",q:"\"I like coffee, but my friend doesn't.\"",c:["저는 커피를 좋아하지만 친구는 안 좋아해요.","저는 커피를 좋아해서 친구는 안 좋아해요.","저는 커피를 좋아하고 친구는 좋아해요.","저는 커피를 좋아하지만 친구는 좋아해요."],why:"A contrast with -지만, and 안 makes the second part negative."},
     {k:"build",q:"I was tired, so I went to bed early.",ok:["피곤해서 일찍 잤어요"],x:["피곤했어서"]},
-    {k:"build",q:"I'm going to shower and go to bed.",ok:["샤워하고 잘 거예요"],x:["샤워해서"]}
+    {k:"build",q:"I'm going to shower and go to bed.",ok:["샤워하고 잘 거예요"],x:["샤워해서"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["숙제가 많았어서 못 놀았어요.","숙제가 많아서 못 놀았어요.","이 가방은 작지만 예뻐요.","손을 씻고 밥을 먹었어요."],fix:"숙제가 [c:많아서] 못 놀았어요.",why:"No past tense before -아서: the past goes only on the last verb."},
+    {k:"fix",q:"너무 많이 먹었어서 피곤해요.",c:["너무 많이 먹어서 피곤해요.","너무 많이 먹아서 피곤해요.","너무 많이 먹요서 피곤해요.","너무 많이 먹었어서 피곤했어요."],why:"No past tense before -아서: [s:먹][e:어서], from 먹어요 minus 요, plus 서."},
+    {k:"conj",q:"먹다 → -아/어서",dict:"먹다",ok:"먹어서",tiles:["먹","어","서","아","었","고"],why:"[s:먹][e:어서]: 먹어요 minus 요, plus 서."}
   ],
   pool:[
     {k:"mc",q:"좋다 as a reason",c:["좋아서","좋어서","좋서","좋았어서"],why:"The last vowel is ㅗ, so 아서."},
@@ -51,7 +54,10 @@ LESSONS.push({
     {k:"mc",q:"공부하다 + -고",c:["공부하고","공부해고","공부하요고","공부학고"],why:"-고 attaches straight to the stem."},
     {k:"mc",q:"싸다 + -지만",c:["싸지만","싸요지만","싸서지만","싸아지만"],why:"-지만 attaches straight to the stem."},
     {k:"mc",q:"그래서 means…",c:["so","but","and","or"],why:"그래서 = so, therefore."},
-    {k:"mc",q:"하지만 means…",c:["but","so","and","if"],why:"하지만 = but."}
+    {k:"mc",q:"하지만 means…",c:["but","so","and","if"],why:"하지만 = but."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["이 식당은 맛있서 사람이 많아요.","이 식당은 맛있고 싸요.","이 식당은 작지만 깨끗해요.","친구가 와서 같이 밥을 먹었어요."],fix:"이 식당은 [c:맛있어서] 사람이 많아요.",why:"-아서/어서 uses the 해요 form: 맛있어요 minus 요, plus 서."},
+    {k:"fix",q:"이 신발은 비싸요지만 예뻐요.",c:["이 신발은 비싸지만 예뻐요.","이 신발은 비싸요서 예뻐요.","이 신발은 비싸서지만 예뻐요.","이 신발은 비싸요지만 예쁘요."],why:"-지만 attaches straight to the stem: [s:비싸][e:지만], with no 요."},
+    {k:"conj",q:"비싸다 → past + 지만",dict:"비싸다",ok:"비쌌지만",tiles:["비","쌌","지","만","싸","았","싼"],why:"[s:비][c:쌌][e:지만]: 싸 + 았 becomes 쌌, then 지만."}
   ],
   poolN:3,
   say:[

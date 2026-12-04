@@ -53,7 +53,10 @@ LESSONS.push({
     {k:"mc",q:"친구가 만든 케이크 means…",c:["a cake my friend made","a cake my friend is going to make","a friend who makes cakes","a cake for making friends"],why:"만들다 drops its ㄹ and takes ㄴ for the past: [c:만든]."},
     {k:"mc",q:"Which one means \"the person who is eating\"?",c:["먹는 사람","먹은 사람","먹을 사람","사람 먹는"],why:"Happening now, so [-는]. 먹은 사람 has already eaten."},
     {k:"build",q:"The movie I saw yesterday was fun.",ok:["어제 본 영화는 재미있었어요"],x:["보는"]},
-    {k:"build",q:"I have a friend who's learning Korean.",ok:["한국어를 배우는 친구가 있어요"],x:["배운"]}
+    {k:"build",q:"I have a friend who's learning Korean.",ok:["한국어를 배우는 친구가 있어요"],x:["배운"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["어제 먹는 빵이 맛있었어요.","제가 좋아하는 가수가 있어요.","내일 입을 옷이 없어요.","작은 가방을 샀어요."],fix:"어제 [s:먹][e:은] 빵이 맛있었어요.",why:"It was already eaten, so 은, not 는."},
+    {k:"fix",q:"예쁘는 옷을 샀어요.",c:["예쁜 옷을 샀어요.","예쁜는 옷을 샀어요.","예쁘은 옷을 샀어요.","예뻐 옷을 샀어요."],why:"An adjective takes -(으)ㄴ, not 는: [s:예][c:쁜] 옷."},
+    {k:"conj",q:"만들다 → -(으)ㄴ (past, before a noun)",dict:"만들다",ok:"만든",tiles:["만","든","들","은","는"],why:"[s:만][c:든]: the ㄹ drops before ㄴ."}
   ],
   pool:[
     {k:"mc",q:"길다: \"long hair\"",c:["긴 머리","길은 머리","길는 머리","길 머리는"],why:"The ㄹ drops before ㄴ: [c:긴] 머리."},
@@ -63,7 +66,10 @@ LESSONS.push({
     {k:"mc",q:"마시다: \"water to drink\"",c:["마실 물","마신 물","마시을 물","물 마실"],why:"Still to be drunk, so ㄹ: [c:마실] 물."},
     {k:"mc",q:"\"Is there anything to eat?\"",c:["먹을 거 있어요?","먹은 거 있어요?","먹ㄹ 거 있어요?","거 먹을 있어요?"],why:"[먹을 거] is something to eat."},
     {k:"mc",q:"Which one is about the past?",c:["제가 산 신발","제가 사는 신발","제가 살 신발","예쁜 신발"],why:"On the verb 사다, ㄴ means done: [c:산]. On the adjective 예쁘다, ㄴ means now."},
-    {k:"mc",q:"만들다: \"the food I'm going to make\"",c:["제가 만들 음식","제가 만들을 음식","제가 만든 음식","제가 만드는 음식을 거"],why:"A ㄹ stem already has its ㄹ, so nothing is added."}
+    {k:"mc",q:"만들다: \"the food I'm going to make\"",c:["제가 만들 음식","제가 만들을 음식","제가 만든 음식","제가 만드는 음식을 거"],why:"A ㄹ stem already has its ㄹ, so nothing is added."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["제가 만들은 요리가 맛있어요.","친구가 사는 동네가 조용해요.","내일 먹을 음식을 샀어요.","큰 병원이 가까워요."],fix:"제가 [s:만][c:든] 요리가 맛있어요.",why:"The ㄹ drops before ㄴ: 만든, not 만들은."},
+    {k:"fix",q:"어제 볼 영화가 재미있었어요.",c:["어제 본 영화가 재미있었어요.","어제 보는 영화가 재미있었어요.","어제 보은 영화가 재미있었어요.","어제 봤는 영화가 재미있었어요."],why:"It happened yesterday, so the past modifier: [c:본] 영화."},
+    {k:"conj",q:"맵다 → -(으)ㄴ (before a noun)",dict:"맵다",ok:"매운",tiles:["매","운","맵","은","워"],why:"[s:매][c:운]: ㅂ becomes 우, then ㄴ."}
   ],
   poolN:3,
   say:[

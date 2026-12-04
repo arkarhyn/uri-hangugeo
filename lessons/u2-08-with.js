@@ -44,7 +44,9 @@ LESSONS.push({
     {k:"mc",q:"\"I fed the dog.\"",c:["강아지한테 밥을 줬어요.","강아지에 밥을 줬어요.","강아지한테서 밥을 줬어요.","강아지가 밥을 줬어요."],why:"Animals take 한테, like people."},
     {k:"mc",q:"\"I gave Grandma a present.\" (raising her)",c:["할머니께 선물을 드렸어요.","할머니께서 선물을 줬어요.","할머니에 선물을 드렸어요.","할머니한테서 선물을 드렸어요."],why:"께 plus the humble verb 드리다 (Review 2)."},
     {k:"build",q:"I live with my younger sibling.",ok:["동생이랑 같이 살아요","동생이랑 살아요"],x:["동생한테"]},
-    {k:"build",q:"I texted Mom.",ok:["엄마한테 문자를 보냈어요"],x:["엄마하고"]}
+    {k:"build",q:"I texted Mom.",ok:["엄마한테 문자를 보냈어요"],x:["엄마하고"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["선생님랑 이야기했어요.","친구랑 이야기했어요.","엄마하고 이야기했어요.","동생이랑 이야기했어요."],fix:"[c:선생님이랑] 이야기했어요.",why:"선생님 ends in a consonant, so it takes 이랑, not 랑."},
+    {k:"fix",q:"저는 학교한테서 갔어요.",c:["저는 학교에 갔어요.","저는 학교에게서 갔어요.","저는 학교한테 갔어요.","저는 학교가 갔어요."],why:"A place takes 에, not 한테 or 한테서, which are for people."}
   ],
   pool:[
     {k:"mc",q:"선생님 + (이)랑",c:["선생님이랑","선생님랑","선생님와","선생님하고랑"],why:"Ends in a consonant, so 이랑."},
@@ -53,7 +55,9 @@ LESSONS.push({
     {k:"mc",q:"\"Who do you live with?\"",c:["누구랑 살아요?","누구한테 살아요?","누구에 살아요?","누가랑 살아요?"],why:"With someone: (이)랑 or 하고."},
     {k:"mc",q:"\"Who did you ask?\"",c:["누구한테 물어봤어요?","누구에 물어봤어요?","누구한테서 물어봤어요?","누가한테 물어봤어요?"],why:"Asking a person: 한테."},
     {k:"mc",q:"한테서 means…",c:["from (a person)","to (a person)","with (a person)","at (a place)"],why:"한테 + 서 = from."},
-    {k:"mc",q:"\"Coffee and cake, please.\"",c:["커피랑 케이크 주세요.","커피이랑 케이크 주세요.","커피한테 케이크 주세요.","커피고 케이크 주세요."],why:"커피 ends in a vowel, so 랑."}
+    {k:"mc",q:"\"Coffee and cake, please.\"",c:["커피랑 케이크 주세요.","커피이랑 케이크 주세요.","커피한테 케이크 주세요.","커피고 케이크 주세요."],why:"커피 ends in a vowel, so 랑."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["아빠한테서 전화했어요.","아빠한테서 선물을 받았어요.","아빠한테 문자를 보냈어요.","아빠하고 같이 갔어요."],fix:"아빠[c:한테] 전화했어요.",why:"The person you call takes 한테. 한테서 means from."},
+    {k:"fix",q:"친구에 편지를 보냈어요.",c:["친구한테 편지를 보냈어요.","친구한테서 편지를 보냈어요.","친구가 편지를 보냈어요.","친구에서 편지를 보냈어요."],why:"A person receiving something takes [e:한테], not 에."}
   ],
   poolN:4,
   say:[

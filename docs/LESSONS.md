@@ -84,7 +84,9 @@ These come from the review of batches 1 to 3 (dual coding and signalling: show t
 - **Fix it:** `{k:"fix", q:"the wrong sentence", c:[fixedVersion, otherWrong, otherWrong, otherWrong], why:"..."}`. The sentence in `q` is shown with a red "Fix it" label; the learner picks the corrected version (first in `c`). `q` takes bracket markup.
 - **Conjugation tiles:** `{k:"conj", q:"춥다 → polite present", dict:"춥다", ok:"추워요", tiles:["추","워","요","춥","어"], why:"[s:추][c:워][e:요]"}`. The learner taps pieces to build the form; they join with no spaces. `ok` is a string or an array of accepted forms, and each must be buildable from `tiles` (each tile used once). Add a few decoy tiles. `dict` is optional and not shown.
 
-`wrong`, `fix` and `conj` work in `ex` or `pool`; the checker rejects any other `k`.
+`wrong`, `fix` and `conj` work in `ex` or `pool`; the checker rejects any other `k`. In grammar lessons (units 1 to 3), put one `wrong` and one `fix` in `ex` and one more of each in `pool`; add `conj` the same way when the lesson teaches a form change.
+
+Listening items are not written: Practice makes two per run from the lesson's `say` sentences (`ko` with markup stripped, and `en`), so a lesson needs at least 4 Say-it items with distinct English for them to appear.
 
 Aim for about 12 multiple-choice items and 2 builders in `ex`, plus 6 to 9 in `pool` with `poolN` of 3 or 4.
 

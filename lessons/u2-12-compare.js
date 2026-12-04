@@ -41,7 +41,9 @@ LESSONS.push({
     {k:"mc",q:"In 지하철이 버스보다 빨라요, which one is faster?",c:["The subway","The bus","They're the same","It doesn't say"],why:"보다 marks the one being beaten: the bus."},
     {k:"mc",q:"\"More, please.\"",c:["더 주세요.","덜 주세요.","제일 주세요.","보다 주세요."],why:"더 = more."},
     {k:"build",q:"Seoul is bigger than Busan.",ok:["서울이 부산보다 더 커요","부산보다 서울이 더 커요","서울이 부산보다 커요","부산보다 서울이 커요"],x:["제일"]},
-    {k:"build",q:"Of all fruits, I like strawberries the most.",ok:["과일 중에서 딸기를 제일 좋아해요"],x:["더"]}
+    {k:"build",q:"Of all fruits, I like strawberries the most.",ok:["과일 중에서 딸기를 제일 좋아해요"],x:["더"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["오늘은 어제보다 가장 더워요.","오늘은 어제보다 더 더워요.","오늘은 어제보다 훨씬 더워요.","오늘이 일 년 중에서 제일 더워요."],fix:"오늘은 어제보다 [c:더] 더워요.",why:"보다 compares two things, so use 더 or 훨씬. 가장 means the most of all."},
+    {k:"fix",q:"이 가방이 저 가방보다 제일 싸요.",c:["이 가방이 저 가방보다 더 싸요.","이 가방이 저 가방에 더 싸요.","이 가방을 저 가방보다 더 싸요.","이 가방이 저 가방을 더 싸요."],why:"보다 (than) goes with 더, not 제일: [e:더] 싸요."}
   ],
   pool:[
     {k:"mc",q:"\"Is Korean harder than English?\"",c:["한국어가 영어보다 더 어려워요?","영어가 한국어보다 더 어려워요?","한국어보다 영어가 더 어려워요?","한국어가 영어보다 더 쉬워요?"],why:"보다 goes on English, the thing compared against."},
@@ -50,7 +52,9 @@ LESSONS.push({
     {k:"mc",q:"\"Which of these three is best?\"",c:["이 세 개 중에서 뭐가 제일 좋아요?","이 세 개보다 뭐가 제일 좋아요?","이 세 개 중에서 누가 제일 좋아요?","이 세 개 중에서 뭐가 제일 싫어요?"],why:"중에서 names the group; 뭐가 for things."},
     {k:"mc",q:"키가 커요 means…",c:["tall","big-headed","old","heavy"],why:"Literally \"the height is big\"."},
     {k:"mc",q:"\"This one is less spicy.\"",c:["이건 덜 매워요.","이건 더 매워요.","이건 제일 매워요.","이건 덜 맵어요."],why:"덜 = less, and 맵다 → 매워요."},
-    {k:"mc",q:"\"Do you like dogs more than cats?\"",c:["고양이보다 강아지를 더 좋아해요?","강아지보다 고양이를 더 좋아해요?","고양이를 강아지보다 더 좋아해요?","고양이보다 강아지를 더 싫어해요?"],why:"보다 on cats; 를 on dogs, the one you like."}
+    {k:"mc",q:"\"Do you like dogs more than cats?\"",c:["고양이보다 강아지를 더 좋아해요?","강아지보다 고양이를 더 좋아해요?","고양이를 강아지보다 더 좋아해요?","고양이보다 강아지를 더 싫어해요?"],why:"보다 on cats; 를 on dogs, the one you like."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["이 의자가 저 의자가 더 편해요.","비행기가 기차보다 훨씬 빨라요.","우리 가족 중에서 아빠가 제일 키가 커요.","오늘은 어제보다 덜 추워요."],fix:"이 의자가 저 의자[c:보다] 더 편해요.",why:"The thing you compare against takes 보다, and only the winner takes 이/가."},
+    {k:"fix",q:"저는 고기가 생선보다 더 좋아해요.",c:["저는 고기를 생선보다 더 좋아해요.","저는 고기가 생선보다를 더 좋아해요.","저는 고기를 생선이 더 좋아해요.","저는 고기에 생선보다 더 좋아해요."],why:"좋아하다 takes 을/를 on the thing you like: 고기[e:를]."}
   ],
   poolN:3,
   say:[

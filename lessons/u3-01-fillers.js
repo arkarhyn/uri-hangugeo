@@ -42,7 +42,9 @@ LESSONS.push({
     {k:"mc",q:"Which of these is mainly for polite speech?",c:["저... (before asking)","음...","어...","아, 맞다!"],why:"[저]... is mostly polite. With a friend, their name or 야 is more usual."},
     {k:"mc",q:"Someone asks 커피 마실 거예요? Echo it back politely.",c:["커피요?","커피야?","커피이요?","커피자?"],why:"커피 ends in a vowel, so just add 요: [커피요]?"},
     {k:"build",q:"Hmm... I'm not sure. (polite)",ok:["음... 잘 모르겠어요"],x:["몰라"]},
-    {k:"build",q:"Um... are you free tomorrow, by any chance? (polite)",ok:["저... 혹시 내일 시간 있어요?","저... 내일 혹시 시간 있어요?"],x:["나..."]}
+    {k:"build",q:"Um... are you free tomorrow, by any chance? (polite)",ok:["저... 혹시 내일 시간 있어요?","저... 내일 혹시 시간 있어요?"],x:["나..."]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["혹시 저는 학생이에요.","저... 혹시 이거 얼마예요?","음... 잘 모르겠어요.","저기요! 여기 물 좀 주세요."],fix:"[혹시] 학생이에요?",why:"혹시 softens a question (\"by any chance\"), so it doesn't fit a plain statement."},
+    {k:"fix",q:"물요? 음... 네, 있어요.",c:["물이요? 음... 네, 있어요.","물이야요? 음... 네, 있어요.","물요? 음... 아니, 있어요.","물야? 음... 네, 있어요."],why:"물 ends in a consonant, so the echo is [s:물][e:이요], not 물요."}
   ],
   pool:[
     {k:"mc",q:"A friend asks 밥 먹었어? and you answer with a short, quick 어. That means...",c:["Yeah","Uh, I'm thinking","No","What?"],why:"A short 어 is the casual yes. A drawn-out 어... is \"uh\"."},
@@ -50,7 +52,9 @@ LESSONS.push({
     {k:"mc",q:"글쎄요 in 반말",c:["글쎄","글쎄야","글","글쎄어"],why:"Drop the 요: [글쎄]."},
     {k:"mc",q:"Which uses 혹시 naturally?",c:["혹시 이거 민수 거예요?","저는 혹시 학생이에요.","혹시 밥 먹자!","혹시 어제 갔어요."],why:"혹시 goes in a question: [혹시] 이거 민수 거예요?"},
     {k:"mc",q:"Getting a friend's attention in 반말",c:["야!","저기요!","저...!","잠깐만요!"],why:"With a friend, 야 or their name."},
-    {k:"mc",q:"You forget what you were about to say. To yourself:",c:["뭐지?","뭐예요?","뭐야요?","뭐 해요?"],why:"Talking to yourself is 반말: [뭐지]?"}
+    {k:"mc",q:"You forget what you were about to say. To yourself:",c:["뭐지?","뭐예요?","뭐야요?","뭐 해요?"],why:"Talking to yourself is 반말: [뭐지]?"},
+    {k:"wrong",q:"Which sentence is wrong?",c:["선생님, 그거 있잖아, 그 책 어디 있어?","선생님, 그거 있잖아요, 그 책 어디 있어요?","민수야, 그거 있잖아, 그 책 어디 있어?","저기요, 그 책 어디 있어요?"],fix:"선생님, 그거 있잖아[요], 그 책 어디 있[어요]?",why:"With a teacher, keep it polite: 있잖아요, not 있잖아."},
+    {k:"fix",q:"선생님, 잠깐만. 다시 해 주세요.",c:["선생님, 잠깐만요. 다시 해 주세요.","선생님, 잠깐만이야. 다시 해 주세요.","선생님, 잠깐만. 다시 해 줘.","선생님, 잠깐만야. 다시 해 주세요."],why:"With a teacher, 잠깐만 needs its 요: [s:잠깐만][e:요]."}
   ],
   poolN:3,
   say:[

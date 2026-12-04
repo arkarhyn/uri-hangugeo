@@ -47,7 +47,10 @@ LESSONS.push({
     {k:"mc",q:"\"What did you do on the weekend?\"",c:["주말에 뭐 했어요?","주말에 뭐 해요?","주말에 뭐 있었어요?","주말에 뭐 하세요?"],why:"했어요 is the past of 해요."},
     {k:"mc",q:"Someone greets you with 밥 먹었어요? What are they asking?",c:["Have you eaten?","Are you going to eat?","Do you like rice?","Shall we eat now?"],why:"It's a friendly check-in. 네, 먹었어요 or 아직이요 are both normal answers."},
     {k:"build",q:"I saw a movie last weekend.",ok:["지난 주말에 영화를 봤어요","영화를 지난 주말에 봤어요"],x:["봐요"]},
-    {k:"build",q:"I studied Korean yesterday.",ok:["어제 한국어를 공부했어요","한국어를 어제 공부했어요"],x:["공부해요"]}
+    {k:"build",q:"I studied Korean yesterday.",ok:["어제 한국어를 공부했어요","한국어를 어제 공부했어요"],x:["공부해요"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["어제 저녁을 먹았어요.","어제 친구를 만났어요.","주말에 집에서 쉬었어요.","지난주에 서울에 갔어요."],fix:"어제 저녁을 먹[었어요].",why:"먹 has the vowel ㅓ, so it takes 었어요, not 았어요."},
+    {k:"fix",q:"어제 학교에 오았어요.",c:["어제 학교에 왔어요.","어제 학교에 오었어요.","어제 학교에 와았어요.","어제 학교에 옸어요."],why:"ㅗ + 았 merges into one syllable: [c:왔][e:어요]."},
+    {k:"conj",q:"주다 → past polite",dict:"주다",ok:"줬어요",tiles:["줬","어","요","주","았","줘"],why:"[s:주]+[e:었어요] → [c:줬][e:어요]: ㅜ + 었 merges into 줬."}
   ],
   pool:[
     {k:"mc",q:"만나다 in the past",c:["만났어요","만나었어요","만낫어요","만나았어요"],why:"ㅏ + 았 merges: 만났어요."},
@@ -58,7 +61,10 @@ LESSONS.push({
     {k:"mc",q:"보내다 in the past",c:["보냈어요","보내었요","보났어요","보내요"],why:"ㅐ + 었 merges into 냈."},
     {k:"mc",q:"있다 in the past",c:["있었어요","있았어요","있어요","있었요"],why:"The last vowel is ㅣ, so it takes 었어요."},
     {k:"mc",q:"피곤하다 in the past",c:["피곤했어요","피곤하았어요","피곤해요","피곤핬어요"],why:"하다 adjectives also become 했어요."},
-    {k:"mc",q:"일어나다 in the past",c:["일어났어요","일어나었어요","일어나요","일어낫어요"],why:"ㅏ + 았 merges: 일어났어요."}
+    {k:"mc",q:"일어나다 in the past",c:["일어났어요","일어나었어요","일어나요","일어낫어요"],why:"ㅏ + 았 merges: 일어났어요."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["그건 제 책였어요.","그 사람은 의사였어요.","어제는 일요일이었어요.","그 가게는 카페였어요."],fix:"그건 제 책[이었어요].",why:"책 ends in a consonant, so it takes 이었어요, not 였어요."},
+    {k:"fix",q:"어제 안 숙제했어요.",c:["어제 숙제 안 했어요.","어제 숙제했어요 안.","어제 안 숙제 했어요.","어제 숙제 안 해요."],why:"With noun + 하다 verbs, 안 goes between the noun and 했어요."},
+    {k:"conj",q:"만들다 → past polite",dict:"만들다",ok:"만들었어요",tiles:["만","들","었","어","요","았","드"],why:"[s:만들][e:었어요]: the last vowel is ㅡ, not ㅏ or ㅗ, so it takes 었어요."}
   ],
   poolN:4,
   say:[

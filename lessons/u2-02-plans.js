@@ -42,7 +42,10 @@ LESSONS.push({
     {k:"mc",q:"\"I'm going to rest at home tomorrow.\"",c:["내일 집에서 쉴 거예요.","내일 집에 쉴 거예요.","내일 집에서 쉬을 거예요.","내일 집에서 쉬었어요."],why:"에서 marks where you do something (Review 3), and 쉬다 has a vowel stem: 쉴."},
     {k:"mc",q:"\"I'm not going to work tomorrow.\"",c:["내일 일 안 할 거예요.","내일 안 일할 거예요.","내일 일 할 안 거예요.","내일 일 안 했어요."],why:"With 일하다, 안 goes between 일 and 하다."},
     {k:"build",q:"Shall we eat together?",ok:["같이 먹을까요?"],x:["먹었어요?"]},
-    {k:"build",q:"I'm going to meet a friend tomorrow.",ok:["내일 친구를 만날 거예요","친구를 내일 만날 거예요"],x:["만났어요"]}
+    {k:"build",q:"I'm going to meet a friend tomorrow.",ok:["내일 친구를 만날 거예요","친구를 내일 만날 거예요"],x:["만났어요"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["내일 친구를 만나을 거예요.","주말에 책을 읽을 거예요.","저녁에 집에서 쉴 거예요.","다음 주에 한국에 갈 거예요."],fix:"내일 친구를 [만날] 거예요.",why:"만나 ends in a vowel, so it takes ㄹ under the last syllable: 만날."},
+    {k:"fix",q:"같이 점심 먹까요?",c:["같이 점심 먹을까요?","같이 점심 먹일까요?","같이 점심 먹을가요?","같이 점심을 먹까요?"],why:"먹 ends in a consonant, so it takes [s:먹][e:을까요]."},
+    {k:"conj",q:"앉다 → -(으)ㄹ까요",dict:"앉다",ok:"앉을까요",tiles:["앉","을","까","요","안","알"],why:"[s:앉][e:을까요]: a consonant stem takes 을."}
   ],
   pool:[
     {k:"mc",q:"보다 in the future",c:["볼 거예요","보을 거예요","봘 거예요","볼 거에요"],why:"A vowel stem takes ㄹ: 볼."},
@@ -52,7 +55,10 @@ LESSONS.push({
     {k:"mc",q:"앉다 in the future",c:["앉을 거예요","앉 거예요","안즐 거예요","앉을 거에요"],why:"A consonant stem takes 을 거예요."},
     {k:"mc",q:"마시다 in the future",c:["마실 거예요","마시을 거예요","마셔 거예요","마실 거에요"],why:"A vowel stem takes ㄹ: 마실."},
     {k:"mc",q:"놀다 as a suggestion: \"Shall we hang out?\"",c:["같이 놀까요?","같이 놀을까요?","같이 노까요?","같이 놀을 거예요?"],why:"An ㄹ stem just adds 까요."},
-    {k:"mc",q:"만나다 as a suggestion: \"Shall we meet?\"",c:["만날까요?","만나을까요?","만나까요?","만날 거예요?"],why:"A vowel stem takes ㄹ까요."}
+    {k:"mc",q:"만나다 as a suggestion: \"Shall we meet?\"",c:["만날까요?","만나을까요?","만나까요?","만날 거예요?"],why:"A vowel stem takes ㄹ까요."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["같이 영화를 볼을까요?","같이 커피 마실까요?","뭐 먹을까요?","제가 문을 열까요?"],fix:"같이 영화를 [볼까요]?",why:"보 ends in a vowel, so it takes ㄹ까요, not 을까요."},
+    {k:"fix",q:"주말에 책을 읽 거예요.",c:["주말에 책을 읽을 거예요.","주말에 책을 읽을 거에요.","주말에 책을 읽일 거예요.","주말에 책을 일글 거예요."],why:"읽 ends in a consonant, so it takes [s:읽][e:을 거예요]."},
+    {k:"conj",q:"가다 → -(으)ㄹ까요",dict:"가다",ok:"갈까요",tiles:["갈","까","요","가","을","알"],why:"[c:갈][e:까요]: a vowel stem takes ㄹ under the last syllable."}
   ],
   poolN:4,
   say:[

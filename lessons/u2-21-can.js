@@ -50,7 +50,10 @@ LESSONS.push({
     {k:"mc",q:"Which sentence is wrong?",c:["오늘은 못 추워요.","오늘은 안 추워요.","오늘은 못 가요.","오늘은 안 가요."],why:"못 doesn't go before a describing word like 춥다."},
     {k:"mc",q:"술을 잘 못 마셔요 means…",c:["I can't drink much.","I drink really well.","I'm not going to drink today.","I didn't drink."],why:"잘 못 = not very well, not much."},
     {k:"build",q:"I can't meet today.",ok:["오늘은 만날 수 없어요"],x:["만나"]},
-    {k:"build",q:"I can read Hangul, but I can't speak very well.",ok:["한글은 읽을 수 있지만 말은 잘 못해요"],x:["안"]}
+    {k:"build",q:"I can read Hangul, but I can't speak very well.",ok:["한글은 읽을 수 있지만 말은 잘 못해요"],x:["안"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["음악을 듣을 수 있어요.","여기에서 사진 찍을 수 있어요?","저는 운전할 수 없어요.","내일은 만날 수 없어요."],fix:"음악을 [c:들][e:을] 수 있어요.",why:"듣다 changes ㄷ to ㄹ before 으: 들을 수, not 듣을 수."},
+    {k:"fix",q:"김치를 만들을 수 있어요.",c:["김치를 만들 수 있어요.","김치를 만든 수 있어요.","김치를 만드를 수 있어요.","김치를 만들을 수 없어요."],why:"The stem already ends in ㄹ, so nothing is added: [s:만들] 수 있어요."},
+    {k:"conj",q:"돕다 → -(으)ㄹ form (before 수)",dict:"돕다",ok:"도울",tiles:["도","울","돕","을","올"],why:"[s:도][c:울]: ㅂ turns into 우 before 으."}
   ],
   pool:[
     {k:"mc",q:"걷다 + -(으)ㄹ 수 있어요",c:["걸을 수 있어요","걷을 수 있어요","걸 수 있어요","거를 수 있어요"],why:"ㄷ → ㄹ before 으: [c:걸][e:을] 수."},
@@ -59,7 +62,10 @@ LESSONS.push({
     {k:"mc",q:"\"I couldn't sleep last night.\" (short way)",c:["어젯밤에 못 잤어요.","어젯밤에 안 잤어요.","어젯밤에 못 자요.","어젯밤에 잤어요 못."],why:"못 says you were unable to."},
     {k:"mc",q:"\"I'll be able to go tomorrow.\"",c:["내일은 갈 수 있을 거예요.","내일은 갈 수 있었어요.","내일은 갈 거 있어요.","내일은 가을 수 있을 거예요."],why:"The future goes on 있다: 갈 수 [e:있을 거예요]."},
     {k:"mc",q:"\"If you can come, please call me.\"",c:["올 수 있으면 전화해 주세요.","올 수 있어서 전화해 주세요.","오면 수 있어 전화해 주세요.","올 수 있지만 전화해 주세요."],why:"-(으)면 goes on 있다: 올 수 [e:있으면]."},
-    {k:"mc",q:"\"I'm good at cooking.\"",c:["요리를 잘해요.","요리를 잘 못해요.","요리를 못해요.","요리를 안 해요."],why:"[잘]해요 = do it well."}
+    {k:"mc",q:"\"I'm good at cooking.\"",c:["요리를 잘해요.","요리를 잘 못해요.","요리를 못해요.","요리를 안 해요."],why:"[잘]해요 = do it well."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["이 가방은 못 예뻐요.","이 가방은 안 예뻐요.","저는 노래를 못해요.","피곤해서 못 갔어요."],fix:"이 가방은 [안] 예뻐요.",why:"못 doesn't go before a describing word like 예쁘다. Use 안."},
+    {k:"fix",q:"여기서 오래 걷을 수 있어요?",c:["여기서 오래 걸을 수 있어요?","여기서 오래 걷을 수 없어요?","여기서 오래 걸어 수 있어요?","여기서 오래 거를 수 있어요?"],why:"ㄷ → ㄹ before 으: 걷다 → [c:걸][e:을] 수."},
+    {k:"conj",q:"걷다 → -(으)ㄹ form (before 수)",dict:"걷다",ok:"걸을",tiles:["걸","을","걷","얼","를"],why:"[c:걸][e:을]: ㄷ turns into ㄹ before 으."}
   ],
   poolN:3,
   say:[

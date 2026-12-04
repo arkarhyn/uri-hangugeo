@@ -50,7 +50,10 @@ LESSONS.push({
     {k:"mc",q:"날씨가 좋은데 산책할까요? What is 좋은데 doing?",c:["Giving the background for a suggestion","Saying the weather is bad","Asking if the weather is nice","Saying \"if the weather is nice\""],why:"The nice weather is the background, and 산책할까요 is the suggestion."},
     {k:"mc",q:"이 식당은 비싼데 정말 맛있어요. means…",c:["This restaurant is expensive, but it's really good.","This restaurant is expensive because it's good.","If this restaurant is expensive, it's good.","This restaurant is cheap and good."],why:"The two parts pull in different directions, so -(으)ㄴ데 reads as \"but\"."},
     {k:"build",q:"I called yesterday, but they didn't pick up.",ok:["어제 전화했는데 안 받았어요"],x:["전화하는데"]},
-    {k:"build",q:"The weather's nice. Shall we take a walk?",ok:["날씨가 좋은데 산책할까요?"],x:["좋는데"]}
+    {k:"build",q:"The weather's nice. Shall we take a walk?",ok:["날씨가 좋은데 산책할까요?"],x:["좋는데"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["이 가방은 작는데 예뻐요.","이 가방은 비싼데 예뻐요.","시장에 가는데 같이 갈까요?","오늘은 시간이 없는데 내일 만나요."],fix:"이 가방은 [s:작][e:은데] 예뻐요.",why:"작다 is an adjective with a final consonant, so 은데."},
+    {k:"fix",q:"시간이 있은데 같이 갈까요?",c:["시간이 있는데 같이 갈까요?","시간이 있ㄴ데 같이 갈까요?","시간이 있인데 같이 갈까요?","시간이 있어는데 같이 갈까요?"],why:"있다 and 없다 always take 는데: [s:있][e:는데]."},
+    {k:"conj",q:"맵다 → -(으)ㄴ데",dict:"맵다",ok:"매운데",tiles:["매","운","데","맵","은","워"],why:"[s:매][c:운][e:데]: ㅂ becomes 우, then ㄴ."}
   ],
   pool:[
     {k:"mc",q:"만들다 + -는데",c:["만드는데","만들는데","만든데","만들은데"],why:"The ㄹ drops before ㄴ: [s:만드][e:는데]."},
@@ -60,7 +63,10 @@ LESSONS.push({
     {k:"mc",q:"어렵다 in the past + 는데",c:["어려웠는데","어렵었는데","어려운았는데","어렵는데"],why:"Make the past stem first: 어려웠 + 는데."},
     {k:"mc",q:"휴가 + 이다, past + 는데",c:["휴가였는데","휴가이었은데","휴가인었는데","휴가었는데"],why:"After a vowel, 이었 shortens to 였: 휴가였는데."},
     {k:"mc",q:"시장에 갈 건데 뭐 필요해요? 갈 건데 comes from…",c:["갈 거예요 + -ㄴ데","갔어요 + -는데","가요 + -지만","가면 + -ㄴ데"],why:"[갈 건데] is the plan 갈 거예요 turned into background."},
-    {k:"mc",q:"\"I'd like to go, but I'm busy.\"",c:["가고 싶은데 바빠요.","가고 싶는데 바빠요.","가고 싶어데 바빠요.","가고 싶으면 바빠요."],why:"-고 싶다 acts like an adjective: 싶은데."}
+    {k:"mc",q:"\"I'd like to go, but I'm busy.\"",c:["가고 싶은데 바빠요.","가고 싶는데 바빠요.","가고 싶어데 바빠요.","가고 싶으면 바빠요."],why:"-고 싶다 acts like an adjective: 싶은데."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["어제 영화를 본는데 재미있었어요.","어제 친구를 만났는데 같이 밥을 먹었어요.","주말에 시장에 가는데 같이 갈까요?","이 옷은 예쁜데 좀 비싸요."],fix:"어제 영화를 [c:봤][e:는데] 재미있었어요.",why:"For the past, make the past stem first: 봤 + 는데."},
+    {k:"fix",q:"저는 서울에 살는데 회사가 멀어요.",c:["저는 서울에 사는데 회사가 멀어요.","저는 서울에 살은데 회사가 멀어요.","저는 서울에 사은데 회사가 멀어요.","저는 서울에 살는데 회사가 멀었어요."],why:"The ㄹ drops before ㄴ: [s:사][e:는데]."},
+    {k:"conj",q:"가다 → past + -는데",dict:"가다",ok:"갔는데",tiles:["갔","는","데","간","가","었"],why:"[c:갔][e:는데]: past stem first, then 는데."}
   ],
   poolN:3,
   say:[

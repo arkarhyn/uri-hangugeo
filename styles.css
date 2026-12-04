@@ -157,6 +157,9 @@ th{font:700 12px/1.4 var(--f-ui);text-transform:uppercase;letter-spacing:.06em;c
 .fixlab{font:600 12px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--bad)}
 .fixq{border-left:3px solid var(--bad);padding-left:12px;margin-top:-6px}
 .qsub{color:var(--ink-2);font-size:15px;margin-top:-8px}
+.ear{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ear .btn svg{width:12px;height:12px;fill:currentColor;margin-right:6px;vertical-align:-1px}
+.ear .muted{font-size:14px}
 .blank{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--accent);text-align:center;color:var(--accent)}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .choice{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line-2);background:rgba(0,0,0,.2);border-radius:var(--r);padding:12px 14px;font-size:17px}

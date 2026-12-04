@@ -45,7 +45,9 @@ LESSONS.push({
     {k:"mc",q:"A senior colleague is explaining something. Which backchannel fits?",c:["네네","응응","헐","대박"],why:"[네네] is the polite version of 응응."},
     {k:"mc",q:"Polite version of 진짜?",c:["진짜요?","진짜야요?","진짜해요?","진짜는요?"],why:"Add 요: [진짜요]?"},
     {k:"build",q:"Oh really? That's awesome! (friend)",ok:["아 진짜? 대박!"],x:["헐"]},
-    {k:"build",q:"Right, I'm tired too. (polite)",ok:["맞아요, 저도 피곤해요"],x:["맞아"]}
+    {k:"build",q:"Right, I'm tired too. (polite)",ok:["맞아요, 저도 피곤해요"],x:["맞아"]},
+    {k:"wrong",q:"Which sentence is wrong? (You're talking to a senior colleague.)",c:["응응, 알겠어요.","네네, 알겠어요.","아 그래요? 몰랐어요.","맞아요, 저도 그렇게 생각해요."],fix:"[네네], 알겠어요.",why:"응응 is for friends. With a senior colleague, use 네네."},
+    {k:"fix",q:"맞아야, 나도 피곤해.",c:["맞아, 나도 피곤해.","맞아야요, 나도 피곤해.","맞아, 나도 피곤해야.","맞이, 나도 피곤해."],why:"Agreeing in 반말 is just [맞아]. Don't add 야."}
   ],
   pool:[
     {k:"mc",q:"응응 in a polite conversation",c:["네네","헐헐","에이에이","대박대박"],why:"[네네] is the polite version of 응응."},
@@ -53,7 +55,9 @@ LESSONS.push({
     {k:"mc",q:"헐 mostly means",c:["whoa, no way","thank you","excuse me","see you later"],why:"[헐] is shock, good or bad. It's slang for friends."},
     {k:"mc",q:"A friend says 나 어제 비 맞았어. You react with surprise.",c:["헐, 진짜?","네네, 맞아요.","저기요?","글쎄요."],why:"[헐], 진짜? is a surprised friend reaction."},
     {k:"mc",q:"그치? asks the other person to",c:["agree with you","wait a moment","repeat it","pay"],why:"[그치]? is \"right?\""},
-    {k:"mc",q:"Which is safe to say to a teacher who just told you news?",c:["아 그래요?","헐!","대박!","에이!"],why:"아 [그래요]? is polite."}
+    {k:"mc",q:"Which is safe to say to a teacher who just told you news?",c:["아 그래요?","헐!","대박!","에이!"],why:"아 [그래요]? is polite."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["선생님, 헐, 진짜요?","선생님, 아 진짜요?","민수야, 헐, 진짜?","지은아, 대박!"],fix:"선생님, [아], 진짜요?",why:"헐 is friend slang. To a teacher, use 아 진짜요?"},
+    {k:"fix",q:"진짜 맛있다, 그래? (asking a friend to agree with you)",c:["진짜 맛있다, 그치?","진짜 맛있다, 진짜?","진짜 맛있다, 맞다?","진짜 맛있다, 그래요?"],why:"[그치]? asks for agreement. 그래? means \"is that so?\"."}
   ],
   poolN:3,
   say:[

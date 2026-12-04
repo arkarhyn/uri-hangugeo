@@ -42,7 +42,16 @@ LESSONS.push({
     {k:"mc",q:"이거는 커피___. (polite)",c:["예요","이에요","이예요","요"],why:"커피 ends in a vowel, so it takes 예요."},
     {k:"mc",q:"You're introducing yourself at a formal briefing. Which fits?",c:["저는 김민수입니다.","저는 김민수예요.","나는 김민수야.","저는 김민수입니까?"],why:"A formal setting calls for 합니다체: 입니다."},
     {k:"build",q:"I eat bread. (polite)",ok:["저는 빵을 먹어요"],x:["먹습니까"]},
-    {k:"build",q:"Do you drink coffee? (polite)",ok:["커피를 마셔요?"],x:["마시요?"]}
+    {k:"build",q:"Do you drink coffee? (polite)",ok:["커피를 마셔요?"],x:["마시요?"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["저는 매일 한국어를 공부하어요.","친구가 우리 집에 와요.","저는 커피를 마셔요.","동생은 빵을 먹어요."],fix:"저는 매일 한국어를 공부[해요].",why:"Every 하다 verb ends in 해요, never 하어요."},
+    {k:"fix",q:"친구가 집에 오아요.",c:["친구가 집에 와요.","친구가 집에 오어요.","친구가 집에 오요.","친구가 집에 와어요."],why:"ㅗ + 아요 merges into one syllable: [c:와][e:요]."},
+    {k:"conj",q:"가르치다 → polite present",dict:"가르치다",ok:"가르쳐요",tiles:["가","르","쳐","요","치","아","처"],why:"[s:가르][c:쳐][e:요]: ㅣ + 어 merges into ㅕ, so 치 + 어 becomes 쳐."}
+  ],
+  poolN:2,
+  pool:[
+    {k:"wrong",q:"Which sentence is wrong?",c:["이거는 책예요.","저는 선생님이에요.","저는 의사예요.","이거는 사과예요."],fix:"이거는 책[이에요].",why:"책 ends in a consonant, so it takes 이에요, not 예요."},
+    {k:"fix",q:"저는 지금 학교에 가습니다.",c:["저는 지금 학교에 갑니다.","저는 지금 학교에 가입니다.","저는 지금 학교에 갑습니다.","저는 지금 학교에 가습니까?"],why:"가 ends in a vowel, so the formal ending is [s:가][e:ㅂ니다]: 갑니다."},
+    {k:"conj",q:"마시다 → formal present",dict:"마시다",ok:"마십니다",tiles:["마","십","니","다","시","습"],why:"[s:마시][e:ㅂ니다]: a vowel stem puts ㅂ under the last syllable, so 시 becomes 십."}
   ],
   say:[
     {en:"I eat bread.", ko:"빵을 [먹어요].", ban:"빵을 [먹어].", alt:["빵 먹어요."], banAlt:["빵 먹어."], hint:"먹다: last vowel ㅓ"},

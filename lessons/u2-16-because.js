@@ -47,7 +47,10 @@ LESSONS.push({
     {k:"mc",q:"\"You walked a lot yesterday, so rest today.\"",c:["어제 많이 걸었으니까 오늘은 쉬세요.","어제 많이 걸어서 오늘은 쉬세요.","어제 많이 걸었어서 오늘은 쉬세요.","어제 많이 걷었으니까 오늘은 쉬세요."],why:"A past reason plus a request: 걸었으니까 (걷다 is a ㄷ verb)."},
     {k:"mc",q:"주말 + \"because it's …\"",c:["주말이니까","주말니까","주말으니까","주말에니까"],why:"A noun ending in a consonant takes 이니까."},
     {k:"build",q:"It's cold, so please close the window.",ok:["추우니까 창문 닫아 주세요","창문 추우니까 닫아 주세요"],x:["추워서"]},
-    {k:"build",q:"I'm busy today, so let's meet tomorrow.",ok:["오늘은 바쁘니까 내일 만나요"],x:["바빠서"]}
+    {k:"build",q:"I'm busy today, so let's meet tomorrow.",ok:["오늘은 바쁘니까 내일 만나요"],x:["바빠서"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["어제 늦게 잤어서 오늘 피곤해요.","어제 늦게 자서 오늘 피곤해요.","비가 오니까 택시를 탈까요?","시간이 없으니까 빨리 가세요."],fix:"어제 늦게 [s:자][e:서] 오늘 피곤해요.",why:"No past tense goes before -아서/어서: 자서."},
+    {k:"fix",q:"배고파서 같이 먹을까요?",c:["배고프니까 같이 먹을까요?","배고프으니까 같이 먹을까요?","배고파니까 같이 먹을까요?","배고프서 같이 먹을까요?"],why:"A suggestion needs -(으)니까, and 배고프다 ends in a vowel: [s:배고프][e:니까]."},
+    {k:"conj",q:"듣다 → -(으)니까",dict:"듣다",ok:"들으니까",tiles:["들","으","니","까","듣","드"],why:"[c:들][e:으니까]: ㄷ becomes ㄹ before 으."}
   ],
   pool:[
     {k:"mc",q:"살다 + -(으)니까",c:["사니까","살니까","살으니까","살아니까"],why:"The ㄹ drops before ㄴ: [s:사][e:니까]."},
@@ -57,7 +60,10 @@ LESSONS.push({
     {k:"mc",q:"\"Nice to meet you.\"",c:["만나서 반가워요.","만나지만 반가워요.","만났으니까 반가워요.","만났어서 반가워요."],why:"The set greeting is 만나서 반가워요, with -아서."},
     {k:"mc",q:"Which word means \"so\" before a request?",c:["그러니까","그래서","그리고","하지만"],why:"그러니까 can lead into a request. 그래서 can't."},
     {k:"mc",q:"\"This is spicy, so don't eat it.\"",c:["이건 매우니까 먹지 마세요.","이건 매워서 먹지 마세요.","이건 맵으니까 먹지 마세요.","이건 매우지만 먹지 마세요."],why:"Before 먹지 마세요, the reason takes -(으)니까."},
-    {k:"mc",q:"왜 안 먹어요? Answer: \"Because I ate earlier.\"",c:["아까 먹었으니까요.","아까 먹었어서요.","아까 먹었니까요.","아까 먹었지만요."],why:"A past reason takes 었으니까. 아까 먹었어요 is a softer way to answer."}
+    {k:"mc",q:"왜 안 먹어요? Answer: \"Because I ate earlier.\"",c:["아까 먹었으니까요.","아까 먹었어서요.","아까 먹었니까요.","아까 먹었지만요."],why:"A past reason takes 었으니까. 아까 먹었어요 is a softer way to answer."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["주말니까 집에 있어요.","휴가니까 여행 가요.","시험이니까 열심히 공부해요.","오늘은 일요일이니까 쉬어요."],fix:"[s:주말][e:이니까] 집에 있어요.",why:"A noun ending in a consonant takes 이니까."},
+    {k:"fix",q:"집이 멀으니까 택시를 타요.",c:["집이 머니까 택시를 타요.","집이 멀니까 택시를 타요.","집이 멀어니까 택시를 타요.","집이 머으니까 택시를 타요."],why:"The ㄹ drops before ㄴ and takes no 으: [s:머][e:니까]."},
+    {k:"conj",q:"살다 → -(으)니까",dict:"살다",ok:"사니까",tiles:["사","니","까","살","으"],why:"[s:사][e:니까]: the ㄹ drops before ㄴ."}
   ],
   poolN:3,
   say:[

@@ -44,7 +44,9 @@ LESSONS.push({
     {k:"mc",q:"Which is fine to say to your teacher?",c:["근데 내일 시험 있어요?","아니 근데 내일 시험 있어?","암튼 내일 시험 있어?","그니까 내일 시험 있어?"],why:"[근데] works in polite speech. The others are 반말 or casual."},
     {k:"mc",q:"비싸지만 맛있어요 as two sentences, same meaning:",c:["비싸요. 그래도 맛있어요.","비싸요. 그래서 맛있어요.","비싸요. 그럼 맛있어요.","비싸요. 그니까 맛있어요."],why:"-지만 becomes a new sentence with [그래도]."},
     {k:"build",q:"I was tired. So I went to bed early. (polite)",ok:["피곤했어요. 그래서 일찍 잤어요."],x:["그래도","그럼"]},
-    {k:"build",q:"By the way, are you free tomorrow? (polite)",ok:["근데 내일 시간 있어요?"],x:["그래서","아무튼"]}
+    {k:"build",q:"By the way, are you free tomorrow? (polite)",ok:["근데 내일 시간 있어요?"],x:["그래서","아무튼"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["열심히 공부했어요. 그래도 시험을 잘 봤어요.","열심히 공부했어요. 그래서 시험을 잘 봤어요.","비싸요. 그래도 맛있어요.","배고파요. 그래서 밥을 먹었어요."],fix:"열심히 공부했어요. [그래서] 시험을 잘 봤어요.",why:"Studying hard leads to the good result, so use 그래서 (so), not 그래도 (still)."},
+    {k:"fix",q:"이 옷 예뻐요. 그래서 너무 비싸요. (meant: but)",c:["이 옷 예뻐요. 근데 너무 비싸요.","이 옷 예뻐요. 그럼 너무 비싸요.","이 옷 예뻐요. 아무튼 너무 비싸요.","이 옷 예뻐요. 그니까 너무 비싸요."],why:"For \"but\" after a plain fact, use [근데]. 그래서 means \"so\"."}
   ],
   pool:[
     {k:"mc",q:"A friend asks 숙제 했어? You answer 그럼! It means...",c:["Of course!","Then...","Anyway","Still"],why:"[그럼]! (or 그럼요!) as a reply means \"of course\"."},
@@ -52,7 +54,9 @@ LESSONS.push({
     {k:"mc",q:"Which spoken connector is closest to the written 그렇지만 (but)?",c:["근데","그래서","그럼","아무튼"],why:"[그렇지만] is written \"but\". Speech uses 근데 or 그래도."},
     {k:"mc",q:"암튼 is short for...",c:["아무튼","그러니까","그런데","그래도"],why:"[아무튼] shortens to 암튼."},
     {k:"mc",q:"Agreeing with \"exactly!\" in polite speech",c:["그러니까요!","그니까야!","그럼아!","그래도요!"],why:"Keep the long form and add 요: [그러니까요]!"},
-    {k:"mc",q:"배고파요. ___ 같이 먹을까요? (then)",c:["그럼","그래도","아무튼","근데"],why:"[그럼] means then, in that case."}
+    {k:"mc",q:"배고파요. ___ 같이 먹을까요? (then)",c:["그럼","그래도","아무튼","근데"],why:"[그럼] means then, in that case."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["피곤했어요. 그럼 일찍 잤어요.","피곤해요. 그럼 일찍 잘까요?","비가 왔어요. 그래서 집에 있었어요.","피곤했어요. 그래도 운동했어요."],fix:"피곤했어요. [그래서] 일찍 잤어요.",why:"그럼 means \"then, in that case\", not \"so\" after a fact. Use 그래서."},
+    {k:"fix",q:"날씨가 좋아요. 근데 같이 산책할까요? (meant: then, in that case)",c:["날씨가 좋아요. 그럼 같이 산책할까요?","날씨가 좋아요. 그래도 같이 산책할까요?","날씨가 좋아요. 아무튼 같이 산책할까요?","날씨가 좋아요. 그런데 같이 산책할까요?"],why:"\"Then, in that case\" is [그럼]. 근데 turns the topic."}
   ],
   poolN:3,
   say:[

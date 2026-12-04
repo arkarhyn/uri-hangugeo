@@ -37,7 +37,14 @@ LESSONS.push({
     {k:"mc",q:"\"Where are you going?\"",c:["어디에 가요?","어디에서 가요?","어디를 있어요?","어디로 있어요?"],why:"가다 takes 에 for the destination."},
     {k:"mc",q:"\"Come this way, please.\"",c:["이쪽으로 오세요.","이쪽에서 오세요.","이쪽을 오세요.","이쪽로 오세요."],why:"A direction takes (으)로, and 이쪽 ends in ㄱ. 이쪽에서 오세요 would mean \"come from this side\"."},
     {k:"build",q:"I go to the airport by taxi.",ok:["저는 택시로 공항에 가요","저는 공항에 택시로 가요"],x:["택시에"]},
-    {k:"build",q:"Please go to the right.",ok:["오른쪽으로 가세요"],x:["오른쪽에서"]}
+    {k:"build",q:"Please go to the right.",ok:["오른쪽으로 가세요"],x:["오른쪽에서"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["저는 도서관로 가요.","저는 공항으로 가요.","저는 시장으로 가요.","저는 병원에 가요."],fix:"저는 도서관[으로] 가요.",why:"도서관 ends in ㄴ, so it takes 으로, not 로."},
+    {k:"fix",q:"저는 버스에 학교에 가요.",c:["저는 버스로 학교에 가요.","저는 버스를 학교에 가요.","저는 버스으로 학교에 가요.","저는 버스 학교에 가요."],why:"The means of travel takes (으)로, and 버스 ends in a vowel: [s:버스][e:로]."}
+  ],
+  poolN:2,
+  pool:[
+    {k:"wrong",q:"Which sentence is wrong?",c:["저는 친구하고 영어에 말해요.","저는 한국어로 말해요.","저는 택시로 가요.","저는 왼쪽으로 가요."],fix:"저는 친구하고 영어[로] 말해요.",why:"A language is the means you speak with, so it takes (으)로, not 에."},
+    {k:"fix",q:"저는 지금 택시으로 와요.",c:["저는 지금 택시로 와요.","저는 지금 택시을 와요.","저는 지금 택시 와요.","저는 지금 택시로 와어요."],why:"택시 ends in a vowel, so it takes 로, not 으로."}
   ],
   say:[
     {en:"I go to school.", ko:"학교[에] 가요.", ban:"학교[에] 가.", hint:"place + 에 + 가다"},

@@ -47,7 +47,10 @@ LESSONS.push({
     {k:"mc",q:"\"I want to try making Korean food.\"",c:["한국 음식을 만들어 보고 싶어요.","한국 음식을 만들어 봤어요.","한국 음식을 만들어 보세요.","한국 음식을 만들 보고 싶어요."],why:"만들어 보다 + -고 싶어요."},
     {k:"mc",q:"You meant to call, but never did. Which fits?",c:["전화하려고 했어요.","전화해 봤어요.","전화해 보세요.","전화해 본 적 있어요."],why:"-(으)려고 했어요 is intention. 전화해 봤어요 means you did call."},
     {k:"build",q:"Try listening to this song.",ok:["이 노래 한번 들어 보세요","한번 이 노래 들어 보세요"],x:["듣어"]},
-    {k:"build",q:"Have you ever worn hanbok?",ok:["한복을 입어 본 적 있어요?"],x:["보는"]}
+    {k:"build",q:"Have you ever worn hanbok?",ok:["한복을 입어 본 적 있어요?"],x:["보는"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["이 펜으로 한번 쓰어 보세요.","이 신발을 신어 보세요.","한복을 입어 봤어요.","이 노래를 들어 보세요."],fix:"이 펜으로 한번 [c:써] 보세요.",why:"The ㅡ drops: 써 보세요."},
+    {k:"fix",q:"한국 음식을 먹어 보는 적 있어요?",c:["한국 음식을 먹어 본 적 있어요?","한국 음식을 먹어 볼 적 있어요?","한국 음식을 먹어 보은 적 있어요?","한국 음식을 먹어 봐 적 있어요?"],why:"Having done it before takes the past form: 먹어 [c:본] 적."},
+    {k:"conj",q:"마시다 → -아/어 (before 보다)",dict:"마시다",ok:"마셔",tiles:["마","셔","시","여","셨"],why:"[s:마][c:셔]: 시 and 어 merge into 셔."}
   ],
   pool:[
     {k:"mc",q:"가다 + -아/어 보다",c:["가 보다","가아 보다","가어 보다","가고 보다"],why:"가요 → 가 보다: the vowels merge."},
@@ -56,7 +59,10 @@ LESSONS.push({
     {k:"mc",q:"\"Shall we try it too?\"",c:["우리도 해 볼까요?","우리도 해 봤어요?","우리도 해 보세요.","우리도 하 볼까요?"],why:"해 보다 + -(으)ㄹ까요."},
     {k:"mc",q:"In 반말: \"Try this.\"",c:["이거 먹어 봐.","이거 먹어 보세요.","이거 먹어 봐요.","이거 먹어 봤어."],why:"보세요 becomes [c:봐] with a friend."},
     {k:"mc",q:"김치 먹어 봤어요? means…",c:["Have you tried kimchi?","Please try some kimchi.","Shall we try kimchi?","Do you want to try kimchi?"],why:"Past + question = have you ever tried it."},
-    {k:"mc",q:"\"I haven't tried kimchi.\"",c:["김치는 안 먹어 봤어요.","김치는 먹어 안 볼까요?","김치는 먹어 봤어요.","김치는 안 먹고 봤어요."],why:"안 before 먹어 [봤어요] says you never tried it."}
+    {k:"mc",q:"\"I haven't tried kimchi.\"",c:["김치는 안 먹어 봤어요.","김치는 먹어 안 볼까요?","김치는 먹어 봤어요.","김치는 안 먹고 봤어요."],why:"안 before 먹어 [봤어요] says you never tried it."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["저도 한번 하 보고 싶어요.","한국에서 살아 보고 싶어요.","이 노래를 불러 보고 싶어요.","제주도에 가 보고 싶어요."],fix:"저도 한번 [c:해] 보고 싶어요.",why:"하다 becomes 해 before 보다."},
+    {k:"fix",q:"이 길을 걷아 봤어요?",c:["이 길을 걸어 봤어요?","이 길을 걸아 봤어요?","이 길을 거어 봤어요?","이 길을 걷아 보세요?"],why:"ㄷ becomes ㄹ, and 걷 has no ㅏ or ㅗ, so 어: [c:걸][e:어] 봤어요."},
+    {k:"conj",q:"돕다 → -아/어 (before 보다)",dict:"돕다",ok:"도와",tiles:["도","와","워","돕","어"],why:"[s:도][c:와]: 돕다 changes ㅂ to 와."}
   ],
   poolN:3,
   say:[

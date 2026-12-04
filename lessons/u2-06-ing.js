@@ -43,7 +43,10 @@ LESSONS.push({
     {k:"mc",q:"\"I was in the shower, so I couldn't answer.\"",c:["샤워하고 있어서 전화 못 받았어요.","샤워하고 있었어서 전화 못 받았어요.","샤워하고 있지만 전화 못 받았어요.","샤워해서 있어서 전화 못 받았어요."],why:"No past tense before -어서: 있어서."},
     {k:"mc",q:"\"What were you doing then?\"",c:["그때 뭐 하고 있었어요?","그때 뭐 했고 있어요?","그때 뭐 하고 있어요요?","그때 뭐 하고 했어요?"],why:"그때 (then), with the past tense on 있다."},
     {k:"build",q:"I'm driving right now.",ok:["지금 운전하고 있어요"],x:["운전했고"]},
-    {k:"build",q:"What are you watching these days?",ok:["요즘 뭐 보고 있어요"],x:["봤고"]}
+    {k:"build",q:"What are you watching these days?",ok:["요즘 뭐 보고 있어요"],x:["봤고"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["저는 지금 바지를 쓰고 있어요.","저는 지금 모자를 쓰고 있어요.","저는 지금 양말을 신고 있어요.","저는 지금 청바지를 입고 있어요."],fix:"저는 지금 바지를 [c:입]고 있어요.",why:"Clothes you wear on the body use 입다. 쓰다 is for hats and glasses."},
+    {k:"fix",q:"어제 여덟 시에 저는 자고 있어요.",c:["어제 여덟 시에 저는 자고 있었어요.","어제 여덟 시에 저는 잤고 있어요.","어제 여덟 시에 저는 자 있었어요.","어제 여덟 시에 저는 자고 했어요."],why:"Yesterday is past, so the past tense goes on 있다: 자고 [e:있었어요]."},
+    {k:"conj",q:"있다 → past polite",dict:"있다",ok:"있었어요",tiles:["있","었","어","요","았","계"],why:"[s:있][e:었어요]: this is the 있었어요 in -고 있었어요."}
   ],
   pool:[
     {k:"mc",q:"자다 + \"am doing\"",c:["자고 있어요","자 있어요","잤고 있어요","자고 해요"],why:"Stem + 고 있어요."},
@@ -51,7 +54,10 @@ LESSONS.push({
     {k:"mc",q:"티셔츠를 ___ 있어요. (wearing a T-shirt)",c:["입고","신고","쓰고","입어"],why:"Clothes use 입다."},
     {k:"mc",q:"요즘 means…",c:["these days","right now","yesterday","later"],why:"요즘 = these days, lately."},
     {k:"mc",q:"\"The teacher is waiting.\" (raising them)",c:["선생님이 기다리고 계세요.","선생님이 기다리고 있세요.","선생님이 기다려 계세요.","선생님이 기다리고 계셔요요."],why:"-고 계세요 for someone you raise."},
-    {k:"mc",q:"\"I'm reading a book.\"",c:["책을 읽고 있어요.","책을 읽어 있어요.","책을 읽었고 있어요.","책이 읽고 있어요."],why:"읽 + 고 있어요."}
+    {k:"mc",q:"\"I'm reading a book.\"",c:["책을 읽고 있어요.","책을 읽어 있어요.","책을 읽었고 있어요.","책이 읽고 있어요."],why:"읽 + 고 있어요."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["아버지는 지금 운동하고 있세요.","아버지는 지금 운동하고 계세요.","저는 지금 운동하고 있어요.","친구는 지금 운동하고 있어요."],fix:"아버지는 지금 운동하고 [c:계세요].",why:"For someone you raise, 있어요 becomes 계세요. 있세요 doesn't exist."},
+    {k:"fix",q:"요즘 날씨가 좋고 있어요.",c:["요즘 날씨가 좋아요.","요즘 날씨가 좋아서 있어요.","요즘 날씨가 좋고 있었어요.","요즘 날씨가 좋아 있어요."],why:"좋다 is an adjective, so it can't take -고 있어요. Use the plain form: [s:좋][e:아요]."},
+    {k:"conj",q:"있다 → honorific polite",dict:"있다",ok:"계세요",tiles:["계","세","요","있","시","어"],why:"[c:계][e:세요]: 있다 has its own honorific, 계시다."}
   ],
   poolN:3,
   say:[

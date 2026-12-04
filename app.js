@@ -851,24 +851,28 @@ function quiz(el, items, done){
       noteResult(it, ok);
       foot.hidden=false; foot.className="qfoot "+(ok?"ok":"no");
       // "wrong": the answer is the mistaken sentence, so say the corrected one (it.fix) instead.
-      const spoken = it.k==="wrong" ? (it.fix||"") : answer;
+      // Listening items: say the Korean again, and show what was said with its meaning.
+      const spoken = it.k==="wrong" ? (it.fix||"") : it.ear ? it.ko : answer;
       const kor = /[가-힣]/.test(spoken);
       const fixed = it.k==="wrong" && it.fix ? `<p>Corrected: <span class="ko">${hl(it.fix)}</span></p>` : "";
-      foot.innerHTML = `<div><strong>${ok?"Correct":"Not quite"}</strong>${!ok?` · ${it.k==="wrong"?"the wrong one":"answer"}: <span class="ko">${esc(answer)}</span>`:""}${kor?" "+sayBtn(spoken):""}${fixed}${it.why?`<p>${hl(it.why)}</p>`:""}</div>
+      const heard = it.ear ? `<p>You heard: <span class="ko">${esc(it.ko)}</span> · ${esc(it.en)}</p>` : "";
+      foot.innerHTML = `<div><strong>${ok?"Correct":"Not quite"}</strong>${!ok?` · ${it.k==="wrong"?"the wrong one":"answer"}: <span class="${it.k==="hear"?"":"ko"}">${esc(answer)}</span>`:""}${kor?" "+sayBtn(spoken):""}${fixed}${heard}${it.why?`<p>${hl(it.why)}</p>`:""}</div>
         <button class="btn primary" id="qnext">${i+1<items.length?"Next":"See score"}</button>`;
       const nb=$("#qnext",el); nb.onclick=()=>{ i++; show(); }; nb.focus({preventScroll:true});
       keyHandler=e=>{ if(e.key==="Enter"){ e.preventDefault(); nb.click(); } };
     };
-    if(it.k==="build" || it.k==="conj") buildQ(body,it,finish); else mcQ(body,it,finish);
+    if(it.k==="build" || it.k==="conj" || it.k==="hearb") buildQ(body,it,finish); else mcQ(body,it,finish);
+    earKeys(body,it);
   };
   show();
 }
 function mcQ(body,it,finish){
   const ans=it.c[0], opts=shuffle(it.c.slice());
   // "wrong" and "fix" are multiple choice with a different header: pick the wrong sentence, or the fixed version of the one shown.
-  const sub = it.sub || (it.k==="wrong" ? "Exactly one has a mistake." : it.k==="fix" ? "Pick the corrected sentence." : "");
-  body.innerHTML = `${it.svg||""}${it.k==="fix"?`<div class="fixlab">Fix it</div><div class="qq ko fixq">${hl(it.q)}</div>`:`<div class="qq ko">${hl(it.q)}</div>`}${sub?`<div class="qsub">${esc(sub)}</div>`:""}
-    <div class="choices">${opts.map((o,j)=>`<button class="choice" data-j="${j}"><span class="kbd">${j+1}</span><span class="ko">${esc(o)}</span></button>`).join("")}</div>`;
+  const sub = it.sub || (it.k==="wrong" ? "Exactly one has a mistake." : it.k==="fix" ? "Pick the corrected sentence." : it.k==="hear" ? "Listen, then pick what it means." : "");
+  const head = it.ear ? earHTML() : it.k==="fix" ? `<div class="fixlab">Fix it</div><div class="qq ko fixq">${hl(it.q)}</div>` : `<div class="qq ko">${hl(it.q)}</div>`;
+  body.innerHTML = `${it.svg||""}${head}${sub?`<div class="qsub">${esc(sub)}</div>`:""}
+    <div class="choices">${opts.map((o,j)=>`<button class="choice" data-j="${j}"><span class="kbd">${j+1}</span><span class="${it.k==="hear"?"":"ko"}">${esc(o)}</span></button>`).join("")}</div>`;
   const btns=$$(".choice",body);
   btns.forEach(b=>b.onclick=()=>{
     const o=opts[+b.dataset.j];
@@ -883,7 +887,8 @@ function buildQ(body,it,finish){
   const conj=it.k==="conj", oks=[].concat(it.ok), glue=conj?"":" ";
   const words=conj ? it.tiles.slice() : oks[0].split(" ").concat(it.x||[]);
   const tiles=shuffle(words.map((w,idx)=>({w,idx}))); let placed=[];
-  body.innerHTML = `<div class="qq${conj?" ko":""}">${esc(it.q)}</div><div class="qsub">${conj?"Tap the pieces in order. Some pieces don't belong.":"Tap the words in order. One word doesn't belong."}</div>
+  const head = it.ear ? earHTML() : `<div class="qq${conj?" ko":""}">${esc(it.q)}</div>`;
+  body.innerHTML = `${head}<div class="qsub">${conj?"Tap the pieces in order. Some pieces don't belong.":it.ear?"Listen, then tap the words in order. One word doesn't belong.":"Tap the words in order. One word doesn't belong."}</div>
     <div class="zone" id="zone" aria-label="Your sentence"></div><div class="bank" id="bank"></div>
     <div class="brow"><button class="btn primary" id="chk" disabled>Check</button><button class="btn" id="clr">Clear</button></div>`;
   // The bank is drawn once and never reflows: a picked word stays put and goes dark,
@@ -925,9 +930,35 @@ function buildQ(body,it,finish){
   keyHandler=e=>{ if(e.key==="Enter" && !$("#chk",body).disabled){ e.preventDefault(); $("#chk",body).click(); } };
   draw();
 }
+// Listening (roadmap 3.7): the Korean is played and never shown until the answer. "hear" picks the
+// meaning from four; "hearb" rebuilds the sentence from word tiles plus one stray word.
+const earHTML = () => `<div class="ear"><button class="btn primary" id="earp">${PLAY} Play again</button><span class="muted">or press R</span></div>`;
+// Plays the sentence as the question opens (inside the Next tap, so phones allow it) and binds R and the button.
+function earKeys(body,it){
+  if(!it.ear) return;
+  $("#earp",body).onclick=()=>say(it.ko); say(it.ko);
+  const h=keyHandler;
+  keyHandler=e=>{ if((e.key==="r"||e.key==="R") && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); say(it.ko); return; } if(h) h(e); };
+}
+// Two per Practice run, made from the lesson's Say-it sentences (polite form), only on devices with a
+// Korean voice. They aren't tracked as misses, since they change every run.
+function listenItems(L){
+  if(!("speechSynthesis" in window) || !koVoices.length) return [];
+  const S=(L.say||[]).map(s=>({ko:strip(s.ko||"").trim(), en:s.en})).filter(s=>s.ko && s.en);
+  if(S.length<4) return [];
+  const [a,b]=shuffle(S.slice());
+  const others=x=>shuffle(S.filter((s,i)=>s.ko!==x.ko && s.en!==x.en && S.findIndex(t=>t.en===s.en)===i));
+  const bare=w=>w.replace(/[.,?!…]/g,"");
+  const words=b.ko.split(/\s+/), stray=others(b).flatMap(s=>s.ko.split(/\s+/).map(bare)).filter(w=>w && !words.some(x=>bare(x)===w));
+  return [
+    {k:"hear", ear:true, ko:a.ko, en:a.en, q:"", c:[a.en, ...others(a).slice(0,3).map(s=>s.en)]},
+    {k:"hearb", ear:true, ko:b.ko, en:b.en, q:"", ok:[words.join(" ")], x:stray.length?[pick(stray)]:[]},
+  ];
+}
 function practiceItems(L){
   const items=L.ex.slice();
   if(L.pool) items.push(...shuffle(L.pool.slice()).slice(0, L.poolN||3));
+  items.push(...listenItems(L));
   for(let s=0;s<(L.scenes||0);s++) items.push(makeScene());
   if(L.passage) items.push(...clozeItems(L, L.clozeN||6));
   return shuffle(items);

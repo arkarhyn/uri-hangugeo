@@ -47,7 +47,10 @@ LESSONS.push({
     {k:"mc",q:"만 오천 원이에요. How much is it?",c:["15,000 won","5,000 won","50,000 won","10,500 won"],why:"만 is 10,000 and 오천 is 5,000."},
     {k:"mc",q:"\"I didn't order this.\"",c:["이거 안 시켰어요.","이거 못 시켜요.","이거 시켰어요 안.","이거 안 시킬 거예요."],why:"안 + the past of 시키다: 시켰어요."},
     {k:"build",q:"Please heat this up.",ok:["이거 데워 주세요"],x:["데우"]},
-    {k:"build",q:"Please show me a different color.",ok:["다른 색 보여 주세요"],x:["봐"]}
+    {k:"build",q:"Please show me a different color.",ok:["다른 색 보여 주세요"],x:["봐"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["물으로 할게요.","차로 할게요.","커피로 할게요.","냉면으로 할게요."],fix:"물[c:로] 할게요.",why:"물 ends in ㄹ, so it takes 로, not 으로."},
+    {k:"fix",q:"문 좀 열아 주세요.",c:["문 좀 열어 주세요.","문 좀 열 주세요.","문 좀 열아요 주세요.","문 좀 열었어요 주세요."],why:"열다 takes 어: take 열어요, drop 요, add 주세요: [s:열][e:어 주세요]."},
+    {k:"conj",q:"데우다 → polite present",dict:"데우다",ok:"데워요",tiles:["데","워","요","우","와","오"],why:"[s:데][c:워][e:요]: ㅜ + 어 merges into 워."}
   ],
   pool:[
     {k:"mc",q:"기다리다: \"Please wait for me.\"",c:["기다려 주세요.","기다리 주세요.","기다려요 주세요.","기다렸 주세요."],why:"기다려요 minus 요, plus 주세요."},
@@ -55,7 +58,10 @@ LESSONS.push({
     {k:"mc",q:"카드 돼요? means…",c:["Do you take card?","Is this my card?","Can I have a card?","The card is broken."],why:"되다 here means \"work, be possible\"."},
     {k:"mc",q:"영수증 주세요 means…",c:["Receipt, please.","Bag, please.","Menu, please.","Change, please."],why:"영수증 is a receipt."},
     {k:"mc",q:"어서 오세요! means…",c:["Welcome!","Please hurry!","Come again!","Goodbye!"],why:"Shops and restaurants greet you with 어서 오세요."},
-    {k:"mc",q:"\"I'll take this one.\"",c:["이걸로 할게요.","이거에 할게요.","이걸로 했어요.","이게 할게요."],why:"(으)로 할게요 settles your choice. 이걸로 is short for 이것으로. (You'll also hear 이거로 in casual speech.)"}
+    {k:"mc",q:"\"I'll take this one.\"",c:["이걸로 할게요.","이거에 할게요.","이걸로 했어요.","이게 할게요."],why:"(으)로 할게요 settles your choice. 이걸로 is short for 이것으로. (You'll also hear 이거로 in casual speech.)"},
+    {k:"wrong",q:"Which sentence is wrong?",c:["여기에서 기다려요 주세요.","커피 한 잔하고 케이크 하나 주세요.","현금으로 할게요.","영수증 좀 주세요."],fix:"여기에서 [c:기다려] 주세요.",why:"Take the 해요 form, drop 요, then add 주세요: 기다려 주세요."},
+    {k:"fix",q:"저는 불고기으로 할게요.",c:["저는 불고기로 할게요.","저는 불고기에 할게요.","저는 불고기으로 주세요.","저는 불고기가 할게요."],why:"불고기 ends in a vowel, so it takes [e:로]."},
+    {k:"conj",q:"바꾸다 → polite present",dict:"바꾸다",ok:"바꿔요",tiles:["바","꿔","요","꾸","꿨","아"],why:"[s:바][c:꿔][e:요]: ㅜ + 어 merges into 꿔."}
   ],
   poolN:3,
   say:[

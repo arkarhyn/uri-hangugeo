@@ -57,7 +57,9 @@ LESSONS.push({
     {k:"mc",q:"Polite version of 그 가게 싸더라",c:["그 가게 싸더라고요","그 가게 싸더라요","그 가게 싸더라이요","그 가게 쌌더라야"],why:"-더라 becomes [e:더라고요] in polite speech."},
     {k:"mc",q:"Which one is risky to say to someone much older, because it can sound like blame?",c:["제가 말했잖아요.","내일은 좀 바쁜데요.","그 식당 맛있더라고요.","맛있죠?"],why:"[-잖아(요)] can sound like \"I told you!\". The others are soft."},
     {k:"build",q:"I'm kind of busy today, see. (반말)",ok:["나 오늘 좀 바쁘거든","오늘 나 좀 바쁘거든"],x:["바쁜데"]},
-    {k:"build",q:"I'd like to go, but I'm busy. (polite)",ok:["가고 싶은데 좀 바빠요","좀 가고 싶은데 바빠요"],x:["거든요"]}
+    {k:"build",q:"I'd like to go, but I'm busy. (polite)",ok:["가고 싶은데 좀 바빠요","좀 가고 싶은데 바빠요"],x:["거든요"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["그 영화 재미있는더라고요.","그 가게 싸더라고요.","오늘은 좀 바쁜데요.","오늘 일요일이잖아요."],fix:"그 영화 재미있[더라고요].",why:"-더라고요 attaches straight to the stem: 재미있더라고요, with no 는."},
+    {k:"fix",q:"나 못 가. 오늘 시험거든.",c:["나 못 가. 오늘 시험이거든.","나 못 가. 오늘 시험는거든.","나 못 가. 오늘 시험은거든.","나 못 가. 오늘 시험이는거든."],why:"이다 keeps its 이 after a noun: 시험[s:이][e:거든]."}
   ],
   pool:[
     {k:"mc",q:"내일 시험___. 못 가요. (reason, 이다 + -거든요)",c:["이거든요","거든요","는거든요","은거든요"],why:"이다 keeps its 이 after a noun: 시험[s:이][e:거든요]."},
@@ -65,7 +67,9 @@ LESSONS.push({
     {k:"mc",q:"있잖아 is made from...",c:["있다 + -잖아","있다 + -거든","있다 + -더라","있다 + -는데"],why:"[있잖아] is 있다 + -잖아, \"you know\"."},
     {k:"mc",q:"-죠 is a short form of...",c:["-지요","-지야","-자요","-주요"],why:"[-지요] shortens to [-죠]."},
     {k:"mc",q:"내가 말했잖아! said sharply means...",c:["I told you!","I'll tell you!","Did I tell you?","I never said it"],why:"[-잖아] with a sharp tone is \"I told you!\"."},
-    {k:"mc",q:"친구 만나러 가는데, 같이 갈래? Here -는데 is...",c:["setting the scene","saying no","asking \"right?\"","a firsthand report"],why:"[가는데] sets up the invitation that follows."}
+    {k:"mc",q:"친구 만나러 가는데, 같이 갈래? Here -는데 is...",c:["setting the scene","saying no","asking \"right?\"","a firsthand report"],why:"[가는데] sets up the invitation that follows."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["그 식당 맛있더라고에요.","그 식당 맛있더라고요.","그 식당 맛있더라.","그 식당 맛있죠?"],fix:"그 식당 맛있더라고[요].",why:"The polite ending is just 더라고 + 요, with no 에요."},
+    {k:"fix",q:"어제 일요일이는데 일했어.",c:["어제 일요일이었는데 일했어.","어제 일요일은데 일했어.","어제 일요일인는데 일했어.","어제 일요일이는데 일했어요."],why:"이다 in the past: 일요일[e:이었는데]."}
   ],
   poolN:3,
   say:[

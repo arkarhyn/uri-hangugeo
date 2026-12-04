@@ -38,7 +38,10 @@ LESSONS.push({
     {k:"mc",q:"Which verb can come right after -(으)러?",c:["나가다","일하다","좋아하다","먹다"],why:"-(으)러 needs a verb of moving: 가다, 오다, 다니다, 나가다."},
     {k:"mc",q:"밥 먹고 가요 means…",c:["I'll eat, and then go.","I'm going to go eat.","I'm not going to eat.","I went to eat."],why:"-고 = first this, then that."},
     {k:"build",q:"I'm going to a café to meet a friend.",ok:["친구 만나러 카페에 가요","카페에 친구 만나러 가요"],x:["만나고"]},
-    {k:"build",q:"I go to an academy to learn Korean.",ok:["한국어 배우러 학원에 다녀요","학원에 한국어 배우러 다녀요"],x:["배우고"]}
+    {k:"build",q:"I go to an academy to learn Korean.",ok:["한국어 배우러 학원에 다녀요","학원에 한국어 배우러 다녀요"],x:["배우고"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["집에 쉬으러 가요.","친구를 만나러 공원에 가요.","책을 읽으러 도서관에 가요.","저녁을 먹으러 식당에 가요."],fix:"집에 [s:쉬][e:러] 가요.",why:"쉬다 ends in a vowel, so it takes 러, not 으러."},
+    {k:"fix",q:"음악을 듣으러 콘서트에 가요.",c:["음악을 들으러 콘서트에 가요.","음악을 듣러 콘서트에 가요.","음악을 드러 콘서트에 가요.","음악을 듣으러 콘서트에서 가요."],why:"ㄷ becomes ㄹ before 으: [c:들][e:으러]."},
+    {k:"conj",q:"걷다 → -(으)러",dict:"걷다",ok:"걸으러",tiles:["걸","으","러","걷","거"],why:"[c:걸][e:으러]: ㄷ becomes ㄹ before 으."}
   ],
   pool:[
     {k:"mc",q:"뭐 하러? on its own means…",c:["What for?","What are you doing?","What did you eat?","Where are you going?"],why:"Literally \"to do what?\""},
@@ -47,7 +50,10 @@ LESSONS.push({
     {k:"mc",q:"\"A friend came over to watch a movie.\"",c:["친구가 영화 보러 왔어요.","친구가 영화 보으러 왔어요.","친구가 영화 보러 갔어요.","친구가 영화 보고 왔어요."],why:"보러 + 왔어요, because the friend came here."},
     {k:"mc",q:"\"I went out to get lunch.\"",c:["점심 먹으러 나갔어요.","점심 먹고 나갔어요.","점심 먹으러 나와요.","점심 먹러 나갔어요."],why:"먹으러 + 나갔어요."},
     {k:"mc",q:"만들다 + -(으)러",c:["만들러","만들으러","만드러","만드으러"],why:"ㄹ stems take no 으, and the ㄹ stays."},
-    {k:"mc",q:"Why is 돈을 모으러 일해요 wrong?",c:["일하다 isn't a verb of moving","모으다 is irregular","It needs 에","러 should be 으러"],why:"-(으)러 only works before 가다, 오다 and other verbs of moving."}
+    {k:"mc",q:"Why is 돈을 모으러 일해요 wrong?",c:["일하다 isn't a verb of moving","모으다 is irregular","It needs 에","러 should be 으러"],why:"-(으)러 only works before 가다, 오다 and other verbs of moving."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["밥을 먹었으러 갔어요.","책을 사러 서점에 갔어요.","운동하러 공원에 가요.","커피를 마시러 카페에 갔어요."],fix:"밥을 [s:먹][e:으러] 갔어요.",why:"The past goes only on the last verb: 먹으러 갔어요."},
+    {k:"fix",q:"저는 영화를 보으러 극장에 가요.",c:["저는 영화를 보러 극장에 가요.","저는 영화를 볼러 극장에 가요.","저는 영화를 봐러 극장에 가요.","저는 영화를 보으러 극장에 있어요."],why:"보다 ends in a vowel, so [s:보][e:러]."},
+    {k:"conj",q:"만들다 → -(으)러",dict:"만들다",ok:"만들러",tiles:["만","들","러","드","으"],why:"[s:만들][e:러]: ㄹ stems take no 으."}
   ],
   poolN:3,
   say:[

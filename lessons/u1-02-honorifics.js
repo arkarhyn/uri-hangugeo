@@ -48,7 +48,16 @@ LESSONS.push({
     {k:"mc",q:"가다 + honorific, formal",c:["가십니다","가습니다","가시습니다","갑시니다"],why:"가 + 시 + ㅂ니다 = 가십니다."},
     {k:"mc",q:"What does 저희 mean?",c:["we / our (humble)","you (polite)","they","my (humble)"],why:"저희 is the humble form of 우리."},
     {k:"build",q:"Enjoy your meal.",ok:["맛있게 드세요"],x:["드려요"]},
-    {k:"build",q:"My parents live in Busan. (humble, respectful)",ok:["저희 부모님은 부산에 사세요"],x:["살아요"]}
+    {k:"build",q:"My parents live in Busan. (humble, respectful)",ok:["저희 부모님은 부산에 사세요"],x:["살아요"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["아버지는 회사에 가으세요.","어머니는 책을 읽으세요.","선생님은 한국에 사세요.","할아버지께서 집에 계세요."],fix:"아버지는 회사에 [가세요].",why:"가 ends in a vowel, so it takes 세요, not 으세요."},
+    {k:"fix",q:"선생님이 지금 책을 읽세요.",c:["선생님이 지금 책을 읽으세요.","선생님이 지금 책을 일으세요.","선생님이 지금 책을 읽어세요.","선생님이 지금 책을 읽시요."],why:"읽 ends in a consonant, so it takes [s:읽][e:으세요]."},
+    {k:"conj",q:"만들다 → honorific polite",dict:"만들다",ok:"만드세요",tiles:["만","드","세","요","들","으"],why:"[s:만드][e:세요]: the ㄹ drops before 시."}
+  ],
+  poolN:2,
+  pool:[
+    {k:"wrong",q:"Which sentence is wrong?",c:["저는 어머니께서 꽃을 드려요.","어머니께서 요리를 하세요.","저는 할아버지께 전화를 드려요.","할아버지께서 신문을 읽으세요."],fix:"저는 어머니[께] 꽃을 드려요.",why:"께서 marks who does the action. The person receiving the flowers takes 께."},
+    {k:"fix",q:"제 성함은 지은이에요.",c:["제 이름은 지은이에요.","제 성함은 지은예요.","제 연세는 지은이에요.","내 성함은 지은이에요."],why:"성함 raises someone else's name, so for your own use 이름."},
+    {k:"conj",q:"읽다 → honorific formal",dict:"읽다",ok:"읽으십니다",tiles:["읽","으","십","니","다","시","습"],why:"[s:읽][e:으십니다]: a consonant stem takes 으시, then ㅂ니다."}
   ],
   say:[
     {en:"Grandmother is sleeping.", ko:"할머니께서 [주무세요].", ban:"할머니가 [주무셔].", hint:"자다 has its own honorific verb; the ending to a friend goes casual"},

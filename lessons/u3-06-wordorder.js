@@ -48,7 +48,9 @@ LESSONS.push({
     {k:"mc",q:"You point at something next to your friend, far from you. You ask...",c:["그거 뭐야?","이거 뭐야?","저거 뭐야?","어디 뭐야?"],why:"[그거] is near the listener."},
     {k:"mc",q:"이거 뭐야? means...",c:["What is this?","What is that over there?","Who is this?","Where is this?"],why:"[이거] is \"this\", near the speaker."},
     {k:"build",q:"Did you eat? (반말, with the particle dropped)",ok:["밥 먹었어?","너 밥 먹었어?"],x:["너","학교"]},
-    {k:"build",q:"That movie was really fun. (반말, either order is fine)",ok:["진짜 재밌었어 그 영화","그 영화 진짜 재밌었어"],x:["이거"]}
+    {k:"build",q:"That movie was really fun. (반말, either order is fine)",ok:["진짜 재밌었어 그 영화","그 영화 진짜 재밌었어"],x:["이거"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["뭐 마셔요? 물요.","뭐 마셔요? 커피요.","뭐 마셔요? 물이요.","뭐 마셔요? 차요."],fix:"뭐 마셔요? 물[이요].",why:"A noun ending in a consonant takes 이요, not 요."},
+    {k:"fix",q:"뭐 드릴까요? 우유이요.",c:["뭐 드릴까요? 우유요.","뭐 드릴까요? 우유야.","뭐 드릴까요? 우유이야요.","뭐 드릴까요? 우유다."],why:"우유 ends in a vowel, so just add 요: [우유요]."}
   ],
   pool:[
     {k:"mc",q:"응 is...",c:["a casual \"yeah\"","\"no\"","\"not yet\"","\"already\""],why:"[응] is the 반말 yes. With elders, 네."},
@@ -56,7 +58,9 @@ LESSONS.push({
     {k:"mc",q:"In 나 커피 좋아, what has been dropped?",c:["는 after 나 and 가 after 커피","에 after 나 and 를 after 커피","도 after 나 and 만 after 커피","Nothing, it's a mistake"],why:"나[x:는] 커피[x:가] 좋아."},
     {k:"mc",q:"Polite short answer: \"Water, please.\"",c:["물이요.","물야.","물다.","물는요."],why:"A noun ending in a consonant takes 이요: [물이요]."},
     {k:"mc",q:"저거 points to something...",c:["far from both of you","near you","near the listener","you just mentioned"],why:"[저거] is \"that one over there\"."},
-    {k:"mc",q:"진짜 맛있다, 이거. What does 이거 do here?",c:["Says what \"it\" is, added at the end","Marks the verb","Means \"also\"","Asks a question"],why:"[이거] is the afterthought: \"it's really good, this.\""}
+    {k:"mc",q:"진짜 맛있다, 이거. What does 이거 do here?",c:["Says what \"it\" is, added at the end","Marks the verb","Means \"also\"","Asks a question"],why:"[이거] is the afterthought: \"it's really good, this.\""},
+    {k:"wrong",q:"Which sentence is wrong? (You're talking to a teacher.)",c:["응, 먹었어요.","네, 먹었어요.","아니요, 아직 안 먹었어요.","아직요."],fix:"[네], 먹었어요.",why:"응 is the 반말 yes. With a teacher, say 네."},
+    {k:"fix",q:"밥 먹었어? 응, 아직. (you have already eaten)",c:["밥 먹었어? 응, 벌써.","밥 먹었어? 아니, 벌써.","밥 먹었어? 아직, 응.","밥 먹었어? 응, 아직요."],why:"[벌써] means \"already\". 아직 means \"not yet\"."}
   ],
   poolN:3,
   say:[

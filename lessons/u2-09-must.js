@@ -48,7 +48,10 @@ LESSONS.push({
     {k:"mc",q:"At a café you ask 카드 돼요? You're asking…",c:["Do you take cards?","Do I have to pay by card?","Is this your card?","Can I get a card?"],why:"돼요? asks whether something is okay or possible."},
     {k:"mc",q:"Which one means \"have to\"?",c:["가야 돼요","가도 돼요","가면 안 돼요","안 가도 돼요"],why:"-아/어야 돼요 is the spoken \"have to\"."},
     {k:"build",q:"I have to get up early tomorrow.",ok:["내일 일찍 일어나야 해요"],x:["일어나도"]},
-    {k:"build",q:"May I sit here?",ok:["여기 앉아도 돼요"],x:["앉아야"]}
+    {k:"build",q:"May I sit here?",ok:["여기 앉아도 돼요"],x:["앉아야"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["여기서 사진을 찍어면 안 돼요.","여기서 수영하면 안 돼요.","지금 가도 돼요?","내일은 일찍 일어나야 해요."],fix:"여기서 사진을 [c:찍으면] 안 돼요.",why:"찍 ends in a consonant, so it takes 으면: 찍으면 안 돼요."},
+    {k:"fix",q:"도서관에서 먹어도 안 돼요.",c:["도서관에서 먹으면 안 돼요.","도서관에서 먹어면 안 돼요.","도서관에서 먹도 안 돼요.","도서관에서 먹으면 안 해요."],why:"Not allowed is -(으)면 안 돼요: 먹[e:으면 안 돼요]. 먹어도 안 돼요 mixes two endings."},
+    {k:"conj",q:"먹다 → -아/어야 (before 해요)",dict:"먹다",ok:"먹어야",tiles:["먹","어","야","아","으","도"],why:"[s:먹][e:어야]: the base is 먹어, then 야."}
   ],
   pool:[
     {k:"mc",q:"하다 + \"allowed to\"",c:["해도 돼요","하도 돼요","해야 돼요","했도 돼요"],why:"하다 becomes 해, then 도 돼요."},
@@ -57,7 +60,10 @@ LESSONS.push({
     {k:"mc",q:"마시다 + \"have to\"",c:["마셔야 해요","마시야 해요","마시어야요","마셔도 해요"],why:"Base 마셔 + 야 해요."},
     {k:"mc",q:"안 돼요! on its own means…",c:["No! / You can't!","It's fine.","I have to.","Maybe."],why:"안 되다 = not allowed."},
     {k:"mc",q:"\"I don't have to work tomorrow.\"",c:["내일은 일 안 해도 돼요.","내일은 일하면 안 돼요.","내일은 일해야 해요.","내일은 안 일해도 돼요."],why:"Noun + 하다: 일 안 해도 돼요."},
-    {k:"mc",q:"A guest asks 이거 먹어도 돼요? You say yes.",c:["네, 드세요.","네, 먹으면 안 돼요.","아니요, 먹어도 돼요.","네, 먹어야 해요."],why:"네 plus an invitation: 드세요 (Review 2). 네, 먹어도 돼요 also works."}
+    {k:"mc",q:"A guest asks 이거 먹어도 돼요? You say yes.",c:["네, 드세요.","네, 먹으면 안 돼요.","아니요, 먹어도 돼요.","네, 먹어야 해요."],why:"네 plus an invitation: 드세요 (Review 2). 네, 먹어도 돼요 also works."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["지금 가아야 해요.","지금 와야 해요.","지금 먹어도 돼요?","여기서 뛰면 안 돼요."],fix:"지금 [c:가야] 해요.",why:"가 already ends in ㅏ, so the 아 merges in: 가야, not 가아야."},
+    {k:"fix",q:"내일은 학교에 안 가도 해요.",c:["내일은 학교에 안 가도 돼요.","내일은 학교에 안 갔도 돼요.","내일은 학교에 가도 해요.","내일은 학교에 안 가도 안 해요."],why:"Don't have to is 안 -아/어도 [e:돼요], not 해요."},
+    {k:"conj",q:"마시다 → -아/어도 (before 돼요)",dict:"마시다",ok:"마셔도",tiles:["마","셔","도","시","야","아"],why:"[s:마][c:셔][e:도]: 시 + 어 becomes 셔."}
   ],
   poolN:4,
   say:[

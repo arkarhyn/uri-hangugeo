@@ -45,7 +45,9 @@ LESSONS.push({
     {k:"mc",q:"\"I think it's tasty.\" (맛있다)",c:["맛있는 것 같아요","맛있은 것 같아요","맛있 것 같아요","맛있ㄴ 것 같아요"],why:"맛있다 has 있다 in it, so it takes 는: 맛있[는] 것 같아요."},
     {k:"mc",q:"Why say 맛있는 것 같아요 instead of 맛있어요?",c:["It sounds gentler, as your view","It makes it past tense","It turns it into a question","It means \"very tasty\""],why:"[것 같아요] is \"it seems to me\", less blunt than a flat statement."},
     {k:"build",q:"I think it's a bit pricey. (polite)",ok:["좀 비싼 것 같아요"],x:["비싸는","비싸요"]},
-    {k:"build",q:"I think Minsu ate lunch. (polite)",ok:["민수 씨는 점심을 먹은 것 같아요"],x:["먹는","먹을"]}
+    {k:"build",q:"I think Minsu ate lunch. (polite)",ok:["민수 씨는 점심을 먹은 것 같아요"],x:["먹는","먹을"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["이 옷은 작는 것 같아요.","이 방은 좀 큰 것 같아요.","민수 씨는 지금 먹는 것 같아요.","어제 비가 온 것 같아요."],fix:"이 옷은 작[e:은] 것 같아요.",why:"작다 is an adjective, so it takes (으)ㄴ: 작은 것 같아요."},
+    {k:"fix",q:"민수 씨는 어제 파티에 갈 것 같아요.",c:["민수 씨는 어제 파티에 간 것 같아요.","민수 씨는 어제 파티에 간는 것 같아요.","민수 씨는 어제 파티에 갈는 것 같아요.","민수 씨는 어제 파티에 가은 것 같아요."],why:"A guess about the past takes (으)ㄴ: [s:가][e:ㄴ] 것 같아요."}
   ],
   pool:[
     {k:"mc",q:"A friend asks 왜? You have no reason. Reply in 반말:",c:["그냥.","그냥요.","그냥해요.","그냥야."],why:"In 반말, drop the 요: [그냥]."},
@@ -53,7 +55,9 @@ LESSONS.push({
     {k:"mc",q:"좀 비싼 것 같아요 in 반말",c:["좀 비싼 것 같아.","좀 비싼 것 같아요.","좀 비싸는 것 같아.","좀 비싼 것 같아야."],why:"Drop the 요: 좀 비[c:싼] 것 [같아]."},
     {k:"mc",q:"맛있는 거 같아요 vs 맛있는 것 같아요",c:["Same meaning, 거 is the spoken short form","Different, 거 is stronger","Different, 거 is more polite","거 is a mistake"],why:"거 is just the spoken shape of 것."},
     {k:"mc",q:"Saying 이건 제 가방인 것 같아요 about your own bag sounds...",c:["oddly unsure","extra polite","friendly","rude"],why:"것 같아요 hedges. It's strange for a fact you know."},
-    {k:"mc",q:"\"I think it's tasty.\" to a friend",c:["이거 맛있는 것 같아.","이거 맛있는 것 같아야.","이거 맛있는 것 같아요야.","이거 맛있은 것 같아."],why:"Drop the 요: 맛있[는 것 같아]."}
+    {k:"mc",q:"\"I think it's tasty.\" to a friend",c:["이거 맛있는 것 같아.","이거 맛있는 것 같아야.","이거 맛있는 것 같아요야.","이거 맛있은 것 같아."],why:"Drop the 요: 맛있[는 것 같아]."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["저 사람은 선생님은 것 같아요.","저 사람은 학생인 것 같아요.","오늘은 좀 추운 것 같아요.","저는 학생이에요."],fix:"저 사람은 선생님[c:인] 것 같아요.",why:"After a noun, 이다 becomes 인: 선생님인 것 같아요."},
+    {k:"fix",q:"내일 눈이 온 것 같아요.",c:["내일 눈이 올 것 같아요.","어제 눈이 올 것 같아요.","지금 눈이 올는 것 같아요.","내일 눈이 오은 것 같아요."],why:"A guess about tomorrow takes (으)ㄹ: [s:오][e:ㄹ] 것 같아요."}
   ],
   poolN:3,
   say:[

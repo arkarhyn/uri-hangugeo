@@ -38,7 +38,14 @@ LESSONS.push({
     {k:"mc",q:"50 in native Korean",c:["쉰","오십","다섯십","쉬운"],why:"Each native ten has its own word. 50 is 쉰."},
     {k:"mc",q:"3rd floor",c:["삼 층","세 층","셋 층","삼 번"],why:"Floors use Sino numbers."},
     {k:"mc",q:"The phone digits 2580",c:["이오팔공","둘다섯여덟공","이천오백팔십","이십오팔십"],why:"Phone numbers are read digit by digit in Sino, and 0 is 공."},
-    {k:"mc",q:"80,000",c:["팔만","팔십천","팔천","팔십만"],why:"8 × 만 = 팔만."}
+    {k:"mc",q:"80,000",c:["팔만","팔십천","팔천","팔십만"],why:"8 × 만 = 팔만."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["오늘은 육월 이십 일이에요.","오늘은 오월 오 일이에요.","오늘은 시월 십 일이에요.","오늘은 십이월 이십오 일이에요."],fix:"오늘은 [유월] 이십 일이에요.",why:"June is irregular: 유월, not 육월."},
+    {k:"fix",q:"저는 이십오 살이에요.",c:["저는 스물다섯 살이에요.","저는 스물오 살이에요.","저는 이십다섯 살이에요.","저는 스물다섯 세예요."],why:"Age with 살 takes native numbers: [s:스물다섯] 살."}
+  ],
+  poolN:2,
+  pool:[
+    {k:"wrong",q:"Which sentence is wrong?",c:["지금 십 시 이십 분이에요.","지금 세 시 삼십 분이에요.","지금 두 시 십오 분이에요.","지금 열두 시예요."],fix:"지금 [열] 시 이십 분이에요.",why:"Hours take native numbers: 열 시, not 십 시."},
+    {k:"fix",q:"여기는 세 층이에요.",c:["여기는 삼 층이에요.","여기는 셋 층이에요.","여기는 세 층에요.","여기는 삼 층예요."],why:"Floors take Sino numbers: [s:삼] 층."}
   ],
   say:[
     {en:"It's three o'clock.", ko:"지금 [세] 시예요.", ban:"지금 [세] 시야.", hint:"o'clock takes native numbers"},

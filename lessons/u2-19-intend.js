@@ -45,7 +45,10 @@ LESSONS.push({
     {k:"mc",q:"Which is the standard spelling of \"meaning to do\"?",c:["하려고","할려고","하러고","하러려고"],why:"No extra ㄹ: [s:하][e:려고]."},
     {k:"mc",q:"일찍 자려고 했는데 못 잤어요 means…",c:["I meant to go to bed early, but I couldn't.","I'm going to go to bed early.","I went to bed early, so I couldn't sleep.","If I go to bed early, I can't sleep."],why:"-려고 했는데 = meant to, but…"},
     {k:"build",q:"I'm learning Korean to work in Korea.",ok:["한국에서 일하려고 한국어를 배워요","한국어를 한국에서 일하려고 배워요"],x:["일하러"]},
-    {k:"build",q:"I'm planning to rest at home this weekend.",ok:["이번 주말에는 집에서 쉬려고 해요","집에서 이번 주말에는 쉬려고 해요"],x:["쉬으려고"]}
+    {k:"build",q:"I'm planning to rest at home this weekend.",ok:["이번 주말에는 집에서 쉬려고 해요","집에서 이번 주말에는 쉬려고 해요"],x:["쉬으려고"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["책을 읽려고 도서관에 가요.","한국에 가려고 한국어를 배워요.","내일 일찍 일어나려고 해요.","친구를 만나려고 카페에 갔어요."],fix:"책을 [s:읽][e:으려고] 도서관에 가요.",why:"읽다 ends in a consonant, so it takes 으려고."},
+    {k:"fix",q:"음악을 듣으려고 이어폰을 샀어요.",c:["음악을 들으려고 이어폰을 샀어요.","음악을 듣려고 이어폰을 샀어요.","음악을 드려고 이어폰을 샀어요.","음악을 들으러 이어폰을 샀어요."],why:"ㄷ becomes ㄹ before 으: [c:들][e:으려고]."},
+    {k:"conj",q:"걷다 → -(으)려고",dict:"걷다",ok:"걸으려고",tiles:["걸","으","려","고","걷","거"],why:"[c:걸][e:으려고]: ㄷ becomes ㄹ before 으."}
   ],
   pool:[
     {k:"mc",q:"놀다 + -(으)려고",c:["놀려고","놀으려고","노려고","노으려고"],why:"ㄹ stems take no 으."},
@@ -54,7 +57,10 @@ LESSONS.push({
     {k:"mc",q:"\"What are you planning to eat for lunch?\"",c:["점심에 뭐 먹으려고 해요?","점심에 뭐 먹러 해요?","점심에 뭐 먹었으려고 해요?","점심에 뭐 먹으려고 했어요?"],why:"먹으려고 해요 asks about a plan. 했어요 would ask what they meant to eat."},
     {k:"mc",q:"\"I left early so I wouldn't be late.\"",c:["안 늦으려고 일찍 나왔어요.","안 늦으러 일찍 나왔어요.","늦으려고 일찍 안 나왔어요.","안 늦어서 일찍 나왔어요."],why:"The aim is not being late: 안 늦[으려고]."},
     {k:"mc",q:"Which one can't -(으)려고 lead into naturally?",c:["A suggestion like 갈까요?","A statement like 일해요","A past action like 샀어요","A plan like 모으고 있어요"],why:"-(으)려고 doesn't lead into requests or suggestions."},
-    {k:"mc",q:"In 반말: \"I was going to call you.\"",c:["너한테 전화하려고 했어.","너한테 전화하려고 했어요.","너한테 전화하러 했어.","너한테 전화했으려고 해."],why:"-(으)려고 stays; only 했어요 loses its 요."}
+    {k:"mc",q:"In 반말: \"I was going to call you.\"",c:["너한테 전화하려고 했어.","너한테 전화하려고 했어요.","너한테 전화하러 했어.","너한테 전화했으려고 해."],why:"-(으)려고 stays; only 했어요 loses its 요."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["한국어를 잘하러 매일 공부해요.","여행 가려고 돈을 모아요.","친구를 만나러 공원에 갔어요.","커피를 마시러 카페에 가요."],fix:"한국어를 [s:잘하][e:려고] 매일 공부해요.",why:"공부하다 isn't a verb of moving, so it needs -(으)려고, not -(으)러."},
+    {k:"fix",q:"친구를 돕으려고 일찍 왔어요.",c:["친구를 도우려고 일찍 왔어요.","친구를 돕려고 일찍 왔어요.","친구를 도와려고 일찍 왔어요.","친구를 도오려고 일찍 왔어요."],why:"ㅂ becomes 우, which takes the place of 으: [s:도][c:우][e:려고]."},
+    {k:"conj",q:"살다 → -(으)려고",dict:"살다",ok:"살려고",tiles:["살","려","고","사","으"],why:"[s:살][e:려고]: ㄹ stems take no 으."}
   ],
   poolN:3,
   say:[

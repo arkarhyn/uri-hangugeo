@@ -42,7 +42,10 @@ LESSONS.push({
     {k:"mc",q:"\"Come quickly!\" to a close friend",c:["빨리 와!","빨리 오지 마!","빨리 와자!","빨리 오세요요!"],why:"In 반말, 와 (와요 minus 요) works as an instruction."},
     {k:"mc",q:"\"Please don't park here.\" (softly)",c:["여기에 주차하지 말아 주세요.","여기에 주차해 주세요.","여기에 주차 안 주세요.","여기에 주차하지 주세요."],why:"-지 말아 주세요 is a softer \"don't\"."},
     {k:"build",q:"Please wait a moment.",ok:["잠깐만 기다려 주세요"],x:["기다리지"]},
-    {k:"build",q:"Don't go yet.",ok:["아직 가지 마세요"],x:["안"]}
+    {k:"build",q:"Don't go yet.",ok:["아직 가지 마세요"],x:["안"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["물을 많이 마시으세요.","물을 많이 마시세요.","문 좀 닫으세요.","길에서 뛰지 마세요."],fix:"물을 많이 [c:마시세요].",why:"마시 ends in a vowel, so it takes 세요 with no 으."},
+    {k:"fix",q:"여기서 뛰어 마세요.",c:["여기서 뛰지 마세요.","여기서 뛰지 말세요.","여기서 뛰어지 마세요.","여기서 뛰지 마세."],why:"Don't is stem + 지 마세요: [s:뛰][e:지 마세요]."},
+    {k:"conj",q:"앉다 → -(으)세요",dict:"앉다",ok:"앉으세요",tiles:["앉","으","세","요","아","어"],why:"[s:앉][e:으세요]: a consonant stem takes 으세요."}
   ],
   pool:[
     {k:"mc",q:"오다 as a polite request",c:["오세요","오으세요","와세요","왔세요"],why:"Vowel stem + 세요."},
@@ -51,7 +54,10 @@ LESSONS.push({
     {k:"mc",q:"Someone is leaving your house. You say…",c:["안녕히 가세요.","안녕히 계세요.","안녕히 주무세요.","안녕히 오세요."],why:"가세요 (go well) to the person leaving."},
     {k:"mc",q:"You're leaving a shop. You say…",c:["안녕히 계세요.","안녕히 가세요.","안녕히 드세요.","안녕히 마세요."],why:"계세요 (stay well) to the person staying."},
     {k:"mc",q:"만지지 마세요 means…",c:["Do not touch.","Please touch it.","No photos.","No running."],why:"만지다 = to touch."},
-    {k:"mc",q:"\"Don't forget.\" (casual)",c:["잊지 마.","잊어 마.","안 잊어.","잊지 마요요."],why:"Casual -지 마."}
+    {k:"mc",q:"\"Don't forget.\" (casual)",c:["잊지 마.","잊어 마.","안 잊어.","잊지 마요요."],why:"Casual -지 마."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["아이스크림을 먹으지 마세요.","문을 열지 마세요.","천천히 읽으세요.","잠깐만 기다려 주세요."],fix:"아이스크림을 [c:먹지] 마세요.",why:"지 마세요 attaches straight to the stem, with no 으."},
+    {k:"fix",q:"여기에 앉으지 마세요.",c:["여기에 앉지 마세요.","여기에 앉아지 마세요.","여기에 앉으세요 마세요.","여기에 앉지 말세요."],why:"No 으 before 지 마세요: [s:앉][e:지 마세요]."},
+    {k:"conj",q:"닫다 → -(으)세요",dict:"닫다",ok:"닫으세요",tiles:["닫","으","세","요","다","아"],why:"[s:닫][e:으세요]: a consonant stem takes 으세요."}
   ],
   poolN:4,
   say:[

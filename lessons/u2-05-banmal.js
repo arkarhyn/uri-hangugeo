@@ -44,7 +44,10 @@ LESSONS.push({
     {k:"mc",q:"Who is it normally fine to use 반말 with?",c:["A close friend your age","Your boss","A shop clerk","Your partner's grandmother"],why:"반말 is for close friends, a partner, and younger family, once you've agreed on it."},
     {k:"mc",q:"\"Thanks.\" to a close friend (casual, no 요)",c:["고마워.","고마워요.","감사합니다.","고마워자."],why:"Take 고마워요 and drop the 요."},
     {k:"build",q:"What are you doing now? (casual)",ok:["지금 뭐 해"],x:["해요"]},
-    {k:"build",q:"I'm going to go home. (casual)",ok:["나는 집에 갈 거야","집에 갈 거야"],x:["저는","거예요"]}
+    {k:"build",q:"I'm going to go home. (casual)",ok:["나는 집에 갈 거야","집에 갈 거야"],x:["저는","거예요"]},
+    {k:"wrong",q:"Which sentence is wrong?",c:["민수 씨야, 같이 가자.","민수야, 같이 가자.","지은아, 뭐 해?","응, 나도 갈 거야."],fix:"[c:민수야], 같이 가자.",why:"To call a friend, use the name plus 아/야, never 씨."},
+    {k:"fix",q:"아니, 내 친구이야.",c:["아니, 내 친구야.","아니, 내 친구예야.","아니, 내 친구여.","아니, 내 친구가야."],why:"친구 ends in a vowel, so the casual form is [e:야], not 이야."},
+    {k:"conj",q:"먹다 → past 반말",dict:"먹다",ok:"먹었어",tiles:["먹","었","어","요","았","자"],why:"[s:먹][e:었어]: the past 먹었어요 with 요 dropped."}
   ],
   pool:[
     {k:"mc",q:"봐요 in 반말",c:["봐","보","봐자","보아요"],why:"Drop 요."},
@@ -55,7 +58,10 @@ LESSONS.push({
     {k:"mc",q:"제 (my) in 반말",c:["내","나","너","네요"],why:"제 becomes 내."},
     {k:"mc",q:"아니요 (the answer \"no\") in 반말",c:["아니","아니야","안","아니요야"],why:"The answer is just 아니. 아니야 means \"it isn't\"."},
     {k:"mc",q:"너 means…",c:["you","I","my","we"],why:"너 is the casual \"you\"."},
-    {k:"mc",q:"\"Let's eat together.\" (casual)",c:["같이 먹자.","같이 먹어자.","같이 먹을자.","같이 먹자요."],why:"Stem 먹 + 자."}
+    {k:"mc",q:"\"Let's eat together.\" (casual)",c:["같이 먹자.","같이 먹어자.","같이 먹을자.","같이 먹자요."],why:"Stem 먹 + 자."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["민수아, 뭐 해?","지은아, 뭐 해?","민수야, 밥 먹었어?","같이 가자."],fix:"[c:민수야], 뭐 해?",why:"민수 ends in a vowel, so the name takes 야, not 아."},
+    {k:"fix",q:"응, 나 학생야.",c:["응, 나 학생이야.","응, 나 학생예야.","응, 나 학생이예야.","응, 나 학생아."],why:"학생 ends in a consonant, so the casual form is [e:이야]."},
+    {k:"conj",q:"학생이에요 → 반말",dict:"학생이에요",ok:"학생이야",tiles:["학","생","이","야","요","에"],why:"[s:학생][e:이야]: after a consonant, 이에요 becomes 이야."}
   ],
   poolN:4,
   say:[

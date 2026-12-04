@@ -105,9 +105,9 @@ The lesson plan becomes a set of steps you click through like the slides, not a 
 
 **3.6 One-screen recap per lesson.** The rules, the change chains and the 5 most useful sentences on one card. It's for looking something up mid-conversation, the start of next session, and printing. PLAN.md already lists this as "summary cards, later".
 
-**3.7 Listening items in Practice.** Questions where you only hear the Korean (TTS) and pick the meaning, or rebuild what you heard with tiles. These are cheap to add because the audio already exists. PLAN.md's warning still applies: device voices are fine for practice, not a replacement for real listening (your podcasts are).
+**3.7 Listening items in Practice.** Questions where you only hear the Korean (TTS) and pick the meaning, or rebuild what you heard with tiles. These are cheap to add because the audio already exists. PLAN.md's warning still applies: device voices are fine for practice, not a replacement for real listening (your podcasts are). **Built 2026-12-04 (branch `practice-listen`):** every lesson with Say-it sentences gets two listening items per Practice run, made in code from those sentences (polite form): *Hear it* (pick the meaning from four) and *Hear and build* (word tiles plus one stray word). The Korean plays as the question opens; Play again or R repeats it, and it is shown with its meaning after you answer. Only on devices with a Korean voice. Not tracked as misses (they change every run), so they don't appear under What to reteach.
 
-**3.8 More kinds of practice.** Each lesson currently has two kinds (multiple choice and builder). Worth adding:
+**3.8 More kinds of practice.** Each lesson currently has two kinds (multiple choice and builder). **Rolled out 2026-12-04 (branch `practice-listen`):** every unit 1 to 3 lesson now has one *wrong* and one *fix* item in `ex` and one more of each in `pool`, plus *conj* items in lessons that teach a form change (not unit 3, numbers or counters). Scenarios and topics don't get them. Originally proposed:
 - *Which one is wrong?* Four sentences, one with a real mistake (wrong particle, wrong irregular form).
 - *Fix it:* one wrong sentence, pick the fixed version.
 - *Conjugation tiles:* stem + ending tiles to build 추워요 from 춥다. This fits the change chains already on the slides.
