@@ -145,11 +145,22 @@ function setCovered(id,on){ const r=lessonRec(id); r.cov=on; if(!on) delete r.co
 //   ses-<lesson>         a finished Study together session, one row for each person who was there
 //   shk-<lesson>-<step>  a session step someone marked as shaky
 // <code> is a hash of the question, so it survives reordering but not editing the question.
-// Only questions written in a lesson's ex and pool are tracked (not the made-up scene or cloze ones).
+// Questions written in a lesson's ex and pool are tracked by question. Topic cloze questions are made up
+// fresh each time, so they're tracked by the target word instead (<code> hashes "cloze|<word>"), and
+// bringing one back builds a new cloze for that word. The made-up position scenes aren't tracked.
 const LOG_RE=/^(mis|fix|ses|shk)-/;
 const fnv = s => { let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36).padStart(7,"0"); };
-const QKEY=new Map(), QBYKEY=new Map(); // question object <-> "<lesson id>-<code>"
+const QKEY=new Map(), QBYKEY=new Map(); // question object <-> "<lesson id>-<code>"; cloze keys map to {L, word}
 LESSONS.forEach(L=>L.ex.concat(L.pool||[]).forEach(it=>{ const k=L.id+"-"+fnv([it.k,it.q,JSON.stringify(it.c||it.ok||it.tiles)].join("|")); QKEY.set(it,k); QBYKEY.set(k,{L,it}); }));
+const clozeKey = (L,word) => L.id+"-"+fnv("cloze|"+word);
+// Registered on first use: the topic text helpers are defined further down the file.
+let clozeReady=false;
+function ensureCloze(){
+  if(clozeReady) return; clozeReady=true;
+  LESSONS.filter(L=>L.passage).forEach(L=>{ for(const [w,us] of tgtUses(L)) if(us.length) QBYKEY.set(clozeKey(L,w),{L,word:w}); });
+}
+// A question to ask for a tracked key: the written question, or a fresh cloze for the word.
+function itemOf(k){ const e=QBYKEY.get(k); return e.it || clozeOne(e.L, tgtUses(e.L), e.word); }
 // This device keeps its own copy of the marks it sent, so the lists are right before the Sheet answers.
 const QLOG_KEY="uri-hangugeo.qlog";
 function qlog(){ try{ const a=JSON.parse(localStorage.getItem(QLOG_KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
@@ -169,6 +180,7 @@ function markRows(){
 }
 // nameKey -> {name, q: Map(question key -> {n: times missed, open: not right since, at})}
 function missLog(){
+  ensureCloze();
   const by=new Map();
   for(const r of markRows()){
     const m=/^(mis|fix)-(.+)$/.exec(r.item); if(!m || !QBYKEY.has(m[2]) || hiddenName(r.who)) continue;
@@ -182,7 +194,7 @@ function missLog(){
 const openOf = (log,name) => { const p=log.get(nameKey(name)); return p ? [...p.q].filter(([,x])=>x.open).map(([k])=>k) : []; };
 // quiz() calls this after every answer: a miss is logged, and a right answer closes your open miss.
 function noteResult(it, ok){
-  const k=QKEY.get(it); if(!k || !myName) return;
+  const k=QKEY.get(it)||it.qk; if(!k || !myName) return;
   if(!ok) logMark("mis-"+k);
   else if(openOf(missLog(), myName).includes(k)) logMark("fix-"+k);
 }
@@ -923,16 +935,17 @@ function practiceItems(L){
 // Topic cloze: a sentence from the passage or a conversation with one target word blanked, and four
 // target words from the same topic to pick from. The English stays on screen, so only one choice fits.
 function clozeItems(L,n){
-  const U=tgtUses(L), keys=shuffle([...U.keys()].filter(k=>U.get(k).length)).slice(0,n), out=[];
-  for(const k of keys){
-    const u=pick(U.get(k)); let hit=false;
-    const q=String(u.ko).replace(TGT_RE,(m,f,w)=>{ const v=vocabOf(L,w||strip(f)); if(!hit && v && v[0]===k){ hit=true; return "___"; } return f; });
-    // Distractors: forms of the topic's other words, as they appear in the text.
-    const forms=[...U.entries()].filter(([kk])=>kk!==k).flatMap(([,us])=>us.map(x=>x.form)).filter(f=>f!==u.form);
-    const v=vocabOf(L,k);
-    out.push({k:"mc", q, sub:u.en, c:uniq4(u.form, [...new Set(forms)]), why:`${v[0]}: ${v[1]}. From ${u.where}.`});
-  }
-  return out;
+  const U=tgtUses(L);
+  return shuffle([...U.keys()].filter(k=>U.get(k).length)).slice(0,n).map(k=>clozeOne(L,U,k));
+}
+// One cloze for target word k, from a random sentence it's used in. qk is the key its misses go under.
+function clozeOne(L,U,k){
+  const u=pick(U.get(k)); let hit=false;
+  const q=String(u.ko).replace(TGT_RE,(m,f,w)=>{ const v=vocabOf(L,w||strip(f)); if(!hit && v && v[0]===k){ hit=true; return "___"; } return f; });
+  // Distractors: forms of the topic's other words, as they appear in the text.
+  const forms=[...U.entries()].filter(([kk])=>kk!==k).flatMap(([,us])=>us.map(x=>x.form)).filter(f=>f!==u.form);
+  const v=vocabOf(L,k);
+  return {k:"mc", q, sub:u.en, c:uniq4(u.form, [...new Set(forms)]), why:`${v[0]}: ${v[1]}. From ${u.where}.`, qk:clozeKey(L,k)};
 }
 function renderPractice(L,pane){
   const rec=lessonRec(L.id);
@@ -1217,7 +1230,7 @@ function renderRoles(L,pane){
 // Twelve questions: up to 5 you got wrong and haven't got right since, then the rest from lessons
 // you've started (all lessons until you've started two), lessons practised longer ago coming up more.
 function reviewItems(){
-  const open=shuffle(openOf(missLog(), myName)).slice(0,5).map(k=>QBYKEY.get(k).it);
+  const open=shuffle(openOf(missLog(), myName)).slice(0,5).map(itemOf);
   const touched=LESSONS.filter(L=>{ const r=state.lessons[L.id]; return r && (r.tries||r.slides||r.cov); });
   const from=touched.length>=2 ? touched : LESSONS, now=Date.now(), items=open.slice(), cand=[];
   from.forEach(L=>{ const r=state.lessons[L.id], w=1+Math.min(30,(now-((r&&r.at)||0))/864e5);
@@ -1459,14 +1472,16 @@ function renderReteach(){
     const t=tally.get(k)||{n:0,who:[],at:0}; t.n+=x.n; t.who.push([p.name,x.n]); t.at=Math.max(t.at,x.at); tally.set(k,t); }
   const top=[...tally].sort((a,b)=>b[1].who.length-a[1].who.length || b[1].n-a[1].n || b[1].at-a[1].at).slice(0,12);
   const groups=new Map(); top.forEach(([k,t])=>{ const L=QBYKEY.get(k).L; if(!groups.has(L)) groups.set(L,[]); groups.get(L).push([k,t]); });
-  const qRow=([k,t])=>{ const it=QBYKEY.get(k).it;
-    return `<li><div class="rtq${/[가-힣]/.test(it.q)?" ko":""}">${hl(it.q)}</div>
-      <div class="rta">${it.k==="wrong"?"Mistake":"Answer"}: <span class="ko">${esc(ansOf(it))}</span></div>
+  const qRow=([k,t])=>{ const e=QBYKEY.get(k), it=e.it, v=e.word&&vocabOf(e.L,e.word);
+    return `<li>${v?`<div class="rtq ko">${esc(v[0])}</div>
+      <div class="rta">Topic word (fill in the blank): ${esc(v[1])}</div>`
+      :`<div class="rtq${/[가-힣]/.test(it.q)?" ko":""}">${hl(it.q)}</div>
+      <div class="rta">${it.k==="wrong"?"Mistake":"Answer"}: <span class="ko">${esc(ansOf(it))}</span></div>`}
       <div class="rtwho">${t.who.map(([n,c])=>`<span class="chip">${esc(n)}${c>1?" ×"+c:""}</span>`).join("")}</div></li>`; };
   const sess=recentSessions(5);
   const day=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
   box.innerHTML = `<h2>What to reteach</h2>
-    <p class="muted rtp">Practice and Mixed review questions someone got wrong and hasn't got right since. Getting one right clears it for whoever is studying on this device.</p>
+    <p class="muted rtp">Practice and Mixed review questions someone got wrong and hasn't got right since. Topic fill-in-the-blank misses are listed by word. Getting one right clears it for whoever is studying on this device.</p>
     ${top.length?[...groups].map(([L,rows])=>`<h3 class="rth"><a href="#lesson-${L.id}">${esc(L.title)}</a></h3><ul class="rtl">${rows.map(qRow).join("")}</ul>`).join("")
       +`<div class="brow"><button class="btn primary" id="rtgo">Practise these ${top.length}</button></div><div id="rtqz"></div>`
       :`<p class="muted">Nothing to reteach yet. Questions anyone gets wrong show up here until they get them right.</p>`}
@@ -1476,7 +1491,7 @@ function renderReteach(){
   const go=$("#rtgo",box); if(!go) return;
   go.onclick=()=>{
     const qz=$("#rtqz",box); go.disabled=true;
-    quiz(qz, shuffle(top.map(([k])=>QBYKEY.get(k).it)), (right,total)=>{
+    quiz(qz, shuffle(top.map(([k])=>itemOf(k))), (right,total)=>{
       qz.innerHTML=`<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div><div class="brow"><button class="btn primary" id="rtback">Back to the list</button></div></div>`;
       // Sending the marks clears the cached Sheet rows, so reload them before redrawing everyone's list.
       $("#rtback",qz).onclick=async()=>{ if(SHEET_URL && sheetRows===null) await fetchSheet(); if(view==="progress") renderReteach(); };
