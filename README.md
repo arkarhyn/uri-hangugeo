@@ -24,7 +24,7 @@ The site is plain files with no build step: `index.html` (the page shell), `styl
 4. Click **Deploy**, approve the permissions prompt (Google warns because the script is unverified: Advanced → Go to project), then copy the **Web app URL** (ends in `/exec`).
 5. In `app.js`, set `const SHEET_URL = "https://script.google.com/macros/s/…/exec";`, then commit and push.
 
-The sheet stores only the name each person types on the site and their scores. Anyone who has the `/exec` URL could read or add rows, so use first names or nicknames.
+The script keeps scores on a **Log** tab and saved sentences (My sentences) on a **Saved** tab, which it creates itself. The sheet stores only the name each person types on the site, their scores and the sentences they save. Anyone who has the `/exec` URL could read or add rows, so use first names or nicknames.
 
 If you edit `Code.gs` later, use **Deploy → Manage deployments → Edit → New version**. That keeps the same URL.
 

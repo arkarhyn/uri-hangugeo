@@ -230,7 +230,7 @@ const openAnyway = new Set();
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbz-7LsOwsXd_lPF03K0-2QqE6ZgazCKT0m56-64j2to6QmrnyT2S8Qefr7dPSryPkGA/exec";
 const NAME_KEY="uri-hangugeo.name", PEND_KEY="uri-hangugeo.pending";
 let myName=""; try{ myName=localStorage.getItem(NAME_KEY)||""; }catch(e){}
-let sync="local", sheetRows=null, sheetErr=false, flushing=false, retryTimer=0;
+let sync="local", sheetRows=null, sheetSaved=null, sheetErr=false, flushing=false, retryTimer=0;
 function setSync(s){ sync=s; $("#sync").dataset.s=s; updateWho(); }
 function updateWho(){
   const el=$("#sync"), n=SHEET_URL ? loadPending().length : 0;
@@ -264,9 +264,9 @@ function newId(){
   try{ crypto.getRandomValues(b); }catch(e){ for(let i=0;i<b.length;i++) b[i]=Math.random()*256|0; }
   return Date.now().toString(36)+"-"+Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
 }
-function logEvent(kind, item, right, total, who, at){
+function logEvent(kind, item, right, total, who, at, extra){
   if(!SHEET_URL) return;
-  const p=loadPending(); p.push({id:newId(), who:who||myName, kind, item, right, total, at:at||Date.now()}); savePending(p);
+  const p=loadPending(); p.push(Object.assign({id:newId(), who:who||myName, kind, item, right, total, at:at||Date.now()}, extra||{})); savePending(p);
   flushLog();
 }
 // Sends queued events and drops only the ones the Sheet confirms (saved, already there, or rejected).
@@ -293,6 +293,7 @@ async function flushLog(opts){
   }catch(e){ ok=false; }
   flushing=false; sheetRows=null;
   if(ok && !loadPending().length) setSync("cloud");
+  else if(ok) flushLog(opts);  // more was queued while this send was out (several ☆ in a row): send it now
   else { setSync("offline"); retryTimer=setTimeout(flushLog, 60000); }
 }
 // Leaving or hiding the page (phone locked, tab closed, app switched): queue the running
@@ -304,7 +305,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState=
 window.addEventListener("online", ()=>flushLog());
 async function fetchSheet(){
   if(!SHEET_URL) return;
-  try{ const r=await fetch(SHEET_URL+"?t="+Date.now()); const j=await r.json(); sheetRows=Array.isArray(j.rows)?j.rows:[]; sheetErr=false; pullMine(); }
+  try{ const r=await fetch(SHEET_URL+"?t="+Date.now()); const j=await r.json(); sheetRows=Array.isArray(j.rows)?j.rows:[]; sheetSaved=Array.isArray(j.saved)?j.saved:[]; sheetErr=false; pullMine(); }
   catch(e){ sheetErr=true; }
 }
 // Copies this person's Sheet record into this device's state, so the lesson list
@@ -345,6 +346,7 @@ let view="home", keyHandler=null, leaveHook=null, lessonTab="slides", slideIdx={
 document.addEventListener("keydown", e=>{ if(keyHandler && !e.metaKey && !e.ctrlKey && !e.altKey) keyHandler(e); });
 document.addEventListener("click", e=>{
   const s=e.target.closest("[data-say]"); if(s){ say(s.dataset.say, s.dataset.v); return; }
+  const m=e.target.closest("[data-mk]"); if(m){ toggleMine(m); return; }
   const t=e.target.closest(".tgt"); if(t){ e.stopPropagation(); showGloss(t); return; }
   if(!e.target.closest(".gloss")) hideGloss();
 });
@@ -378,9 +380,10 @@ function route(){
   else if(h==="who"){ view="who"; renderWho(); }
   else if(h==="review"){ view="review"; renderReview(); }
   else if(h==="say"){ view="say"; renderSayGym(); }
+  else if(h==="mine"){ view="mine"; renderMine(); }
   else if(h==="progress"){ view="progress"; renderProgress(); }
   else { view="home"; renderHome(); }
-  $$("nav a").forEach(a=>a.setAttribute("aria-current", a.dataset.nav===(view==="lesson"?"home":view) ? "page" : "false"));
+  $$("nav a").forEach(a=>a.setAttribute("aria-current", a.dataset.nav===(view==="lesson"?"home":view==="mine"?"say":view) ? "page" : "false"));
 }
 const app = $("#app");
 const wg = s => `<div class="wg" aria-label="${esc(s)}">${[...s].map(ch=>ch===" "?'<span class="sp"></span>':`<span>${esc(ch)}</span>`).join("")}</div>`;
@@ -532,7 +535,7 @@ function showTab(L){
 const tableHTML = t => `<div class="tw"><table><thead><tr>${t[0].map(c=>`<th>${hl(c)}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(r=>`<tr>${r.map(c=>`<td class="ko">${hl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 // A change chain (stem -> ... -> final form); withSay adds a play button for the final form.
 const chainHTML = (c,withSay) => `<div class="chain">${c.map((x,j)=>(j?`<span class="arr" aria-label="becomes"></span>`:"")+`<span class="stp ko${j===c.length-1?" fin":""}">${hl(x)}</span>`).join("")}${withSay?sayBtn(c[c.length-1]):""}</div>`;
-const exHTML = ([k,e]) => `<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div></div>`;
+const exHTML = ([k,e,ban]) => `<div class="ex">${sayBtn(k)}<div><div class="k1 ko">${hl(k)}</div><div class="e1">${esc(e)}</div></div>${mineBtn(k,e,ban,curL&&curL.id)}</div>`;
 function present(el){ if(el.requestFullscreen) el.requestFullscreen().catch(()=>toast("Full screen isn't available here.")); else toast("Full screen isn't available here."); }
 function slideHTML(s){
   let h=`<h2>${hl(s.h)}</h2>`;
@@ -638,7 +641,7 @@ function renderRecap(L,pane){
   sl.forEach(s=>(s.steps||[]).forEach(c=>{ const k=c.join("|"); if(!seen.has(k)){ seen.add(k); chains.push(c); } }));
   const tabs=sl.filter(s=>s.t).slice(0,2).map(s=>s.t);
   const fromSay=!R.ex && L.say && L.say.length;
-  const ex=(R.ex || (fromSay ? L.say.map(x=>[x.ko,x.en]) : [].concat(...sl.map(s=>s.ex||[])))).slice(0,5);
+  const ex=(R.ex || (fromSay ? L.say.map(x=>[x.ko,x.en,x.ban]) : [].concat(...sl.map(s=>s.ex||[])))).slice(0,5);
   pane.innerHTML=`<article class="recap" id="recap">
     <div class="rchead"><div><span class="ko rcko">${esc(L.ko)}</span> <strong>${esc(L.title)}</strong></div>
       <button class="btn rcprint" id="rcprint">Print</button></div>
@@ -1010,7 +1013,7 @@ const RATES=[["Got it","got"],["Close","close"],["Missed it","miss"]];
 let sayRec={}; try{ const o=JSON.parse(localStorage.getItem(SAY_KEY)||"{}"); if(o && typeof o==="object") sayRec=o; }catch(e){}
 let sayLevel="yo"; try{ if(localStorage.getItem(SAYLV_KEY)==="ban") sayLevel="ban"; }catch(e){}
 const LV={yo:"해요", ban:"반말"}, LVLONG={yo:"polite 해요", ban:"casual 반말"};
-const sayKey = c => c.L.id+"|"+c.it.en;
+const sayKey = c => c.key || c.L.id+"|"+c.it.en;
 function rateSay(c,r){ const k=sayKey(c), x=sayRec[k]||{}; sayRec[k]={r, n:(+x.n||0)+1, at:Date.now()}; try{ localStorage.setItem(SAY_KEY, JSON.stringify(sayRec)); }catch(e){} }
 function setSayLevel(v){ sayLevel=v; try{ localStorage.setItem(SAYLV_KEY,v); }catch(e){} }
 const sayCards = L => (L.say||[]).map(it=>({L,it}));
@@ -1021,17 +1024,19 @@ function sayRun(el, cards, opts){
   el.className="quiz saycard";
   const draw=()=>{
     if(i>=cards.length){ keyHandler=null; opts.done(counts, rated); return; }
-    const c=cards[i], it=c.it, main=sayLevel==="ban"?it.ban:it.ko, other=sayLevel==="ban"?it.ko:it.ban;
-    const alts=(sayLevel==="ban"?it.banAlt:it.alt)||[];
-    el.innerHTML = `<div class="qhead"><span>Say it in Korean${opts.from?` · <a href="#lesson-${c.L.id}">${esc(c.L.title)}</a>`:""}</span><span>${i+1} / ${cards.length}</span></div>
+    // A saved sentence from an example or a dialogue line has one form only (no 반말 field): no level switch.
+    const c=cards[i], it=c.it, two=!!it.ban, ban=two&&sayLevel==="ban", main=ban?it.ban:it.ko, other=ban?it.ko:it.ban;
+    const alts=(ban?it.banAlt:it.alt)||[];
+    const from=c.key?`<a href="#mine">My sentences</a>`:`<a href="#lesson-${c.L.id}">${esc(c.L.title)}</a>`;
+    el.innerHTML = `<div class="qhead"><span>Say it in Korean${opts.from?` · ${from}`:""}</span><span>${i+1} / ${cards.length}</span></div>
       <div class="qbar"><i style="width:${(i/cards.length*100).toFixed(1)}%"></i></div>
-      <div class="modes lvsw" role="group" aria-label="Speech level">${["yo","ban"].map(v=>`<button data-lv="${v}" aria-pressed="${sayLevel===v}">${LVLONG[v]}</button>`).join("")}</div>
+      ${two?`<div class="modes lvsw" role="group" aria-label="Speech level">${["yo","ban"].map(v=>`<button data-lv="${v}" aria-pressed="${sayLevel===v}">${LVLONG[v]}</button>`).join("")}</div>`:""}
       <div class="sayen">${esc(it.en)}</div>
       ${it.hint?`<div class="sayhint">Hint: ${hl(it.hint)}</div>`:""}
       ${!shown?`<div class="brow"><button class="btn primary" id="reveal">Show answer</button><span class="muted sayk">Say it out loud first · Space</span></div>`
-      :`<div class="sayans"><span class="lvtag">${LV[sayLevel]}</span><span class="ko">${hl(main)}</span>${sayBtn(main)}</div>
+      :`<div class="sayans">${two?`<span class="lvtag">${LV[sayLevel]}</span>`:""}<span class="ko">${hl(main)}</span>${sayBtn(main)}${mineBtn(it.ko,it.en,it.ban,c.src||c.L.id)}</div>
         ${alts.length?`<div class="sayalt">Also fine: ${alts.map(a=>`<span class="ko">${esc(a)}</span>`).join(" · ")}</div>`:""}
-        <div class="sayother"><span class="lvtag">${LV[sayLevel==="ban"?"yo":"ban"]}</span><span class="ko">${hl(other)}</span>${sayBtn(other)}</div>
+        ${two?`<div class="sayother"><span class="lvtag">${LV[ban?"yo":"ban"]}</span><span class="ko">${hl(other)}</span>${sayBtn(other)}</div>`:""}
         ${it.note?`<div class="note saynote">${hl(it.note)}</div>`:""}
         <div class="rate" role="group" aria-label="How did you do?">${RATES.map(([t,cl],r)=>`<button class="btn ${cl}" data-r="${r}"><span class="kbd">${r+1}</span>${t}</button>`).join("")}</div>`}`;
     $$(".lvsw button",el).forEach(b=>b.onclick=()=>{ setSayLevel(b.dataset.lv); draw(); });
@@ -1068,17 +1073,24 @@ function renderSayTab(L,pane){
 // The Gym mixes sentences from lessons you've opened (all lessons if that's under 8 sentences).
 // Missed first, then close, then never tried, then the got-its you haven't seen longest.
 const SAY_N=10;
+// Saved sentences (My sentences) always join, whichever lesson they came from; one you haven't tried
+// yet comes ahead of an untried lesson sentence, since you picked it. A saved Say-it sentence is
+// already in its lesson's set, so it isn't added twice.
+const sayPri = c => { const x=sayRec[sayKey(c)]; if(!x) return c.key?2.5:2; if(x.r===2) return 4; if(x.r===1) return 3; return Math.min(1.9,(Date.now()-(+x.at||0))/(7*864e5)); };
+const byPri = (cards,n) => shuffle(shuffle(cards.slice()).sort((a,b)=>sayPri(b)-sayPri(a)).slice(0,n));
 function sayGymCards(){
   const withSay=LESSONS.filter(l=>l.say&&l.say.length), open=withSay.filter(l=>status(l.id)!=="new");
   const src=open.reduce((n,l)=>n+l.say.length,0)>=8 ? open : withSay;
-  const all=[].concat(...src.map(sayCards));
-  const pri=c=>{ const x=sayRec[sayKey(c)]; if(!x) return 2; if(x.r===2) return 4; if(x.r===1) return 3; return Math.min(1.9,(Date.now()-(+x.at||0))/(7*864e5)); };
-  return {cards:shuffle(shuffle(all).sort((a,b)=>pri(b)-pri(a)).slice(0,SAY_N)), all, open:src===open};
+  const lessonCards=[].concat(...src.map(sayCards)), have=new Set(lessonCards.map(c=>strip(c.it.ko)));
+  const mine=mineCards().filter(c=>!have.has(c.it.ko));
+  const all=lessonCards.concat(mine);
+  return {cards:byPri(all,SAY_N), all, open:src===open, nMine:mine.length};
 }
 function renderSayGym(){
   const g=sayGymCards(), redoN=toRedo(g.all).length;
   app.innerHTML = `<div class="lhead"><div class="eyebrow">Speaking practice</div>${wg("말해 보세요")}<h1>Say it in Korean</h1>
-    <p class="lede" style="margin:0">${g.all.length?`${Math.min(SAY_N,g.all.length)} sentences from ${g.open?"the lessons you've opened":"every lesson"}, different each time. Ones you marked missed or close come back first${redoN?` (${redoN} waiting)`:""}. Ratings stay on this device.`:"No lessons have Say-it sentences yet."}</p></div><div id="sq"></div>`;
+    <p class="lede" style="margin:0">${g.all.length?`${Math.min(SAY_N,g.all.length)} sentences from ${g.open?"the lessons you've opened":"every lesson"}${g.nMine?" and your saved sentences":""}, different each time. Ones you marked missed or close come back first${redoN?` (${redoN} waiting)`:""}. Ratings stay on this device.`:"No lessons have Say-it sentences yet."}</p>
+    <p class="muted" style="margin:8px 0 0"><a href="#mine">My sentences (${mineList().length})</a> · tap ☆ on any example, dialogue line or answer to save it.</p></div><div id="sq"></div>`;
   if(!g.all.length) return;
   sayRun($("#sq"), g.cards, {from:true, done:(counts,rated)=>{
     const s=sayScore(counts, rated, "New set", `<a class="btn" href="#home">Lessons</a>`);
@@ -1086,6 +1098,73 @@ function renderSayGym(){
     const rd=$("#redo"); if(rd) rd.onclick=()=>sayRun($("#sq"), s.redo, {from:true, done:()=>renderSayGym()});
     $("#again").onclick=renderSayGym;
   }});
+}
+
+/* ---------------- my sentences (roadmap 3.5) ---------------- */
+// ☆ on any example, dialogue line or Say-it answer saves that sentence to the person studying.
+// Saves and removals go to the Sheet as "mine" events (item "save" or "drop", plus key, ko, ban, en,
+// src), which the script keeps on its Saved tab, so a list follows its person to any device. Each
+// person sees only their own. This device also keeps its own copy, so the list is right before the
+// Sheet answers, and it works with no Sheet at all. The latest save or drop of a sentence wins.
+// key = a hash of the Korean, so one sentence saved from two places is one entry.
+const MINE_KEY="uri-hangugeo.mine.v1", REVIEW_MINE=3, MINE_L={id:"mine", title:"My sentences"};
+let mineLocal={}; try{ const o=JSON.parse(localStorage.getItem(MINE_KEY)||"{}"); if(o && typeof o==="object") mineLocal=o; }catch(e){}
+let mineVer=0, mineMemo=null;
+const mineKey = ko => fnv("mine|"+ko);
+// Saves made before a name was set belong to whoever sets it (the Sheet gets them under that name too).
+const isMe = who => !normName(who) || nameKey(who)===nameKey(myName);
+function mineList(){
+  const m=mineMemo; if(m && m.rows===sheetSaved && m.ver===mineVer && m.name===myName) return m.list;
+  const by=new Map(), put=x=>{ const p=by.get(x.key); if(!p || x.at>=p.at) by.set(x.key,x); };
+  if(myName) for(const r of sheetSaved||[]) if(nameKey(r.who)===nameKey(myName) && r.key)
+    put({key:r.key, ko:r.ko, ban:r.ban||"", en:r.en||"", src:r.src||"", at:+new Date(r.when)||0, on:r.act==="save"});
+  for(const [key,x] of Object.entries(mineLocal)) if(x && isMe(x.who)) put(Object.assign({}, x, {key}));
+  const list=[...by.values()].filter(x=>x.on && x.ko).sort((a,b)=>b.at-a.at);
+  mineMemo={rows:sheetSaved, ver:mineVer, name:myName, list, keys:new Set(list.map(x=>x.key))};
+  return list;
+}
+const mineOn = key => (mineList(), mineMemo.keys.has(key));
+const mineCards = () => mineList().map(x=>({L:LMAP[x.src]||MINE_L, src:x.src, key:"mine|"+x.key, it:{ko:x.ko, ban:x.ban, en:x.en}}));
+function mineBtn(ko,en,ban,src){
+  const k=strip(ko), on=mineOn(mineKey(k));
+  return `<button class="svmk" data-mk="${esc(k)}" data-en="${esc(en||"")}"${ban?` data-ban="${esc(strip(ban))}"`:""} data-src="${esc(src||"")}" aria-pressed="${on}" aria-label="${on?"Remove from":"Save to"} My sentences" title="${on?"Saved. Tap to remove":"Save to My sentences"}">${on?"★":"☆"}</button>`;
+}
+function setMine(d,on){
+  const key=mineKey(d.ko), at=Date.now();
+  mineLocal[key]={who:myName, ko:d.ko, ban:d.ban||"", en:d.en||"", src:d.src||"", at, on};
+  try{ localStorage.setItem(MINE_KEY, JSON.stringify(mineLocal)); }catch(e){}
+  mineVer++;
+  logEvent("mine", on?"save":"drop", 0, 0, null, at, on ? {key, ko:d.ko, ban:d.ban||"", en:d.en||"", src:d.src||""} : {key});
+}
+function toggleMine(b){
+  const d={ko:b.dataset.mk, en:b.dataset.en||"", ban:b.dataset.ban||"", src:b.dataset.src||""}, key=mineKey(d.ko), on=!mineOn(key);
+  setMine(d,on);
+  $$("[data-mk]").forEach(x=>{ if(x.dataset.mk!==d.ko) return; x.setAttribute("aria-pressed",on); x.textContent=on?"★":"☆";
+    x.setAttribute("aria-label",(on?"Remove from":"Save to")+" My sentences"); x.title=on?"Saved. Tap to remove":"Save to My sentences"; });
+  if(view==="mine" && !$("#sq.saycard")) renderMine(true);
+  else if(view!=="mine") toast(on ? (myName?"Saved to My sentences":"Saved on this device. Set your name to keep it on every device.") : "Removed from My sentences");
+}
+async function renderMine(quiet){
+  if(!quiet && SHEET_URL && myName && sheetRows===null){
+    app.innerHTML=`<div class="lhead">${wg("내 문장")}<h1>My sentences</h1><p class="lede" style="margin:0">Loading your list…</p></div>`;
+    await fetchSheet(); if(view!=="mine") return;
+  }
+  const list=mineList(), y=window.scrollY;
+  app.innerHTML=`<div class="lhead"><div class="eyebrow">Saved by ${myName?esc(myName):"you"}</div>${wg("내 문장")}<h1>My sentences</h1>
+    <p class="lede" style="margin:0">Tap ☆ on any example, dialogue line or Say-it answer to save it here. They join the <a href="#say">Say-it Gym</a> and come up at the end of <a href="#review">Mixed review</a>. ${!SHEET_URL?"Saved on this device.":myName?"Your list follows you to any device; only you see it.":`<a href="#who">Set your name</a> to keep your list on every device.`}</p></div>
+    ${list.length?`<div class="brow"><button class="btn primary" id="minego">Practise these (${Math.min(SAY_N,list.length)})</button></div><div id="sq"></div>
+    <div class="exs minels">${list.map(x=>`<div class="ex">${sayBtn(x.ko)}<div><div class="k1 ko">${esc(x.ko)}</div>${x.ban?`<div class="mineban"><span class="lvtag">${LV.ban}</span><span class="ko">${esc(x.ban)}</span></div>`:""}<div class="e1">${esc(x.en)}${LMAP[x.src]?` · <a href="#lesson-${x.src}">${esc(LMAP[x.src].title)}</a>`:""}</div></div>${mineBtn(x.ko,x.en,x.ban,x.src)}</div>`).join("")}</div>`
+    :`<p class="muted">Nothing saved yet.</p>`}`;
+  if(quiet) window.scrollTo(0,y);
+  const go=$("#minego"); if(go) go.onclick=()=>{
+    $(".minels").hidden=true; go.parentElement.hidden=true;
+    sayRun($("#sq"), byPri(mineCards(),SAY_N), {from:true, done:(counts,rated)=>{
+      const s=sayScore(counts, rated, "New set", `<button class="btn" id="minels">Back to the list</button>`);
+      $("#sq").className=""; $("#sq").innerHTML=s.html;
+      const rd=$("#redo"); if(rd) rd.onclick=()=>sayRun($("#sq"), s.redo, {from:true, done:()=>renderMine(true)});
+      $("#again").onclick=()=>{ go.click(); }; $("#minels").onclick=()=>renderMine(true);
+    }});
+  };
 }
 
 /* ---------------- dialogue ---------------- */
@@ -1113,7 +1192,7 @@ function dlgLineHTML(D,l,j,o){
   return `<div class="dl spk${i}${o.cls?" "+o.cls:""}" data-j="${j}">
     <div class="dwho">${esc(l[0])}${sw?`<span class="lvtag" title="Switches to ${LVLONG[lv]} here">${LV[lv]}</span>`:""}</div>
     <div class="dtxt">${o.ko?`<div class="ko dko">${hl(l[1])}</div>`:`<div class="dhid" aria-label="Korean hidden">· · ·</div>`}${o.en?`<div class="e1">${esc(l[2])}</div>`:""}</div>
-    ${o.ko?sayBtn(l[1],i):""}
+    ${o.ko?`<span class="dlact">${sayBtn(l[1],i)}${mineBtn(l[1],l[2],"",curL&&curL.id)}</span>`:""}
   </div>`;
 }
 // A dialogue with a clean field has two scripts: As spoken (lines: fillers, fragments, dropped particles)
@@ -1289,12 +1368,18 @@ function renderReview(){
     +(R.nOpen?` ${R.nOpen} ${R.nOpen===1?"is one":"are ones"} you got wrong before.`:"");
   app.innerHTML = `<div class="lhead"><div class="eyebrow">${R.mine?"Your lessons":"All lessons"}</div>${wg("복습")}<h1>Mixed review</h1>
     <p class="lede" style="margin:0">${how} Best score: ${Math.round((state.review.best||0)*100)}%.</p></div><div id="qz"></div>`;
-  const items=R.items;
+  const items=R.items, mc=byPri(mineCards(),REVIEW_MINE);
+  if(mc.length) $(".lede").insertAdjacentHTML("beforeend", ` Then ${mc.length===1?"one":mc.length} of your saved sentences to say.`);
   quiz($("#qz"), items, (right,total)=>{
     const pct=right/total; state.review.best=Math.max(state.review.best||0,pct); save(); logEvent("review", "mixed", right, total);
-    $("#qz").innerHTML = `<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div>
-      <div class="brow"><button class="btn primary" id="again">New set</button><a class="btn" href="#say">Say it in Korean</a><a class="btn" href="#home">Lessons</a></div></div>`;
-    $("#again").onclick=renderReview;
+    const score=extra=>{
+      $("#qz").className="";
+      $("#qz").innerHTML = `<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div>${extra||""}
+        <div class="brow"><button class="btn primary" id="again">New set</button><a class="btn" href="#say">Say it in Korean</a><a class="btn" href="#home">Lessons</a></div></div>`;
+      $("#again").onclick=renderReview;
+    };
+    if(!mc.length) return score();
+    sayRun($("#qz"), mc, {from:true, done:counts=>score(`<div class="tally">${RATES.map(([t,cl],r)=>`<span class="${cl}"><b>${counts[r]}</b> ${t.toLowerCase()}</span>`).join("")}</div><p class="muted" style="margin:0">Your saved sentences. They don't count toward the score.</p>`)});
   });
 }
 

@@ -116,7 +116,7 @@ table{border-collapse:collapse;font-size:15px;min-width:100%}
 th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font:700 12px/1.4 var(--f-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
 .exs{display:grid;gap:8px}
-.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
 .ex .k1{font-family:var(--f-ko);font-size:1.18em}
 .ex .e1{color:var(--ink-2);font-size:.92em}
 .say{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);background:var(--raised);display:grid;place-items:center;flex:none;padding:0}
@@ -491,3 +491,11 @@ button.pip.on{border-color:transparent;background:var(--good-soft)}
 .sslab{font:600 14px/1.4 var(--f-ui);margin:10px 0 6px}
 .gymq.gear .btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .gymq.gear .btn svg{width:14px;height:14px;fill:currentColor}
+/* My sentences (3.5): the save mark on examples, dialogue lines and Say-it answers */
+.svmk{width:32px;height:32px;border-radius:50%;border:1px solid transparent;background:none;color:var(--ink-2);font-size:18px;line-height:1;display:grid;place-items:center;flex:none;padding:0;cursor:pointer}
+.svmk:hover{border-color:var(--line-2)}
+.svmk[aria-pressed="true"]{color:var(--accent)}
+.dlact{display:flex;gap:4px;align-items:center}
+.minels{margin-top:16px}
+.mineban{display:flex;gap:8px;align-items:center;margin:2px 0}
+@media print{.svmk{display:none}}

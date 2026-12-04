@@ -101,7 +101,7 @@ The lesson plan becomes a set of steps you click through like the slides, not a 
 
 **3.4 Open the sentence miner from the site.** Built 2026-11-23 (option A in §4). On the "Who's studying?" page, paste the reader's address under "Reader link". A **Reader ↗** item then appears in the menu on that device and opens the reader in a new tab. The address stays in that browser and is never in the repo. Devices without it set (hers) don't show the link.
 
-**3.5 Save sentences from the site ("mine" here).** A small "save" mark on any example, dialogue line or Say-it sentence. Saved sentences make a **My sentences** list for each person, which joins the Say-it Gym and Mixed review. It syncs through the same Sheet as progress, so each of you sees your own list on any device. This gives her a sentence miner too, inside the site.
+**3.5 Save sentences from the site ("mine" here).** A small "save" mark on any example, dialogue line or Say-it sentence. Saved sentences make a **My sentences** list for each person, which joins the Say-it Gym and Mixed review. It syncs through the same Sheet as progress, so each of you sees your own list on any device. This gives her a sentence miner too, inside the site. **Built 2026-12-04 (branch `sentence-mine`):** a ☆ on every example (slides and Recap), dialogue line and Say-it answer. Saving a Say-it sentence keeps both its 해요 and 반말 forms. The list is at `#mine` (linked from the Say-it Gym). Saved sentences are drilled as **Say-it reveal cards** (his choice): they join the Gym, where one you haven't tried comes ahead of untried lesson sentences, and up to 3 come after Mixed review's questions without counting toward its score. A sentence with one form (from an example or a dialogue line) shows no level switch. Each person sees only their own list (his choice). The Sheet keeps them on a new **Saved** tab, one row per save or removal, with the latest row winning (Apps Script v4, deployed 2026-12-04). The device also keeps its own copy, so the list is right before the Sheet answers.
 
 **3.6 One-screen recap per lesson.** The rules, the change chains and the 5 most useful sentences on one card. It's for looking something up mid-conversation, the start of next session, and printing. PLAN.md already lists this as "summary cards, later".
 
@@ -170,7 +170,7 @@ Placement: decided 2026-11-29, the unit stays after the unit 2 lessons on the le
 | **C. Reader sentences, shown here** | korean-reader sends your "Learn this" sentences (Korean, English and the podcast line) to a new tab in the progress Sheet. The site shows them as a list you can turn into Say-it practice. | Both can see yours. Only you mine. | 1 to 2 sessions across both repos |
 | D. She uses the reader too | Share your desktop to her Tailscale account, and make korean-reader multi-user (its own placement, SRS and DB per person). | Both | Large: it reverses korean-reader's single-user design. Not recommended now. |
 
-**Decided:** A is built (3.4). B may come later. C and D aren't planned.
+**Decided:** A is built (3.4). B is built (3.5, 2026-12-04). C and D aren't planned.
 
 ## 5. Suggested order
 
@@ -195,7 +195,7 @@ The existing "this looks wrong" flag stays. Anything either of you finds goes st
 
 ## 6. Decisions (Austin, 2026-11-23)
 
-1. **The miner: open it, nothing more for now.** Option A is built: a Reader link set on the "Who's studying?" page, kept in that browser only. Mining for her (B) may come later.
+1. **The miner: open it, nothing more for now.** Option A is built: a Reader link set on the "Who's studying?" page, kept in that browser only. Mining for her (B) was built later, as 3.5 (2026-12-04).
 2. **Say-it: say, then reveal.** No typed checking. Neither of you types Korean yet, and saying it out loud is the point. The typed mode in 3.1 is dropped.
 3. **Dialogues: generic and everyday.** Nothing personal goes into this public repo: no real names, places or family details.
 4. **Say-it first, then dialogues.** In his words: "we need to be able to gain confidence in doing short pieces of Korean and then start stringing it together." So each lesson's Say-it set runs from short to long: single short sentences first, then the last two or three join in grammar from earlier lessons. Dialogues come after that, as the next step up.
