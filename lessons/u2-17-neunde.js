@@ -36,7 +36,7 @@ LESSONS.push({
      t:[["Link","What it does"],["-(으)ㄴ데 / -는데","background, or a light \"but\""],["-지만","a clear \"but\""],["-(으)니까","gives the reason"]],
      ex:[["비가 오[는데] 어디 가요?","It's raining. Where are you going?"],["비가 오지만 갈 거예요.","It's raining, but I'm going."],["비가 오니까 우산 가져가세요.","It's raining, so take an umbrella."]]},
     {h:"In 반말", p:"-는데 and -(으)ㄴ데 stay exactly the same in 반말. Only the ending of the second part changes.",
-     t:[["Polite","반말"],["비가 오[는데] 우산 있어[e:요]?","비가 오[는데] 우산 있어[x:요]?"],["바[c:쁜]데 나중에 전화해 [c:주세요]","바[c:쁜]데 나중에 전화해 [c:줘]"],["좋[은데] 산책[c:할까요]?","좋[은데] 산책[c:할까]?"],["[c:저]는 학생[인데] 일도 해[e:요]","[c:나]는 학생[인데] 일도 해[x:요]"]],
+     t:[["Polite","반말"],["비가 오[는데] 우산 있어[e:요]?","비가 오[는데] 우산 있어[x:요]?"],["바[c:쁜]데 나중에 전화해 [c:주세요]","바[c:쁜]데 나중에 전화해 [c:줘]"],["좋[은데] 산책[c:할까요]?","좋[은데] 산책[c:할까]?"],["시장에 갈 [건데] 뭐 필요해[e:요]?","시장에 갈 [건데] 뭐 필요해[x:요]?"],["[c:저]는 학생[인데] 일도 해[e:요]","[c:나]는 학생[인데] 일도 해[x:요]"]],
      ex:[["시장에 가[는데] 뭐 필요해?","I'm going to the market. Do you need anything?"],["날씨가 좋[은데] 산책하자.","The weather's nice. Let's take a walk."],["어제 전화했[는데] 안 받았어.","I called yesterday, but you didn't pick up."]]}
   ],
   vocab:[["-는데","background or \"but\" (verbs, 있다, 없다)"],["-(으)ㄴ데","background or \"but\" (adjectives)"],["-인데","it's ..., and / but"],["그런데","but, by the way"],["우산","umbrella"],["산책하다","to take a walk"],["필요하다","to be needed"],["나중에","later"],["-(으)ㄹ 건데","I'm going to ..., and / so (a plan as background)"],["평일","weekday"],["주말","weekend"],["공원","park"],["쉬다","to rest"],["먼저","first"],["배고프다 → 배고픈데","to be hungry"],["춥다 → 추운데","to be cold (weather)"],["살다 → 사는데","to live"],["사람","person, people"]],
@@ -82,6 +82,7 @@ LESSONS.push({
     {en:"It's Saturday today. Are you working?", ko:"오늘 토요일[인데] 일해요?", ban:"오늘 토요일[인데] 일해?", hint:"noun + 인데"},
     {en:"This restaurant is expensive, but it's really good.", ko:"이 식당은 비[c:싼]데 정말 맛있어요.", ban:"이 식당은 비[c:싼]데 정말 맛있어.", alt:["이 식당은 비싸지만 정말 맛있어요."], banAlt:["이 식당은 비싸지만 정말 맛있어."]},
     {en:"I'm going to the market. Do you need anything?", ko:"시장에 가[는데] 뭐 필요해요?", ban:"시장에 가[는데] 뭐 필요해?", alt:["시장에 갈 건데 뭐 필요해요?"], banAlt:["시장에 갈 건데 뭐 필요해?"], hint:"need = 필요하다"},
+    {en:"I'm going to watch a movie tonight. Shall we watch it together?", ko:"저녁에 영화를 볼 [건데] 같이 볼까요?", ban:"저녁에 영화를 볼 [건데] 같이 볼까?", banAlt:["저녁에 영화를 볼 건데 같이 보자."], hint:"a plan: 볼 거예요 → 볼 건데"},
     {en:"I called yesterday, but you didn't pick up.", ko:"어제 전화했[는데] 안 받았어요.", ban:"어제 전화했[는데] 안 받았어.", alt:["어제 전화했지만 안 받았어요."], banAlt:["어제 전화했지만 안 받았어."], hint:"past stem + 는데"},
     {en:"I went to the department store to buy clothes, and there were really a lot of people.", ko:"백화점에 옷 사러 갔[는데] 사람이 정말 많았어요.", ban:"백화점에 옷 사러 갔[는데] 사람이 정말 많았어.", alt:["옷 사러 백화점에 갔는데 사람이 정말 많았어요."], banAlt:["옷 사러 백화점에 갔는데 사람이 정말 많았어."], hint:"-(으)러 first, then 갔는데"}
   ],

@@ -71,6 +71,7 @@ LESSONS.push({
     {en:"I watched a movie with a friend.", ko:"친구[랑] 영화를 봤어요.", ban:"친구[랑] 영화를 봤어.", alt:["친구하고 영화를 봤어요."], banAlt:["친구하고 영화를 봤어."], hint:"친구 ends in a vowel"},
     {en:"Who did you go with?", ko:"누구[랑] 갔어요?", ban:"누구[랑] 갔어?", alt:["누구하고 갔어요?"], banAlt:["누구하고 갔어?"]},
     {en:"I live with my younger sibling.", ko:"동생[이랑] 같이 살아요.", ban:"동생[이랑] 같이 살아.", alt:["동생하고 같이 살아요."], banAlt:["동생하고 같이 살아."], hint:"동생 ends in a consonant"},
+    {en:"I study Korean with my teacher. (written)", ko:"저는 선생님[과] 같이 한국어를 공부합니다.", ban:"나는 선생님[이랑] 같이 한국어를 공부해.", banAlt:["나는 선생님하고 같이 한국어를 공부해."], hint:"writing: 선생님 ends in a consonant", note:"와/과 is for writing, so the polite line is in the written 합니다 style. In speech, polite or 반말, you'd say 선생님이랑 or 선생님하고."},
     {en:"I called Mom.", ko:"엄마[한테] 전화했어요.", ban:"엄마[한테] 전화했어.", hint:"the person you call gets 한테"},
     {en:"I'm going to give my friend a present.", ko:"[c:저]는 친구[한테] 선물을 줄 거예요.", ban:"[c:나]는 친구[한테] 선물을 줄 거야.", hint:"the person receiving gets 한테"},
     {en:"I got a text from a friend.", ko:"친구[한테서] 문자를 받았어요.", ban:"친구[한테서] 문자를 받았어.", alt:["친구한테 문자를 받았어요."], banAlt:["친구한테 문자를 받았어."], hint:"from a person: 한테 + 서"},
