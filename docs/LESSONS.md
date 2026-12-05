@@ -16,6 +16,20 @@ Every lesson is one file in `lessons/`, named by unit and position (`u2-14-purpo
 6. **Preview:** double-click `index.html`. For a phone test on the same Wi-Fi, run `python -m http.server` in the repo and open `http://<pc-ip>:8000`.
 7. **Commit and push to `main`.** GitHub Pages updates in a few minutes. Commit as the repo-local noreply address, never a personal email (the repo is public).
 
+## Review rules (his rulings)
+
+Decisions made while building, which override a reviewer's general instinct. Writers and reviewers read this section; when a new one is settled, add it here in the same branch.
+
+- **Practice tests only what is taught** (2026-12-04): an item may test only what this lesson, or an earlier one, teaches in its main slides. Plain side notes ("you'll also see...") and vocab-only words are not fair game.
+- **Past tense is fine in unit 1** examples, drills and conversation questions, even though `past` comes later in script order.
+- **-죠 is fine in unit 3** (the Talk unit), and so is a bare afterthought after a polite verb (진짜 맛있어요, 이거.).
+- **A phone number's dash is read as 에** (공일공에 ...), not skipped.
+- **As spoken means messy on purpose.** The Talk unit's first lesson (`u3-01-fillers.js`) is the bar: fillers, fragments, dropped particles, at that level and not more. Every dialogue has an As-spoken script and a `clean` one.
+- **Topics:** 15 to 20 target words each; cloze distractors stay mixed across the topic's words; the clinic topic stays clinic-only (a pharmacy visit is a different scene).
+- **Conjugation tiles:** `conj` only where the lesson teaches a form change; unit 3 lessons get none. Decoy tiles must not spell another valid form (마시어 is one).
+- **Known Kiwi false positives**, fine to leave: spoken interjections (헐, 대박), polite speech quoted inside a 반말 line, -더라고요 read as 반말.
+- **Keep fixes simple.** A reviewer proposes the simplest natural Korean within the grammar taught so far, never fancier Korean.
+
 ## Lesson shape
 
 ```js
@@ -195,20 +209,6 @@ recap:{ rules:["Short rule, with [markup]."], ex:[["한국어 문장","English"]
 ```
 
 `rules` replaces the goals list (and the heading becomes "Rules"). `ex` replaces the sentences (at most 5 are shown). Chains and tables always come from the slides.
-
-## Review rules (his rulings)
-
-Decisions made while building, which override a reviewer's general instinct. Writers and reviewers read this section; when a new one is settled, add it here in the same branch.
-
-- **Practice tests only what is taught** (2026-12-04): an item may test only what this lesson, or an earlier one, teaches in its main slides. Plain side notes ("you'll also see...") and vocab-only words are not fair game.
-- **Past tense is fine in unit 1** examples, drills and conversation questions, even though `past` comes later in script order.
-- **-죠 is fine in unit 3** (the Talk unit), and so is a bare afterthought after a polite verb (진짜 맛있어요, 이거.).
-- **A phone number's dash is read as 에** (공일공에 ...), not skipped.
-- **As spoken means messy on purpose.** The Talk unit's first lesson (`u3-01-fillers.js`) is the bar: fillers, fragments, dropped particles, at that level and not more. Every dialogue has an As-spoken script and a `clean` one.
-- **Topics:** 15 to 20 target words each; cloze distractors stay mixed across the topic's words; the clinic topic stays clinic-only (a pharmacy visit is a different scene).
-- **Conjugation tiles:** `conj` only where the lesson teaches a form change; unit 3 lessons get none. Decoy tiles must not spell another valid form (마시어 is one).
-- **Known Kiwi false positives**, fine to leave: spoken interjections (헐, 대박), polite speech quoted inside a 반말 line, -더라고요 read as 반말.
-- **Keep fixes simple.** A reviewer proposes the simplest natural Korean within the grammar taught so far, never fancier Korean.
 
 ## Conventions
 
