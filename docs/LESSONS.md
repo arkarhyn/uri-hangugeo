@@ -11,7 +11,7 @@ Every lesson is one file in `lessons/`, named by unit and position (`u2-14-purpo
    **Stamp before checking:** `node tools/stamp.mjs`. It sets each script and stylesheet tag in `index.html` to `?v=<hash of the file>`, so browsers fetch a changed file at once instead of serving an old copy until a hard refresh (Ctrl+F5). Run it after changing any `.js` or `.css` file and commit `index.html` with the change; the checker fails while a tag is out of date. GitHub Pages still caches `index.html` itself for up to 10 minutes.
 5. **Check the Korean.** Neither of us is a native speaker, so it's three layers:
    - `tools/kiwi_check.py` runs the Kiwi analyzer on every Say-it sentence. It fails when a polite answer doesn't end politely, a 반말 answer does, or Kiwi doesn't recognise a form (a misspelling like 잣어요 shows up this way). It also notes when the polite and 반말 versions use different content words. Run it with the korean-reader venv: `C:\dev\korean-reader\server\.venv\Scripts\python.exe -I tools/kiwi_check.py` (add lesson ids to check only those, `--all` to print every analysis).
-   - Two separate Claude reviewer passes, neither by whoever wrote the sentences: one for grammar, one for "would a Korean person actually say this?". Read both yourself.
+   - Two separate Claude reviewer passes, neither by whoever wrote the sentences: one for grammar, one for "would a Korean person actually say this?". Read both yourself. The briefs for writers, both reviewers and the fixer are in `docs/briefs/`; the `/korean-batch` Claude skill runs the whole routine with them. Both reviewers apply the **Review rules** below.
    - Keep sentences short and everyday. Plain Korean is easier to get right than clever Korean.
 6. **Preview:** double-click `index.html`. For a phone test on the same Wi-Fi, run `python -m http.server` in the repo and open `http://<pc-ip>:8000`.
 7. **Commit and push to `main`.** GitHub Pages updates in a few minutes. Commit as the repo-local noreply address, never a personal email (the repo is public).
@@ -195,6 +195,20 @@ recap:{ rules:["Short rule, with [markup]."], ex:[["한국어 문장","English"]
 ```
 
 `rules` replaces the goals list (and the heading becomes "Rules"). `ex` replaces the sentences (at most 5 are shown). Chains and tables always come from the slides.
+
+## Review rules (his rulings)
+
+Decisions made while building, which override a reviewer's general instinct. Writers and reviewers read this section; when a new one is settled, add it here in the same branch.
+
+- **Practice tests only what is taught** (2026-12-04): an item may test only what this lesson, or an earlier one, teaches in its main slides. Plain side notes ("you'll also see...") and vocab-only words are not fair game.
+- **Past tense is fine in unit 1** examples, drills and conversation questions, even though `past` comes later in script order.
+- **-죠 is fine in unit 3** (the Talk unit), and so is a bare afterthought after a polite verb (진짜 맛있어요, 이거.).
+- **A phone number's dash is read as 에** (공일공에 ...), not skipped.
+- **As spoken means messy on purpose.** The Talk unit's first lesson (`u3-01-fillers.js`) is the bar: fillers, fragments, dropped particles, at that level and not more. Every dialogue has an As-spoken script and a `clean` one.
+- **Topics:** 15 to 20 target words each; cloze distractors stay mixed across the topic's words; the clinic topic stays clinic-only (a pharmacy visit is a different scene).
+- **Conjugation tiles:** `conj` only where the lesson teaches a form change; unit 3 lessons get none. Decoy tiles must not spell another valid form (마시어 is one).
+- **Known Kiwi false positives**, fine to leave: spoken interjections (헐, 대박), polite speech quoted inside a 반말 line, -더라고요 read as 반말.
+- **Keep fixes simple.** A reviewer proposes the simplest natural Korean within the grammar taught so far, never fancier Korean.
 
 ## Conventions
 

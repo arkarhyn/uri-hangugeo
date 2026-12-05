@@ -1,5 +1,8 @@
 // Lesson checker: node tools/check.mjs
 // Loads lessons/sources.js and every lesson file, in the order index.html's <script> tags list them, and checks their shape.
+// --draft (for writers working in parallel): lesson files with no <script> tag yet are loaded after the tagged ones
+// instead of failing, and stale ?v= stamps are ignored. --only=id1,id2 reports only those lessons (and, with --draft,
+// loads only the untagged files named for them, so another writer's half-done file can't break the run).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -9,15 +12,18 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const tagged = [...html.matchAll(/<script src="(lessons\/[^"?]+\.js)(?:\?v=[0-9a-f]*)?"><\/script>/g)].map(m => m[1]);
 const onDisk = fs.readdirSync(path.join(root, 'lessons')).filter(f => f.endsWith('.js')).map(f => 'lessons/' + f);
+const draft = process.argv.includes('--draft');
+const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const drafts = draft ? onDisk.filter(f => !tagged.includes(f) && (!only.length || only.some(id => f.endsWith('-' + id + '.js')))) : [];
 const loadErrs = [];
-onDisk.filter(f => !tagged.includes(f)).forEach(f => loadErrs.push(`${f} has no <script> tag in index.html, so the site never loads it`));
+if (!draft) onDisk.filter(f => !tagged.includes(f)).forEach(f => loadErrs.push(`${f} has no <script> tag in index.html, so the site never loads it`));
 tagged.filter(f => !onDisk.includes(f)).forEach(f => loadErrs.push(`index.html loads ${f}, which doesn't exist`));
 if (tagged[0] !== 'lessons/sources.js') loadErrs.push('lessons/sources.js must be the first lesson script in index.html');
-staleTags(html).forEach(f => loadErrs.push(`${f} changed but its ?v= cache-buster in index.html didn't: run node tools/stamp.mjs`));
+if (!draft) staleTags(html).forEach(f => loadErrs.push(`${f} changed but its ?v= cache-buster in index.html didn't: run node tools/stamp.mjs`));
 if (loadErrs.length) { console.error(loadErrs.join('\n')); process.exit(1); }
 let SRC, LESSONS;
 try {
-  const code = tagged.map(f => fs.readFileSync(path.join(root, f), 'utf8').replace(/^﻿?"use strict";/, '')).join('\n;\n');
+  const code = tagged.concat(drafts).map(f => fs.readFileSync(path.join(root, f), 'utf8').replace(/^﻿?"use strict";/, '')).join('\n;\n');
   ({ SRC, LESSONS } = new Function(code + '\nreturn {SRC, LESSONS};')());
 } catch (e) { console.error('A lesson file has a JavaScript error: ' + e.message); process.exit(1); }
 
@@ -283,6 +289,7 @@ for (const L of LESSONS) {
 }
 
 // --dump-say prints every say item as JSON (tools/kiwi_check.py reads it) and skips the report.
+if (only.length) for (const list of [errs, warns]) { const keep = list.filter(e => only.some(id => e.startsWith(id + ':'))); list.length = 0; list.push(...keep); }
 if (process.argv.includes('--dump-say')) {
   process.stdout.write(JSON.stringify(LESSONS.flatMap(L => (L.say || []).map((it, i) => ({ lesson: L.id, n: i + 1, ...it, ko: strip(it.ko), ban: strip(it.ban) })))));
   process.exit(errs.length ? 1 : 0);

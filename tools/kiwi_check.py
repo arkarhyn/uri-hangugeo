@@ -5,6 +5,7 @@ korean-reader venv:
     <python> -I tools/kiwi_check.py            problems and notes only
     <python> -I tools/kiwi_check.py --all      also print each sentence's morphemes
     <python> -I tools/kiwi_check.py past if    only these lesson ids
+    <python> -I tools/kiwi_check.py --draft x  lesson x even before its <script> tag exists (parallel writers)
 
 What it catches (mechanical mistakes, not naturalness):
   - a polite answer (ko, alt) whose final ending isn't polite (-요, -니다, -니까, -시오)
@@ -31,7 +32,8 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 show_all = "--all" in sys.argv
 
 def dump(flag):
-    out = subprocess.run(["node", os.path.join(ROOT, "tools", "check.mjs"), flag],
+    extra = ["--draft", "--only=" + ",".join(args)] if "--draft" in sys.argv and args else []
+    out = subprocess.run(["node", os.path.join(ROOT, "tools", "check.mjs"), flag] + extra,
                          capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if out.returncode:
         print(out.stderr or out.stdout)
