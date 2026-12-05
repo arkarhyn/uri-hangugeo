@@ -62,7 +62,7 @@ LESSONS.push({
     {k:"mc",q:"크다 + -(으)ㄴ데",c:["큰데","크는데","크은데","커는데"],why:"A vowel-stem adjective takes ㄴ데: 큰데."},
     {k:"mc",q:"어렵다 in the past + 는데",c:["어려웠는데","어렵었는데","어려운았는데","어렵는데"],why:"Make the past stem first: 어려웠 + 는데."},
     {k:"mc",q:"휴가 + 이다, past + 는데",c:["휴가였는데","휴가이었은데","휴가인었는데","휴가었는데"],why:"After a vowel, 이었 shortens to 였: 휴가였는데."},
-    {k:"mc",q:"시장에 갈 건데 뭐 필요해요? 갈 건데 comes from…",c:["갈 거예요 + -ㄴ데","갔어요 + -는데","가요 + -지만","가면 + -ㄴ데"],why:"[갈 건데] is the plan 갈 거예요 turned into background."},
+    {k:"mc",q:"\"I'm busy today, but I'm free tomorrow.\"",c:["오늘은 바쁜데 내일은 괜찮아요.","오늘은 바쁘는데 내일은 괜찮아요.","오늘은 바쁘은데 내일은 괜찮아요.","오늘은 바빠는데 내일은 괜찮아요."],why:"An adjective ending in a vowel takes ㄴ데: [s:바][c:쁜][e:데]."},
     {k:"mc",q:"\"I'd like to go, but I'm busy.\"",c:["가고 싶은데 바빠요.","가고 싶는데 바빠요.","가고 싶어데 바빠요.","가고 싶으면 바빠요."],why:"-고 싶다 acts like an adjective: 싶은데."},
     {k:"wrong",q:"Which sentence is wrong?",c:["어제 영화를 본는데 재미있었어요.","어제 친구를 만났는데 같이 밥을 먹었어요.","주말에 시장에 가는데 같이 갈까요?","이 옷은 예쁜데 좀 비싸요."],fix:"어제 영화를 [c:봤][e:는데] 재미있었어요.",why:"For the past, make the past stem first: 봤 + 는데."},
     {k:"fix",q:"저는 서울에 살는데 회사가 멀어요.",c:["저는 서울에 사는데 회사가 멀어요.","저는 서울에 살은데 회사가 멀어요.","저는 서울에 사은데 회사가 멀어요.","저는 서울에 살는데 회사가 멀었어요."],why:"The ㄹ drops before ㄴ: [s:사][e:는데]."},

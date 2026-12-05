@@ -30,7 +30,7 @@ LESSONS.push({
   ex:[
     {k:"mc",q:"\"three cats\"",c:["고양이 세 마리","고양이 셋 마리","고양이 삼 마리","세 고양이 마리"],why:"Noun, then the shortened native number (세), then the counter (마리)."},
     {k:"mc",q:"\"Two cups of coffee, please.\"",c:["커피 두 잔 주세요.","커피 둘 잔 주세요.","커피 이 잔 주세요.","커피 두 병 주세요."],why:"둘 shortens to 두 before a counter, and cups are 잔."},
-    {k:"mc",q:"\"I'm 20 years old.\"",c:["스무 살이에요.","스물 살이에요.","이십 살이에요.","스무 세예요."],why:"스물 shortens to 스무 before a counter."},
+    {k:"mc",q:"\"I'm 20 years old.\"",c:["스무 살이에요.","스물 살이에요.","이십 살이에요.","스무 명이에요."],why:"스물 shortens to 스무 before a counter."},
     {k:"mc",q:"21 years old",c:["스물한 살","스무한 살","스물하나 살","이십일 살"],why:"Only the last part shortens: 스물 + 한."},
     {k:"mc",q:"4:30",c:["네 시 삼십 분","사 시 삼십 분","네 시 서른 분","넷 시 삼십 분"],why:"Native hours (네 시), Sino minutes (삼십 분). 네 시 반 also works."},
     {k:"mc",q:"\"two hours\" (how long)",c:["두 시간","두 시","이 시간","둘 시간"],why:"Duration is 시간. 두 시 means two o'clock."},
@@ -41,13 +41,13 @@ LESSONS.push({
     {k:"mc",q:"\"Three tickets, please.\"",c:["표 세 장 주세요.","표 세 권 주세요.","표 삼 장 주세요.","표 셋 장 주세요."],why:"Tickets are flat, so 장, with native 세."},
     {k:"mc",q:"\"five students\"",c:["학생 다섯 명","학생 오 명","다섯 학생 명","학생 다섯 마리"],why:"People take 명 with native numbers."},
     {k:"build",q:"Two bottles of water, please.",ok:["물 두 병 주세요"],x:["둘"]},
-    {k:"wrong",q:"Which sentence is wrong?",c:["고양이 둘 마리가 있어요.","학생이 다섯 명 있어요.","커피 한 잔 주세요.","책 세 권 샀어요."],fix:"고양이 [두 마리]가 있어요.",why:"둘 shortens to 두 before a counter: 두 마리."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["고양이 둘 마리가 있어요.","학생이 다섯 명 있어요.","커피 한 잔 주세요.","책 세 권 있어요."],fix:"고양이 [두 마리]가 있어요.",why:"둘 shortens to 두 before a counter: 두 마리."},
     {k:"fix",q:"물 일 병 주세요.",c:["물 한 병 주세요.","물 하나 병 주세요.","물 병 한 주세요.","한 물 병 주세요."],why:"Bottles take a native number that shortens before the counter: [s:한] 병."}
   ],
   poolN:2,
   pool:[
     {k:"wrong",q:"Which sentence is wrong?",c:["지금 이 시 십 분이에요.","지금 한 시 반이에요.","지금 네 시 삼십 분이에요.","지금 열 시예요."],fix:"지금 [두] 시 십 분이에요.",why:"Hours take native numbers, so 2 o'clock is 두 시, not 이 시."},
-    {k:"fix",q:"우리 반에 학생이 스물 명 있어요.",c:["우리 반에 학생이 스무 명 있어요.","우리 반에 학생이 스무 마리 있어요.","우리 반에 학생이 명 스무 있어요.","우리 반에 스무 학생 명이 있어요."],why:"스물 shortens to 스무 before a counter: [s:스무] 명."}
+    {k:"fix",q:"우리 회사에 사람이 스물 명 있어요.",c:["우리 회사에 사람이 스무 명 있어요.","우리 회사에 사람이 스무 마리 있어요.","우리 회사에 사람이 명 스무 있어요.","우리 회사에 스무 사람 명이 있어요."],why:"스물 shortens to 스무 before a counter: [s:스무] 명."}
   ],
   say:[
     {en:"I have one bag.", ko:"가방이 [한 개] 있어요.", ban:"가방이 [한 개] 있어.", hint:"1 shortens before a counter"},

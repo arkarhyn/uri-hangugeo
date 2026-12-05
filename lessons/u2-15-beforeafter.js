@@ -57,7 +57,7 @@ LESSONS.push({
     {k:"mc",q:"돕다 + -(으)ㄴ 후에",c:["도운 후에","돕은 후에","도와은 후에","돕는 후에"],why:"ㅂ becomes 우, and the ㄴ goes under it: [s:도][c:운] [e:후에]."},
     {k:"mc",q:"듣다 + -기 전에",c:["듣기 전에","들기 전에","들으기 전에","들은 전에"],why:"ㄷ only changes before a vowel, so it stays before 기."},
     {k:"mc",q:"\"I got here an hour ago.\"",c:["한 시간 전에 도착했어요.","한 시간 후에 도착했어요.","한 시간 전에 도착할 거예요.","한 시간기 전에 도착했어요."],why:"An amount of time + 전에 = ago."},
-    {k:"mc",q:"Which can replace 후에 in 먹은 후에?",c:["뒤에","전에","동안","때"],why:"먹은 뒤에 and 먹은 다음에 mean the same as 먹은 후에."},
+    {k:"mc",q:"In 삼십 분 후에 만나요, 후에 means...",c:["later, from now","ago","before","during"],why:"After an amount of time, 후에 means \"later\": 삼십 분 [후에], in thirty minutes."},
     {k:"mc",q:"Which sentence is wrong?",c:["갔기 전에 전화했어요.","가기 전에 전화했어요.","간 후에 전화했어요.","가기 전에 전화할 거예요."],why:"Never put 았/었 before 기 전에."},
     {k:"mc",q:"\"Shall we get coffee before we go home?\"",c:["집에 가기 전에 커피 마실까요?","집에 간 후에 커피 마실까요?","집에 가기 전에 커피 마셨어요?","집에 간 전에 커피 마실까요?"],why:"Before going: 가기 전에."},
     {k:"wrong",q:"Which sentence is wrong?",c:["음악을 듣은 후에 잤어요.","책을 읽은 후에 잤어요.","샤워한 후에 잤어요.","자기 전에 책을 읽어요."],fix:"음악을 [c:들][e:은] 후에 잤어요.",why:"ㄷ becomes ㄹ before 은: 들은 후에."},

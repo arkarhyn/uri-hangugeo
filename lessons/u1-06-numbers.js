@@ -31,7 +31,7 @@ LESSONS.push({
     {k:"mc",q:"34 in native Korean",c:["서른넷","삼십사","서른사","마흔넷"],why:"서른 (30) + 넷 (4)."},
     {k:"mc",q:"100, as you'd normally say it",c:["백","일백","십십","천"],why:"Leave off 일 before 백, 천 and 만."},
     {k:"mc",q:"15,000원",c:["만 오천 원","십오천 원","천오백 원","십오만 원"],why:"Korean groups by 만: 1 만 + 5 천."},
-    {k:"mc",q:"Which system do you use for age (살)?",c:["Native Korean","Sino-Korean"],why:"Age with 살 takes native numbers: 스무 살."},
+    {k:"mc",q:"Which system do you use for age (살)?",c:["Native Korean","Sino-Korean"],why:"Age with 살 takes native numbers: 스물다섯 살."},
     {k:"mc",q:"Which system do you use for minutes (분)?",c:["Sino-Korean","Native Korean"],why:"Minutes are Sino: 삼십 분."},
     {k:"mc",q:"June",c:["유월","육월","여섯월","유얼"],why:"June is irregular: 유월."},
     {k:"mc",q:"October",c:["시월","십월","열월","시얼"],why:"October is irregular: 시월."},
@@ -40,11 +40,11 @@ LESSONS.push({
     {k:"mc",q:"The phone digits 2580",c:["이오팔공","둘다섯여덟공","이천오백팔십","이십오팔십"],why:"Phone numbers are read digit by digit in Sino, and 0 is 공."},
     {k:"mc",q:"80,000",c:["팔만","팔십천","팔천","팔십만"],why:"8 × 만 = 팔만."},
     {k:"wrong",q:"Which sentence is wrong?",c:["오늘은 육월 이십 일이에요.","오늘은 오월 오 일이에요.","오늘은 시월 십 일이에요.","오늘은 십이월 이십오 일이에요."],fix:"오늘은 [유월] 이십 일이에요.",why:"June is irregular: 유월, not 육월."},
-    {k:"fix",q:"저는 이십오 살이에요.",c:["저는 스물다섯 살이에요.","저는 스물오 살이에요.","저는 이십다섯 살이에요.","저는 스물다섯 세예요."],why:"Age with 살 takes native numbers: [s:스물다섯] 살."}
+    {k:"fix",q:"저는 이십오 살이에요.",c:["저는 스물다섯 살이에요.","저는 스물오 살이에요.","저는 이십다섯 살이에요.","저는 다섯스물 살이에요."],why:"Age with 살 takes native numbers: [s:스물다섯] 살."}
   ],
   poolN:2,
   pool:[
-    {k:"wrong",q:"Which sentence is wrong?",c:["지금 십 시 이십 분이에요.","지금 세 시 삼십 분이에요.","지금 두 시 십오 분이에요.","지금 열두 시예요."],fix:"지금 [열] 시 이십 분이에요.",why:"Hours take native numbers: 열 시, not 십 시."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["지금 십 시 이십 분이에요.","지금 세 시 삼십 분이에요.","지금 여섯 시 십오 분이에요.","지금 일곱 시예요."],fix:"지금 [열] 시 이십 분이에요.",why:"Hours take native numbers: 열 시, not 십 시."},
     {k:"fix",q:"여기는 세 층이에요.",c:["여기는 삼 층이에요.","여기는 셋 층이에요.","여기는 세 층에요.","여기는 삼 층예요."],why:"Floors take Sino numbers: [s:삼] 층."}
   ],
   say:[

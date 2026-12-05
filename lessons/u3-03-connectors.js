@@ -51,7 +51,7 @@ LESSONS.push({
   pool:[
     {k:"mc",q:"A friend asks 숙제 했어? You answer 그럼! It means...",c:["Of course!","Then...","Anyway","Still"],why:"[그럼]! (or 그럼요!) as a reply means \"of course\"."},
     {k:"mc",q:"A lone 그래서? from a friend means...",c:["So? (go on)","By the way?","Still?","Anyway?"],why:"[그래서]? asks you to continue: so, what happened?"},
-    {k:"mc",q:"Which spoken connector is closest to the written 그렇지만 (but)?",c:["근데","그래서","그럼","아무튼"],why:"[그렇지만] is written \"but\". Speech uses 근데 or 그래도."},
+    {k:"mc",q:"The written 그러면 is shortened in speech to...",c:["그럼","그래서","근데","암튼"],why:"[그러면] shortens to 그럼: then, in that case."},
     {k:"mc",q:"암튼 is short for...",c:["아무튼","그러니까","그런데","그래도"],why:"[아무튼] shortens to 암튼."},
     {k:"mc",q:"Agreeing with \"exactly!\" in polite speech",c:["그러니까요!","그니까야!","그럼아!","그래도요!"],why:"Keep the long form and add 요: [그러니까요]!"},
     {k:"mc",q:"배고파요. ___ 같이 먹을까요? (then)",c:["그럼","그래도","아무튼","근데"],why:"[그럼] means then, in that case."},

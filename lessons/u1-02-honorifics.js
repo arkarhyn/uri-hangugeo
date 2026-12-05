@@ -43,7 +43,7 @@ LESSONS.push({
     {k:"mc",q:"\"Is your father at home?\"",c:["아버지께서 집에 계세요?","아버지께서 집에 있으세요?","아버지께 집에 계세요?","아버지께서 집에서 계세요?"],why:"있다 meaning \"be somewhere\" becomes 계시다 for a respected person."},
     {k:"mc",q:"\"I give a present to my teacher.\"",c:["선생님께 선물을 드려요.","선생님께 선물을 줘요.","선생님께서 선물을 드려요.","선생님한테 선물을 주세요."],why:"께 marks who receives it and 드리다 is the humble \"give\". 께서 would make the teacher the one giving."},
     {k:"mc",q:"First meeting, formal: \"Nice to meet you.\"",c:["처음 뵙겠습니다.","처음 보겠습니다.","처음 만나세요.","처음 뵈세요."],why:"뵙다 is the humble \"meet\". This is a set phrase."},
-    {k:"mc",q:"Which sentence is wrong?",c:["저는 지금 주무세요.","할아버지께서 진지를 드세요.","선생님께서 말씀하세요.","저는 지금 자요."],why:"Honorifics never go on yourself. Say 저는 지금 자요."},
+    {k:"mc",q:"Which sentence is wrong?",c:["저는 지금 주무세요.","할아버지께서 커피를 드세요.","선생님께서 말씀하세요.","저는 지금 자요."],why:"Honorifics never go on yourself. Say 저는 지금 자요."},
     {k:"mc",q:"\"What is your name?\" (to an elder)",c:["성함이 어떻게 되세요?","이름이 뭐야?","제 성함이 뭐예요?","이름이 어떻게 돼?"],why:"성함 plus 어떻게 되세요 is the respectful way to ask."},
     {k:"mc",q:"가다 + honorific, formal",c:["가십니다","가습니다","가시습니다","갑시니다"],why:"가 + 시 + ㅂ니다 = 가십니다."},
     {k:"mc",q:"What does 저희 mean?",c:["we / our (humble)","you (polite)","they","my (humble)"],why:"저희 is the humble form of 우리."},

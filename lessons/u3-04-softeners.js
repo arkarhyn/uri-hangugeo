@@ -54,9 +54,9 @@ LESSONS.push({
     {k:"mc",q:"Which is closest in meaning to 좀 피곤해요?",c:["약간 피곤해요.","아주 피곤해요.","전혀 피곤해요.","하나도 피곤해요."],why:"[약간] and 좀 both mean \"a bit\"."},
     {k:"mc",q:"좀 비싼 것 같아요 in 반말",c:["좀 비싼 것 같아.","좀 비싼 것 같아요.","좀 비싸는 것 같아.","좀 비싼 것 같아야."],why:"Drop the 요: 좀 비[c:싼] 것 [같아]."},
     {k:"mc",q:"맛있는 거 같아요 vs 맛있는 것 같아요",c:["Same meaning, 거 is the spoken short form","Different, 거 is stronger","Different, 거 is more polite","거 is a mistake"],why:"거 is just the spoken shape of 것."},
-    {k:"mc",q:"Saying 이건 제 가방인 것 같아요 about your own bag sounds...",c:["oddly unsure","extra polite","friendly","rude"],why:"것 같아요 hedges. It's strange for a fact you know."},
+    {k:"mc",q:"Saying 저는 지금 한국어를 공부하는 것 같아요 about what you yourself are doing sounds...",c:["oddly unsure","extra polite","friendly","rude"],why:"것 같아요 hedges. It's strange for a fact you know."},
     {k:"mc",q:"\"I think it's tasty.\" to a friend",c:["이거 맛있는 것 같아.","이거 맛있는 것 같아야.","이거 맛있는 것 같아요야.","이거 맛있은 것 같아."],why:"Drop the 요: 맛있[는 것 같아]."},
-    {k:"wrong",q:"Which sentence is wrong?",c:["저 사람은 선생님은 것 같아요.","저 사람은 학생인 것 같아요.","오늘은 좀 추운 것 같아요.","저는 학생이에요."],fix:"저 사람은 선생님[c:인] 것 같아요.",why:"After a noun, 이다 becomes 인: 선생님인 것 같아요."},
+    {k:"wrong",q:"Which sentence is wrong?",c:["어제 민수 씨가 오는 것 같아요.","이 가방은 좀 비싼 것 같아요.","지금 비가 오는 것 같아요.","이 집은 맛있는 것 같아요."],fix:"어제 민수 씨가 [e:온] 것 같아요.",why:"어제 makes it past, and a past verb takes (으)ㄴ: [s:오][e:ㄴ] 것 같아요."},
     {k:"fix",q:"내일 눈이 온 것 같아요.",c:["내일 눈이 올 것 같아요.","어제 눈이 올 것 같아요.","지금 눈이 올는 것 같아요.","내일 눈이 오은 것 같아요."],why:"A guess about tomorrow takes (으)ㄹ: [s:오][e:ㄹ] 것 같아요."}
   ],
   poolN:3,
