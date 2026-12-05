@@ -381,9 +381,87 @@ function route(){
   else if(h==="progress"){ view="progress"; renderProgress(); }
   else { view="home"; renderHome(); }
   $$("nav a").forEach(a=>a.setAttribute("aria-current", a.dataset.nav===(view==="lesson"?"home":view) ? "page" : "false"));
+  onScroll();
 }
 const app = $("#app");
 const wg = s => `<div class="wg" aria-label="${esc(s)}">${[...s].map(ch=>ch===" "?'<span class="sp"></span>':`<span>${esc(ch)}</span>`).join("")}</div>`;
+
+/* ---------------- what's new ---------------- */
+// Content added after a lesson first went up carries added:"YYYY-MM-DD": on a slide (new, or changed),
+// a practice question (ex or pool) or a Say-it sentence. It shows a small New badge for NEW_DAYS days.
+// The lesson's "Added since you were last here" note, and the New chip on the lessons list, stay until you
+// tap Got it or finish Practice what's new. This device keeps, per lesson, the newest date you've acknowledged.
+// A lesson you haven't started gets no note: all of it is new to you.
+const NEW_KEY="uri-hangugeo.seenNew.v1", NEW_DAYS=30;
+let seenNew={}; try{ const o=JSON.parse(localStorage.getItem(NEW_KEY)||"{}"); if(o && typeof o==="object") seenNew=o; }catch(e){}
+const isFresh = x => !!(x && x.added) && (Date.now()-Date.parse(x.added+"T00:00:00"))/864e5 < NEW_DAYS;
+const newB = x => isFresh(x) ? `<span class="newb">New</span>` : "";
+const NEWCHIP = `<span class="newb">New</span>`;
+function newOf(L){
+  const s=seenNew[L.id]||"", un=x=>!!(x && x.added && x.added>s);
+  return { slides:(L.slides||[]).map((x,i)=>({x,i})).filter(o=>un(o.x)), ex:L.ex.concat(L.pool||[]).filter(un), say:(L.say||[]).filter(un) };
+}
+const newN = n => n.slides.length+n.ex.length+n.say.length;
+const hasNew = L => status(L.id)!=="new" && newN(newOf(L))>0;
+const lastAdded = L => [...(L.slides||[]), ...L.ex, ...(L.pool||[]), ...(L.say||[])].reduce((m,x)=>x&&x.added&&x.added>m?x.added:m, "");
+function markNewSeen(L){ seenNew[L.id]=lastAdded(L); try{ localStorage.setItem(NEW_KEY, JSON.stringify(seenNew)); }catch(e){} const b=$("#whatsnew"); if(b) b.remove(); }
+const plural = (n,w) => `${n} ${w}${n===1?"":"s"}`;
+const fmtDay = d => new Date(d+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+function whatsNewHTML(L){
+  if(!hasNew(L)) return "";
+  const n=newOf(L), pr=n.ex.length+n.say.length;
+  return `<section class="whatsnew" id="whatsnew" aria-label="What's new in this lesson">
+    <div class="wn-h">${NEWCHIP}<b>Added since you were last here</b><span class="muted">${fmtDay(lastAdded(L))}</span></div>
+    <ul>${n.slides.map(o=>`<li><button class="linkbtn" data-wslide="${o.i}">Slide ${o.i+1}: ${hl(o.x.h)}</button></li>`).join("")}${n.ex.length?`<li>${plural(n.ex.length,"practice question")}</li>`:""}${n.say.length?`<li>${plural(n.say.length,"Say-it sentence")}</li>`:""}</ul>
+    <div class="brow">${pr?`<button class="btn primary" id="wnGo">Practice what's new</button>`:""}<button class="btn" id="wnSeen">Got it</button></div>
+  </section>`;
+}
+const toTabs = () => window.scrollTo({top:$(".tabs").offsetTop-8});
+function wireWhatsNew(L){
+  $$("[data-wslide]").forEach(b=>b.onclick=()=>{ slideIdx[L.id]=+b.dataset.wslide; goTab(L,"slides",true); toTabs(); });
+  const g=$("#wnGo"); if(g) g.onclick=()=>{ goTab(L,"new",true); toTabs(); };
+  const s=$("#wnSeen"); if(s) s.onclick=()=>{ markNewSeen(L); toast("Marked as seen"); };
+}
+// Practice what's new: the new questions, then the new Say-it sentences. It doesn't touch the Practice score.
+function renderNewPractice(L,pane){
+  const n=newOf(L), cards=n.say.map(it=>({L,it}));
+  pane.innerHTML=`<p class="muted" style="margin-top:0">Only what was added since you were last here${n.ex.length&&cards.length?": the questions first, then the sentences to say":""}. This doesn't change your Practice score.</p><div id="nq"></div>`;
+  const box=$("#nq",pane);
+  const end=score=>{ markNewSeen(L); box.className="";
+    box.innerHTML=`<div class="score"><div class="eyebrow">What's new</div>${score?`<div class="big">${score}</div>`:""}<p class="muted" style="margin:0">Done. The note is cleared for this lesson; the New badges stay for a few weeks.</p>
+      <div class="brow"><button class="btn primary" id="wnFull">Full practice →</button><button class="btn" id="wnSl">Slides</button></div></div>`;
+    $("#wnFull",pane).onclick=()=>goTab(L,"practice",true); $("#wnSl",pane).onclick=()=>goTab(L,"slides",true); };
+  const says=()=>sayRun(box, cards, {done:()=>end("")});
+  if(!n.ex.length){ if(cards.length) says(); else end(""); return; }
+  quiz(box, shuffle(n.ex.slice()), (right,total)=>{
+    if(!cards.length){ end(`${right} / ${total}`); return; }
+    box.className="";
+    box.innerHTML=`<div class="score"><div class="eyebrow">New questions</div><div class="big">${right} / ${total}</div><div class="brow"><button class="btn primary" id="wnSay">Say the new sentences →</button></div></div>`;
+    $("#wnSay",pane).onclick=says;
+  });
+}
+
+/* ---------------- contents and back to top ---------------- */
+// The lessons list's sections: a column beside the page on wide screens, a sticky row of chips on narrow ones.
+const tocHTML = () => `<nav class="toc" aria-label="Sections">${UNITS.map(U=>{ const ls=inUnit(U.u), d=ls.filter(l=>status(l.id)==="done").length, nw=ls.some(hasNew);
+  return `<button data-toc="u${U.u}"><span>${U.name}${nw?NEWCHIP:""}</span><span class="tn">${d}/${ls.length}</span></button>`; }).join("")}<button data-toc="tools"><span>Tools</span></button></nav>`;
+const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+function scrollToId(id){ const el=document.getElementById(id); if(el) window.scrollTo({top:el.getBoundingClientRect().top+scrollY-hdrH()-tocH()-12, behavior:smooth()}); }
+// On narrow screens the chip row sticks under the header, so it covers that much more of the page.
+const tocH = () => { const t=$(".toc"); return t && getComputedStyle(t).position==="sticky" ? t.offsetHeight : 0; };
+const totop=document.createElement("button");
+totop.type="button"; totop.className="btn totop"; totop.hidden=true; totop.setAttribute("aria-label","Back to top"); totop.textContent="↑ Top";
+totop.onclick=()=>window.scrollTo({top:0, behavior:smooth()});
+document.body.appendChild(totop);
+function onScroll(){
+  totop.hidden = scrollY<600;
+  const toc=$(".toc"); if(!toc) return;
+  const bs=$$("[data-toc]",toc), off=hdrH()+tocH()+40; let cur=null;
+  bs.forEach(b=>{ const el=document.getElementById(b.dataset.toc); if(el && el.getBoundingClientRect().top<=off) cur=b; });
+  bs.forEach(b=>b.setAttribute("aria-current", b===cur?"true":"false"));
+  if(cur && getComputedStyle(toc).position==="sticky" && !cur.dataset.seen){ bs.forEach(b=>delete b.dataset.seen); cur.dataset.seen="1"; cur.scrollIntoView({block:"nearest", inline:"nearest"}); }
+}
+addEventListener("scroll", onScroll, {passive:true});
 
 /* ---------------- home ---------------- */
 function renderHome(){
@@ -399,24 +477,27 @@ function renderHome(){
       <a class="btn" href="#gym">Number Gym</a>
     </div>
   </section>
+  ${tocHTML()}
+  ${LESSONS.some(hasNew)?`<div class="card updated">${NEWCHIP}<span><b>Updated since you last looked:</b> ${LESSONS.filter(hasNew).map(l=>`<a href="#lesson-${l.id}">${esc(l.title)}</a>`).join(" · ")}</span></div>`:""}
   ${!myName?`<a class="card nameprompt" href="#who"><span><b>Who's studying?</b> Set your name so your scores show up on the Progress page.</span><span class="btn">Set name</span></a>`:""}
-  ${UNITS.map(U=>`<h2 class="unit-h">${U.name}</h2>
+  ${UNITS.map(U=>`<h2 class="unit-h" id="u${U.u}">${U.name}</h2>
   ${U.u===4?`<p class="muted unit-p">Real situations that use several lessons at once. Each one opens when you've done the lessons it builds on; tap a lesson to go to it.</p>`:""}
   ${U.u===5?`<p class="muted unit-p">Everyday words by topic, learned the way they stick: a short passage, then the same scene three times (A, B, C) so every word comes back in context. Always open; the lessons each one leans on are linked if you need them.</p>`:""}
   <div class="list">
     ${inUnit(U.u).map((l,i)=>{ if(isScn(l)) return scnRow(l,i); if(isTopic(l)) return topicRow(l,i); const st=status(l.id), r=state.lessons[l.id];
       return `<a class="row" href="#lesson-${l.id}">
         <div class="num">${i+1}</div>
-        <div><h3>${esc(l.title)} <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>${r&&r.cov&&st==="done"?"":pipsHTML(l.id)}</div>
+        <div><h3>${esc(l.title)} <span class="k">${esc(l.ko)}</span>${hasNew(l)?NEWCHIP:""}</h3><p>${esc(l.blurb)}</p>${r&&r.cov&&st==="done"?"":pipsHTML(l.id)}</div>
         <span class="chip ${st}">${r&&r.cov&&!(r.slides&&r.best>=0.8)?"Covered in class":STATUS_TXT[st]}</span>
       </a>`;}).join("")}
   </div>`).join("")}
-  <div class="tools">
+  <div class="tools" id="tools">
     <a class="tool" href="#say"><h3>Say it in Korean</h3><p>English sentences to say out loud in Korean, polite or 반말, then check. Ones you miss come back first.</p></a>
     <a class="tool" href="#gym"><h3>Number Gym</h3><p>Endless drills: Sino and native numbers, clock times, counters, ages and prices.</p></a>
     <a class="tool" href="#review"><h3>Mixed review</h3><p>Twelve questions from the lessons you've started, with the ones you got wrong first. Good for warming up before class time together.</p></a>
     <a class="tool" href="#progress"><h3>Progress</h3><p>Lesson scores for each of us, side by side.</p></a>
   </div>`;
+  $$("[data-toc]").forEach(b=>b.onclick=()=>scrollToId(b.dataset.toc));
 }
 
 // A scenario on the lessons list: its title, then one chip per lesson it builds on (ticked when done).
@@ -426,7 +507,7 @@ function scnRow(l,i){
   const left=needsLeft(l), st=status(l.id), all=l.needs.length;
   return `<div class="row scn${left.length?" locked":""}">
     <div class="num">${i+1}</div>
-    <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
+    <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span>${hasNew(l)?NEWCHIP:""}</h3><p>${esc(l.blurb)}</p>
       <div class="needs" aria-label="Builds on">${l.needs.map(needChip).join("")}</div>${left.length?"":pipsHTML(l.id)}</div>
     ${left.length ? `<span class="chip lock">Locked · ${all-left.length} of ${all}</span>`
       : `<span class="chip ${st==="new"?"open":st}">${st==="new"?"Open":STATUS_TXT[st]}</span>`}
@@ -438,7 +519,7 @@ function topicRow(l,i){
   const st=status(l.id);
   return `<div class="row scn">
     <div class="num">${i+1}</div>
-    <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span></h3><p>${esc(l.blurb)}</p>
+    <div><h3><a class="rowlink" href="#lesson-${l.id}">${esc(l.title)}</a> <span class="k">${esc(l.ko)}</span>${hasNew(l)?NEWCHIP:""}</h3><p>${esc(l.blurb)}</p>
       ${(l.uses||[]).length?`<div class="needs uses" aria-label="Leans on">${l.uses.map(needChip).join("")}</div>`:""}${pipsHTML(l.id)}</div>
     <span class="chip ${st==="new"?"open":st}">${st==="new"?`${l.vocab.length} words`:STATUS_TXT[st]}</span>
   </div>`;
@@ -447,7 +528,7 @@ function topicRow(l,i){
 /* ---------------- lesson ---------------- */
 function renderLesson(id){
   const L=LMAP[id], n=lnum(L), U=unitInfo(L), scn=isScn(L), left=scn?needsLeft(L):[];
-  curL=L;
+  curL=L; if(lessonTab==="new") lessonTab="slides";
   const gated = left.length>0 && !openAnyway.has(L.id);
   app.innerHTML = `
   <a class="crumb" href="#home">← All lessons</a>
@@ -462,6 +543,7 @@ function renderLesson(id){
     ${isTopic(L)&&(L.uses||[]).length?`<div class="needs uses"><span class="muted">Leans on</span>${L.uses.map(needChip).join("")}</div>`:""}
   </div>
   ${scn?gateHTML(L,left,gated):""}
+  ${gated?"":whatsNewHTML(L)}
   ${gated?"":`<div class="tabs" role="tablist">
     ${lessonTabs(L).map(([k,t])=>`<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${lessonTab===k}">${t}</button>`).join("")}
   </div>
@@ -470,7 +552,7 @@ function renderLesson(id){
   const oa=$("#openAnyway"); if(oa) oa.onclick=()=>{ openAnyway.add(L.id); renderLesson(id); };
   if(gated) return;
   $$(".tabs button").forEach(b=>b.onclick=()=>goTab(L, b.dataset.tab, true));
-  wirePips(L);
+  wirePips(L); wireWhatsNew(L);
   $("#studyTog").onclick=()=>{ startSession(L); window.scrollTo({top:$(".tabs").offsetTop-8}); };
   showTab(L);
 }
@@ -514,11 +596,13 @@ function goTab(L,k,fromTab){
 function showTab(L){
   keyHandler=null; stopPlay();
   if(lessonTab==="session" && sesFor!==L.id) lessonTab="plan";
-  if(lessonTab!=="session" && !lessonTabs(L).some(([k])=>k===lessonTab)) lessonTab="slides";
+  if(lessonTab==="new" && !hasNew(L) && !$("#nq")) lessonTab="slides";
+  if(lessonTab!=="session" && lessonTab!=="new" && !lessonTabs(L).some(([k])=>k===lessonTab)) lessonTab="slides";
   $$(".tabs button").forEach(x=>x.setAttribute("aria-selected", x.dataset.tab===(lessonTab==="session"?"plan":lessonTab)));
   const pane=$("#pane");
   document.body.classList.toggle("on-recap", lessonTab==="recap");
   if(lessonTab==="session") renderSession(L,pane);
+  else if(lessonTab==="new") renderNewPractice(L,pane);
   else if(lessonTab==="slides") renderSlides(L,pane);
   else if(lessonTab==="practice") renderPractice(L,pane);
   else if(lessonTab==="say") renderSayTab(L,pane);
@@ -565,8 +649,8 @@ function renderSlides(L,pane){
     </div>`;
   const draw=()=>{
     slideIdx[L.id]=i;
-    $("#slide").innerHTML = `<div class="slidetop"><div class="count">Slide ${i+1} / ${L.slides.length}</div>${legendHTML(rolesIn(L.slides[i]))}</div>`+slideHTML(L.slides[i]);
-    $("#dots").innerHTML = L.slides.map((_,j)=>`<button aria-label="Slide ${j+1}" aria-current="${j===i}" data-j="${j}"></button>`).join("");
+    $("#slide").innerHTML = `<div class="slidetop"><div class="count">Slide ${i+1} / ${L.slides.length}${newB(L.slides[i])}</div>${legendHTML(rolesIn(L.slides[i]))}</div>`+slideHTML(L.slides[i]);
+    $("#dots").innerHTML = L.slides.map((s,j)=>`<button${isFresh(s)?' class="new"':""} aria-label="Slide ${j+1}${isFresh(s)?" (new)":""}" aria-current="${j===i}" data-j="${j}"></button>`).join("");
     $$("#dots button").forEach(b=>b.onclick=()=>{ i=+b.dataset.j; draw(); });
     $("#prev").disabled = i===0;
     $("#next").textContent = i===L.slides.length-1 ? `Go to ${after[1].toLowerCase()} →` : "Next →";
@@ -850,7 +934,7 @@ function quiz(el, items, done){
   const show=()=>{
     if(i>=items.length){ keyHandler=null; done(right, items.length); return; }
     const it=items[i];
-    el.innerHTML = `<div class="qhead"><span>Question ${i+1} of ${items.length}</span><span>${right} correct</span></div>
+    el.innerHTML = `<div class="qhead"><span>Question ${i+1} of ${items.length}${newB(it)}</span><span>${right} correct</span></div>
       <div class="qbar"><i style="width:${(i/items.length*100).toFixed(1)}%"></i></div>
       <div class="qbody"></div><div class="qfoot" hidden></div>`;
     const body=$(".qbody",el), foot=$(".qfoot",el);
@@ -1023,7 +1107,7 @@ function sayRun(el, cards, opts){
     if(i>=cards.length){ keyHandler=null; opts.done(counts, rated); return; }
     const c=cards[i], it=c.it, main=sayLevel==="ban"?it.ban:it.ko, other=sayLevel==="ban"?it.ko:it.ban;
     const alts=(sayLevel==="ban"?it.banAlt:it.alt)||[];
-    el.innerHTML = `<div class="qhead"><span>Say it in Korean${opts.from?` · <a href="#lesson-${c.L.id}">${esc(c.L.title)}</a>`:""}</span><span>${i+1} / ${cards.length}</span></div>
+    el.innerHTML = `<div class="qhead"><span>Say it in Korean${opts.from?` · <a href="#lesson-${c.L.id}">${esc(c.L.title)}</a>`:""}${newB(it)}</span><span>${i+1} / ${cards.length}</span></div>
       <div class="qbar"><i style="width:${(i/cards.length*100).toFixed(1)}%"></i></div>
       <div class="modes lvsw" role="group" aria-label="Speech level">${["yo","ban"].map(v=>`<button data-lv="${v}" aria-pressed="${sayLevel===v}">${LVLONG[v]}</button>`).join("")}</div>
       <div class="sayen">${esc(it.en)}</div>

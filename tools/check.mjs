@@ -189,6 +189,12 @@ for (const L of LESSONS) {
     } else bad(L, `${tag}: unknown kind "${it.k}"`);
   });
   if (L.pool && !(L.poolN > 0)) bad(L, 'has pool but no poolN');
+  // added:"YYYY-MM-DD" marks content added after the lesson went up (a New badge and the lesson's What's new note).
+  const today = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+  const addedOk = (tag, x) => { if (x && x.added !== undefined && (typeof x.added !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.added) || isNaN(Date.parse(x.added)) || x.added > today)) bad(L, `${tag}: added must be a YYYY-MM-DD date, not in the future`); };
+  (L.slides || []).forEach((s, i) => addedOk(`slide ${i + 1}`, s));
+  [...(L.ex || []), ...(L.pool || [])].forEach(x => addedOk(`question "${x.q}"`, x));
+  (L.say || []).forEach((x, i) => addedOk(`say ${i + 1}`, x));
   // Say it: {en, ko (polite), ban (반말), alt?, banAlt?, hint?}. Endings are checked roughly here;
   // tools/kiwi_check.py does the real morpheme check.
   if (L.say !== undefined) {
@@ -200,7 +206,7 @@ for (const L of LESSONS) {
       const tag = `say ${i + 1} (${it && it.en})`;
       for (const f of ['en', 'ko', 'ban']) if (typeof it[f] !== 'string' || !it[f].trim()) bad(L, `${tag}: missing ${f}`);
       for (const f of ['alt', 'banAlt']) if (it[f] !== undefined && (!Array.isArray(it[f]) || !it[f].every(x => typeof x === 'string' && x.trim()))) bad(L, `${tag}: ${f} must be an array of strings`);
-      for (const k of Object.keys(it)) if (!['en', 'ko', 'ban', 'alt', 'banAlt', 'hint', 'note'].includes(k)) bad(L, `${tag}: unknown field "${k}"`);
+      for (const k of Object.keys(it)) if (!['en', 'ko', 'ban', 'alt', 'banAlt', 'hint', 'note', 'added'].includes(k)) bad(L, `${tag}: unknown field "${k}"`);
       if (seen.has(it.en)) bad(L, `${tag}: duplicate English sentence`); seen.add(it.en);
       if (/[가-힣]/.test(it.en || '')) bad(L, `${tag}: en should be English`);
       ['ko', 'ban', 'hint', 'note'].forEach(f => markup(L, tag, it[f]));
