@@ -462,6 +462,9 @@ function onScroll(){
   if(cur && getComputedStyle(toc).position==="sticky" && !cur.dataset.seen){ bs.forEach(b=>delete b.dataset.seen); cur.dataset.seen="1"; cur.scrollIntoView({block:"nearest", inline:"nearest"}); }
 }
 addEventListener("scroll", onScroll, {passive:true});
+// Narrow screens: the chip row scrolls sideways, so its right edge fades while more chips are off screen.
+function tocFade(){ const t=$(".toc"); if(t) t.classList.toggle("more", t.scrollWidth-t.scrollLeft-t.clientWidth>4); }
+addEventListener("resize", tocFade);
 
 /* ---------------- home ---------------- */
 function renderHome(){
@@ -498,6 +501,7 @@ function renderHome(){
     <a class="tool" href="#progress"><h3>Progress</h3><p>Lesson scores for each of us, side by side.</p></a>
   </div>`;
   $$("[data-toc]").forEach(b=>b.onclick=()=>scrollToId(b.dataset.toc));
+  const toc=$(".toc"); if(toc){ toc.addEventListener("scroll", tocFade, {passive:true}); tocFade(); }
 }
 
 // A scenario on the lessons list: its title, then one chip per lesson it builds on (ticked when done).

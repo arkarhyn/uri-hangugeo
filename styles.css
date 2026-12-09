@@ -271,6 +271,7 @@ footer{border-top:1px solid var(--line);padding-block:20px 40px;color:var(--ink-
 .toc button[aria-current="true"]{color:var(--ink);border-color:var(--seal)}
 .toc .tn{font-weight:400;font-size:12px;color:var(--ink-2)}
 .toc .newb{margin-left:6px;font-size:9px;padding:0 5px}
+.toc.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent)}
 @media (min-width:1400px){
   .toc{position:fixed;top:calc(var(--hdr,60px) + 28px);left:calc(50% - 480px - 214px);width:190px;flex-direction:column;gap:2px;margin:0;padding:0;overflow:visible;background:none;border:0}
   .toc button{justify-content:space-between;border:0;border-left:2px solid var(--line);border-radius:0;padding:7px 10px;white-space:normal;text-align:left}
