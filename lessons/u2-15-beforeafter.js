@@ -3,7 +3,7 @@ LESSONS.push({
   id:"beforeafter", unit:2, ko:"-기 전에 -(으)ㄴ 후에", title:"Before and after",
   blurb:"Say what you do before something with -기 전에, and after it with -(으)ㄴ 후에.",
   src:["L24"],
-  goals:["Say \"before doing\" with -기 전에","Say \"after doing\" with -(으)ㄴ 후에, including ㄹ, ㄷ and ㅂ stems","Keep the past tense off both forms and put it on the last verb","Use 전에 and 후에 with nouns and amounts of time"],
+  goals:["Say \"before doing\" with -기 전에","Say \"after doing\" with -(으)ㄴ 후에, including ㄹ, ㄷ and ㅂ stems","Keep the past tense off both forms and put it on the last verb","Use 전에 and 후에 with nouns and amounts of time","Swap in 뒤에 or 다음에 for 후에"],
   slides:[
     {h:"Before: -기 전에",
      steps:[["[s:먹] + [e:기 전에]","[s:먹][e:기 전에]"],["[s:듣] + [e:기 전에]","[s:듣][e:기 전에]"]],
@@ -22,16 +22,20 @@ LESSONS.push({
      note:"See also: the ㄹ drops before ㄴ, as in the first irregulars lesson. -기 전에 changes nothing: 만들기 전에, 듣기 전에."},
     {h:"The tense goes at the end", p:"Neither form shows when the whole sentence happens: the last verb does. The ㄴ in -(으)ㄴ 후에 stays even when you're talking about the future.",
      ex:[["퇴근[한 후에] 운동할 거예요.","I'm going to work out after work. (future)"],["퇴근[한 후에] 운동했어요.","I worked out after work. (past)"],["출근하[기 전에] 아침을 먹었어요.","I ate breakfast before I went to work. ✓"],["출근했기 전에 아침을 먹었어요.","✗ Never put 았/었 before 기 전에."]],
-     note:"뒤에 and 다음에 can replace 후에: 먹은 뒤에, 먹은 다음에. -고 also puts two actions in order, but -(으)ㄴ 후에 stresses that the first one comes first."},
+     note:"-고 also puts two actions in order, but -(으)ㄴ 후에 stresses that the first one comes first."},
     {h:"With nouns and time", p:"A noun goes straight before 전에 or 후에. After an amount of time, 전에 means \"ago\" and 후에 means \"later\" or \"from now\".",
      t:[["With a verb","With a noun"],["식사하[기 전에]","식사 [전에]"],["운동[한 후에]","운동 [후에]"],["퇴근[한 후에]","퇴근 [후에]"]],
      ex:[["수업 [전에] 커피를 마셔요.","I drink coffee before class."],["점심 [후에] 시간 있어요?","Are you free after lunch?"],["한 시간 [전에] 도착했어요.","I got here an hour ago."],["삼십 분 [후에] 만나요.","Let's meet in thirty minutes."]],
      note:"전에 on its own means \"before\" or \"some time ago\": 전에 여기에서 살았어요 (I lived here before)."},
+    {added:"2026-12-04", h:"Same meaning: [뒤에] and [다음에]", p:"뒤에 and 다음에 can take the place of 후에, after a verb or after a noun. All three are common.",
+     t:[["후에","뒤에","다음에"],["먹[은 후에]","먹[은 뒤에]","먹[은 다음에]"],["수업 [후에]","수업 [뒤에]","수업 [다음에]"]],
+     ex:[["숙제를 한 [다음에] 게임해요.","I play games after I do my homework."],["점심을 먹은 [뒤에] 산책했어요.","I took a walk after I ate lunch."],["수업 [다음에] 시간 있어요?","Are you free after class?"]],
+     note:"Watch out: after an amount of time, use 후에 or 뒤에, not 다음에: 삼십 분 뒤에 만나요."},
     {h:"In 반말", p:"-기 전에 and -(으)ㄴ 후에 don't change in 반말. Only the end of the sentence does.",
      t:[["Polite","반말"],["자[기 전에] 뭐 해[e:요]?","자[기 전에] 뭐 해[x:요]?"],["먹[은 후에] 갈 [c:거예요]","먹[은 후에] 갈 [c:거야]"],["먹[기 전에] 손 [c:씻으세요]","먹[기 전에] 손 [c:씻어]"],["가[기 전에] 전화해 [c:주세요]","가[기 전에] 전화해 [c:줘]"],["퇴근[한 후에] 만날까[e:요]?","퇴근[한 후에] 만날까[x:요]?"]],
      ex:[["자[기 전에] 뭐 해?","What do you do before bed?"],["밥 먹[은 후에] 전화할 거야.","I'll call after I eat."],["수업 [후에] 같이 놀자.","Let's hang out after class."]]}
   ],
-  vocab:[["전에","before; ago"],["후에","after; later"],["뒤에","after (same as 후에)"],["손","hand"],["씻다","to wash"],["이를 닦다","to brush one's teeth"],["약을 먹다","to take medicine"],["출근하다","to go to work"],["퇴근하다","to get off work"],["출발하다","to leave, to set off"],["도착하다","to arrive"],["식사","meal"],["수업","class"],["숙제","homework"],["청소하다","to clean"],["나오다","to come out"],["한 시간","one hour"],["분","minute"]],
+  vocab:[["전에","before; ago"],["후에","after; later"],["뒤에","after (same as 후에)"],["다음에","after (same as 후에); on its own, next time"],["손","hand"],["씻다","to wash"],["이를 닦다","to brush one's teeth"],["약을 먹다","to take medicine"],["출근하다","to go to work"],["퇴근하다","to get off work"],["출발하다","to leave, to set off"],["도착하다","to arrive"],["식사","meal"],["수업","class"],["숙제","homework"],["청소하다","to clean"],["나오다","to come out"],["한 시간","one hour"],["분","minute"]],
   ex:[
     {k:"mc",q:"먹다 + -기 전에",c:["먹기 전에","먹은 전에","먹을 전에","먹어기 전에"],why:"The stem stays as it is: [s:먹][e:기 전에]."},
     {k:"mc",q:"만들다 + -기 전에",c:["만들기 전에","만드기 전에","만들으기 전에","만든기 전에"],why:"-기 changes nothing, so the ㄹ stays: [s:만들][e:기 전에]."},
@@ -57,6 +61,7 @@ LESSONS.push({
     {k:"mc",q:"돕다 + -(으)ㄴ 후에",c:["도운 후에","돕은 후에","도와은 후에","돕는 후에"],why:"ㅂ becomes 우, and the ㄴ goes under it: [s:도][c:운] [e:후에]."},
     {k:"mc",q:"듣다 + -기 전에",c:["듣기 전에","들기 전에","들으기 전에","들은 전에"],why:"ㄷ only changes before a vowel, so it stays before 기."},
     {k:"mc",q:"\"I got here an hour ago.\"",c:["한 시간 전에 도착했어요.","한 시간 후에 도착했어요.","한 시간 전에 도착할 거예요.","한 시간기 전에 도착했어요."],why:"An amount of time + 전에 = ago."},
+    {added:"2026-12-04", k:"mc",q:"Which can replace 후에 in 먹은 후에?",c:["뒤에","전에","동안","때"],why:"먹은 뒤에 and 먹은 다음에 mean the same as 먹은 후에."},
     {k:"mc",q:"In 삼십 분 후에 만나요, 후에 means...",c:["later, from now","ago","before","during"],why:"After an amount of time, 후에 means \"later\": 삼십 분 [후에], in thirty minutes."},
     {k:"mc",q:"Which sentence is wrong?",c:["갔기 전에 전화했어요.","가기 전에 전화했어요.","간 후에 전화했어요.","가기 전에 전화할 거예요."],why:"Never put 았/었 before 기 전에."},
     {k:"mc",q:"\"Shall we get coffee before we go home?\"",c:["집에 가기 전에 커피 마실까요?","집에 간 후에 커피 마실까요?","집에 가기 전에 커피 마셨어요?","집에 간 전에 커피 마실까요?"],why:"Before going: 가기 전에."},
@@ -110,7 +115,7 @@ LESSONS.push({
   plan:[
     ["3","Warm-up","Each person says three things they did today in order, joined with -고."],
     ["10","Teach","Slides 1 to 5. Take one warm-up pair and say it twice: first with -기 전에, then with -(으)ㄴ 후에. The order of the two actions swaps."],
-    ["7","Daily routine","Ask each other 자기 전에 뭐 해요? and 일어난 후에 뭐 해요? Then use nouns and time from slide 6 to say when you'll do something today."],
+    ["7","Daily routine","Ask each other 자기 전에 뭐 해요? and 일어난 후에 뭐 해요? Then use slides 6 and 7 to say when you'll do something today, once with 후에 and once with 다음에."],
     ["4","Check","Practice tab."],
     ["5","Say it","Say it tab, polite first. Before you reveal, say which action happens first, then try a few in 반말."],
     ["5","Dialogue","Dialogue tab. Listen first and answer the questions, then Role-play it: one of you is 민수, the other 지은. Swap and go again."]

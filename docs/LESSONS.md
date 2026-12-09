@@ -210,6 +210,15 @@ recap:{ rules:["Short rule, with [markup]."], ex:[["한국어 문장","English"]
 
 `rules` replaces the goals list (and the heading becomes "Rules"). `ex` replaces the sentences (at most 5 are shown). Chains and tables always come from the slides.
 
+### Marking new content (`added`)
+
+When you add to a lesson that's already up (a new or changed slide, a practice question in `ex` or `pool`, a Say-it sentence), put `added:"YYYY-MM-DD"` on that object, for example `{added:"2026-12-04", h:"In writing: [와/과]", ...}`. A changed table row or example can't carry a tag, so tag the slide it's on.
+
+- Each tagged item shows a small **New** badge for 30 days: on the slide and its dot, on the practice question, on the Say-it card.
+- Anyone who has started the lesson sees an "Added since you were last here" note when they open it, listing the new slides (as links) and the counts of new questions and sentences, with **Practice what's new** (only the new items; it doesn't change the Practice score) and **Got it**. Either one clears the note on that device. The lessons list shows a New chip on the lesson and an "Updated since you last looked" line until then.
+- A lesson nobody has started shows no note, since all of it is new to them.
+- The checker fails on a malformed or future date. Don't tag content written with a new lesson: it's all new anyway.
+
 ## Conventions
 
 - Refer back to earlier lessons by name: "Review 2" for unit 1 lessons, "the linking lesson" for unit 2.
