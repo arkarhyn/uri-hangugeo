@@ -525,3 +525,24 @@ button.pip.on{border-color:transparent;background:var(--good-soft)}
 .minels{margin-top:16px}
 .mineban{display:flex;gap:8px;align-items:center;margin:2px 0}
 @media print{.svmk{display:none}}
+/* English switch (Show / Blur / Hide) for dialogues and passages; Blur: tap a line to peek */
+.ensw{margin:0;align-items:center}
+.ensw>span{font:500 14px/1.4 var(--f-ui)}
+.dl .e1.blur{filter:blur(5px);cursor:pointer;user-select:none;transition:filter .15s}
+.dl .e1.blur.peek{filter:none}
+.psg.blur .pl{cursor:pointer}
+.psg.blur .pl .e1{filter:blur(5px);user-select:none;transition:filter .15s}
+.psg.blur .pl.show .e1{filter:none}
+/* Shadow mode and the shadow strip (play, loop, record, my take, compare) */
+.dl.pick{cursor:pointer}
+.dl.pick:not(.cur):hover{background:rgba(255,255,255,.03)}
+.dl.pick.cur{border-radius:0 var(--r) 0 0}
+.shwrap{display:grid;gap:6px;padding:4px 10px 12px 13px;margin:0 0 6px;background:var(--raised);border-left:3px solid var(--sc,var(--accent));border-radius:0 0 var(--r) var(--r)}
+.shadow .modes{margin:0 0 8px}
+.shrec.on{border-color:var(--bad);color:var(--bad)}
+.saysh{background:none;border-left:0;padding:0;margin:4px 0 0}
+/* Line by line: how much of each line you got */
+.dl.chk0{box-shadow:inset -3px 0 0 var(--good)}
+.dl.chk1{box-shadow:inset -3px 0 0 var(--mark)}
+.dl.chk2{box-shadow:inset -3px 0 0 var(--bad)}
+@media print{.shwrap{display:none}}

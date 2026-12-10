@@ -76,8 +76,12 @@ function utter(text, spk){
 }
 // playTok is bumped whenever speech is cut off, so a stopped Play all ignores its leftover events.
 // playDone is the running Play all's finish callback, so its button resets however it was stopped.
-let playTok=0, playDone=null;
-function stopPlay(){ playTok++; const f=playDone; playDone=null; if("speechSynthesis" in window) speechSynthesis.cancel(); if(f) f(); }
+// curAudio is a recorded take being played, loopTimer the pause between loop plays, rec a recording
+// in progress: stopPlay ends all of them too, so any new sound or Stop cuts off whatever was going.
+let playTok=0, playDone=null, curAudio=null, loopTimer=0, rec=null;
+function stopPlay(){ playTok++; clearTimeout(loopTimer); if(curAudio){ curAudio.pause(); curAudio=null; } stopRec();
+  const f=playDone; playDone=null; if("speechSynthesis" in window) speechSynthesis.cancel(); if(f) f(); }
+function stopRec(){ if(rec && rec.mr.state!=="inactive") rec.mr.stop(); }
 function say(text, spk){
   if(!("speechSynthesis" in window)){ toast("This browser can't play speech."); return; }
   stopPlay(); speechSynthesis.speak(utter(text, spk));
@@ -91,6 +95,78 @@ function playAll(items, onLine, onDone){
     if(i===items.length-1) u.onend=u.onerror=()=>{ if(tok===playTok){ playDone=null; onDone(); } };
     speechSynthesis.speak(u); });
   return stopPlay;
+}
+
+/* ---------------- shadowing ---------------- */
+// Hear a sentence (on a loop if you like), say it along with the voice, record yourself and compare.
+// A take lives in memory only, one per sentence: the next take replaces it, and it's gone when the page
+// reloads. Nothing is saved on the device or sent to the Sheet.
+const LOOP_KEY="uri-hangugeo.loop", LOOPS=[[1,"Once"],[3,"3×"],[5,"5×"],[0,"Loop"]];
+let loopN=3; try{ const v=+localStorage.getItem(LOOP_KEY); if(LOOPS.some(([n])=>n===v) && localStorage.getItem(LOOP_KEY)!==null) loopN=v; }catch(e){}
+const takes=new Map();  // sentence -> object URL of your last take
+const canRec = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+// Plays text n times (n=0: until stopped). After each play it waits as long as the line took plus a second,
+// time to say it back. onEnd fires when the plays are done or cut off.
+function loopSay(text, spk, n, onEnd){
+  if(!("speechSynthesis" in window)){ toast("This browser can't play speech."); onEnd(); return; }
+  stopPlay(); const tok=playTok; playDone=onEnd; let k=0;
+  const once=()=>{ const u=utter(text, spk), t0=Date.now();
+    u.onend=u.onerror=()=>{ if(tok!==playTok) return; k++;
+      if(n && k>=n){ playDone=null; onEnd(); return; }
+      loopTimer=setTimeout(()=>{ if(tok===playTok) once(); }, Math.min(9000, Date.now()-t0+1000)); };
+    speechSynthesis.speak(u); };
+  once();
+}
+// Your take on its own (voiceFirst=false), or the voice and then your take (Compare).
+function playTake(key, text, spk, voiceFirst, onEnd){
+  const url=takes.get(key); if(!url){ onEnd(); return; }
+  stopPlay(); const tok=playTok; playDone=onEnd;
+  const fin=()=>{ if(tok===playTok){ curAudio=null; playDone=null; onEnd(); } };
+  const mine=()=>{ if(tok!==playTok) return; const a=new Audio(url); curAudio=a; a.onended=fin; a.play().catch(fin); };
+  if(!voiceFirst || !("speechSynthesis" in window)){ mine(); return; }
+  const u=utter(text, spk); u.onend=u.onerror=()=>{ if(tok===playTok) loopTimer=setTimeout(mine, 350); };
+  speechSynthesis.speak(u);
+}
+// Records until stopRec (or 20 seconds), then keeps the take under key. onStop fires either way.
+async function startRec(key, onStop){
+  stopPlay();
+  let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ toast("No microphone: allow it for this site to record."); onStop(); return; }
+  const mr=new MediaRecorder(stream), chunks=[], r={mr, key};
+  mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); clearTimeout(r.cap); if(rec===r) rec=null;
+    if(chunks.length){ const old=takes.get(key); if(old) URL.revokeObjectURL(old); takes.set(key, URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}))); }
+    onStop(); };
+  rec=r; mr.start(); r.cap=setTimeout(stopRec, 20000); onStop();
+}
+// The shadow strip. o.loop adds the Once / 3× / 5× / Loop switch; o.play adds the Play button (the Say-it
+// card already has a play button by the answer). Recording buttons show only where the browser can record.
+function shadowHTML(o){
+  return `<div class="shadow">${o.loop?`<div class="modes loopsw" role="group" aria-label="How many times Play plays it">${LOOPS.map(([n,t])=>`<button data-loop="${n}" aria-pressed="${loopN===n}">${t}</button>`).join("")}</div>`:""}
+    <div class="brow">${o.play?`<button class="btn primary" data-sh="play"></button>`:""}${canRec()?`<button class="btn shrec" data-sh="rec"></button><button class="btn" data-sh="mine"></button><button class="btn" data-sh="cmp"></button>`:""}</div></div>`;
+}
+// Wires a strip for one sentence. Returns act(name), so a key can press a strip button ("play", "rec", "mine", "cmp").
+function wireShadow(box, text, spk){
+  const key=strip(text), B=n=>$(`[data-sh="${n}"]`,box), LBL={play:"▶ Play", rec:"● Record", mine:"▶ My take", cmp:"⇄ Compare"};
+  let on=null;  // the button whose sound is going: play, mine or cmp
+  const sync=()=>{ const has=takes.has(key), recing=!!(rec && rec.key===key);
+    for(const n of ["play","rec","mine","cmp"]){ const b=B(n); if(!b) continue;
+      b.textContent = n==="rec" ? (recing?"■ Stop recording":has?"● Record again":LBL.rec) : on===n?"■ Stop":LBL[n];
+      if(n==="mine"||n==="cmp") b.disabled=!has||recing;
+      if(n==="rec") b.classList.toggle("on", recing); } };
+  const done=()=>{ on=null; sync(); };
+  // Stop first, so the sound being cut off resets its own button before this one lights up.
+  const go=(n,f)=>{ if(on===n){ stopPlay(); return; } stopPlay(); on=n; sync(); f(); };
+  const acts={
+    play:()=>go("play", ()=>loopSay(strip(text), spk, $("[data-loop]",box)?loopN:1, done)),
+    rec:()=>{ if(rec && rec.key===key){ stopRec(); return; } on=null; startRec(key, sync); },
+    mine:()=>go("mine", ()=>playTake(key, strip(text), spk, false, done)),
+    cmp:()=>go("cmp", ()=>playTake(key, strip(text), spk, true, done)) };
+  for(const n in acts){ const b=B(n); if(b) b.onclick=acts[n]; }
+  $$("[data-loop]",box).forEach(b=>b.onclick=()=>{ loopN=+b.dataset.loop; try{ localStorage.setItem(LOOP_KEY,loopN); }catch(e){}
+    $$("[data-loop]",box).forEach(x=>x.setAttribute("aria-pressed", x===b)); });
+  sync();
+  return n=>{ const b=B(n); if(b && !b.disabled) b.click(); };
 }
 
 /* ---------------- progress state ---------------- */
@@ -347,6 +423,7 @@ document.addEventListener("keydown", e=>{ if(keyHandler && !e.metaKey && !e.ctrl
 document.addEventListener("click", e=>{
   const s=e.target.closest("[data-say]"); if(s){ say(s.dataset.say, s.dataset.v); return; }
   const m=e.target.closest("[data-mk]"); if(m){ toggleMine(m); return; }
+  const bl=e.target.closest(".dl .e1.blur"); if(bl){ bl.classList.toggle("peek"); return; }  // English set to Blur: tap to peek
   const t=e.target.closest(".tgt"); if(t){ e.stopPropagation(); showGloss(t); return; }
   if(!e.target.closest(".gloss")) hideGloss();
 });
@@ -699,13 +776,13 @@ function renderPassage(L,pane){
   const P=L.passage;
   const draw=()=>{
     pane.innerHTML = `${P.intro?`<p class="dscene">${hl(P.intro)}</p>`:""}
-      <div class="brow"><button class="btn primary" id="pplay"></button><button class="btn" id="pen" aria-pressed="${!dlgEn}">${dlgEn?"Hide English":"Show English"}</button></div>
-      <article class="psg${dlgEn?"":" noen"}" id="psg">${P.title?`<h3>${esc(P.title)}</h3>`:""}${P.lines.map(([k,e],j)=>`<div class="pl" data-j="${j}"><div><div class="ko pko">${hl(k)}</div><div class="e1">${esc(e)}</div></div>${sayBtn(k)}</div>`).join("")}</article>
-      ${!dlgEn?`<p class="muted dtip">Tap a sentence to see its English. Tap an underlined word for its meaning.</p>`:`<p class="muted dtip">Tap an underlined word for its meaning.</p>`}
+      <div class="brow"><button class="btn primary" id="pplay"></button>${enSwHTML()}</div>
+      <article class="psg${dlgEnM==="hide"?" noen":dlgEnM==="blur"?" blur":""}" id="psg">${P.title?`<h3>${esc(P.title)}</h3>`:""}${P.lines.map(([k,e],j)=>`<div class="pl" data-j="${j}"><div><div class="ko pko">${hl(k)}</div><div class="e1">${esc(e)}</div></div>${sayBtn(k)}</div>`).join("")}</article>
+      <p class="muted dtip">${dlgEnM==="hide"?"Tap a sentence to see its English. ":dlgEnM==="blur"?"Tap a sentence to unblur its English. ":""}Tap an underlined word for its meaning.</p>
       ${L.dlg?`<div class="brow"><button class="btn" id="todlg">Conversations →</button></div>`:""}`;
     const box=$("#psg",pane);
     playBtn($("#pplay",pane), box, P.lines.map((l,j)=>[l[0],0,j]), "▶ Play all");
-    $("#pen",pane).onclick=()=>{ stopPlay(); dlgEn=!dlgEn; lsSet(DLGEN_KEY,dlgEn?"1":"0"); draw(); };
+    wireEnSw(pane, draw);
     $$(".pl",box).forEach(r=>r.onclick=e=>{ if(e.target.closest(".tgt,.say")) return; r.classList.toggle("show"); });
     const td=$("#todlg",pane); if(td) td.onclick=()=>goTab(L,"dlg");
   };
@@ -1126,6 +1203,7 @@ function sayRun(el, cards, opts){
         ${alts.length?`<div class="sayalt">Also fine: ${alts.map(a=>`<span class="ko">${esc(a)}</span>`).join(" · ")}</div>`:""}
         ${two?`<div class="sayother"><span class="lvtag">${LV[ban?"yo":"ban"]}</span><span class="ko">${hl(other)}</span>${sayBtn(other)}</div>`:""}
         ${it.note?`<div class="note saynote">${hl(it.note)}</div>`:""}
+        ${canRec()?`<div class="shwrap saysh">${shadowHTML({})}<span class="muted sayk">R record · M my take · C compare</span></div>`:""}
         <div class="rate" role="group" aria-label="How did you do?">${RATES.map(([t,cl],r)=>`<button class="btn ${cl}" data-r="${r}"><span class="kbd">${r+1}</span>${t}</button>`).join("")}</div>`}`;
     $$(".lvsw button",el).forEach(b=>b.onclick=()=>{ setSayLevel(b.dataset.lv); draw(); });
     if(!shown){
@@ -1133,8 +1211,10 @@ function sayRun(el, cards, opts){
       keyHandler=e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); rb.click(); } };
     } else {
       const btns=$$(".rate button",el);
-      btns.forEach(b=>b.onclick=()=>{ const r=+b.dataset.r; rateSay(c,r); counts[r]++; rated.push([c,r]); i++; shown=false; draw(); });
-      keyHandler=e=>{ const n=+e.key; if(n>=1 && n<=3){ e.preventDefault(); btns[n-1].click(); } };
+      btns.forEach(b=>b.onclick=()=>{ stopPlay(); const r=+b.dataset.r; rateSay(c,r); counts[r]++; rated.push([c,r]); i++; shown=false; draw(); });
+      const sh=$(".shwrap",el), act=sh?wireShadow(sh, main, 0):()=>{};
+      keyHandler=e=>{ const n=+e.key, k=e.key.toLowerCase(); if(n>=1 && n<=3){ e.preventDefault(); btns[n-1].click(); }
+        else if(k==="r") act("rec"); else if(k==="m") act("mine"); else if(k==="c") act("cmp"); };
     }
   };
   draw();
@@ -1261,11 +1341,19 @@ async function renderMine(quiet){
 // Three modes: Read (the script, Play all), Role-play (your lines show English until you've said them) and
 // Listen first (Korean hidden, then the questions). Nothing here is scored or sent to the Sheet.
 const DLGM_KEY="uri-hangugeo.dlgMode", DLGEN_KEY="uri-hangugeo.dlgEn", DLGAUTO_KEY="uri-hangugeo.dlgAuto";
-const DLG_MODES=[["read","Read"],["role","Role-play"],["listen","Listen first"]];
+const DLG_MODES=[["read","Read"],["role","Role-play"],["shadow","Shadow"],["listen","Listen first"]];
 const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
-let dlgMode=lsGet(DLGM_KEY,"read"), dlgEn=lsGet(DLGEN_KEY,"1")==="1", dlgAuto=lsGet(DLGAUTO_KEY,"1")==="1";
+let dlgMode=lsGet(DLGM_KEY,"read"), dlgAuto=lsGet(DLGAUTO_KEY,"1")==="1";
 if(!DLG_MODES.some(([k])=>k===dlgMode)) dlgMode="read";
+// English under the Korean (dialogues and passages): Show, Blur (tap a line to peek) or Hide. It used to be
+// a Show/Hide toggle (DLGEN_KEY), so an old Hide carries over.
+const DLGENM_KEY="uri-hangugeo.dlgEnMode", EN_MODES=[["show","Show"],["blur","Blur"],["hide","Hide"]];
+let dlgEnM=lsGet(DLGENM_KEY, lsGet(DLGEN_KEY,"1")==="1"?"show":"hide");
+if(!EN_MODES.some(([k])=>k===dlgEnM)) dlgEnM="show";
+const enSwHTML = () => `<div class="modes ensw" role="group" aria-label="English"><span class="muted">English</span>${EN_MODES.map(([k,t])=>`<button data-enm="${k}" aria-pressed="${dlgEnM===k}">${t}</button>`).join("")}</div>`;
+function wireEnSw(box, redraw){ $$("[data-enm]",box).forEach(b=>b.onclick=()=>{ stopPlay(); dlgEnM=b.dataset.enm; lsSet(DLGENM_KEY,dlgEnM); redraw(); }); }
+const enOpts = () => ({en:dlgEnM!=="hide", blur:dlgEnM==="blur"});
 const DLGS_KEY="uri-hangugeo.dlgStyle", DLG_STYLES=[["spoken","As spoken"],["clean","Clean"]];
 let dlgStyle=lsGet(DLGS_KEY,"spoken");
 if(!DLG_STYLES.some(([k])=>k===dlgStyle)) dlgStyle="spoken";
@@ -1274,12 +1362,12 @@ const dlgScene={};  // lesson id -> which scene is open
 const dlgList = L => [].concat(L.dlg||[]);
 const spkI = (D,who) => D.cast.findIndex(c=>c[0]===who);
 const lineLv = (D,l) => l[3] || D.cast[spkI(D,l[0])][1];
-// o.ko: show the Korean; o.en: show the English; o.cls: extra classes ("cur", "mine").
+// o.ko: show the Korean; o.en: show the English; o.blur: blur that English (tap to peek); o.cls: extra classes ("cur", "mine").
 function dlgLineHTML(D,l,j,o){
   const i=spkI(D,l[0]), lv=lineLv(D,l), sw=lv!==D.cast[i][1];
   return `<div class="dl spk${i}${o.cls?" "+o.cls:""}" data-j="${j}">
     <div class="dwho">${esc(l[0])}${sw?`<span class="lvtag" title="Switches to ${LVLONG[lv]} here">${LV[lv]}</span>`:""}</div>
-    <div class="dtxt">${o.ko?`<div class="ko dko">${hl(l[1])}</div>`:`<div class="dhid" aria-label="Korean hidden">· · ·</div>`}${o.en?`<div class="e1">${esc(l[2])}</div>`:""}</div>
+    <div class="dtxt">${o.ko?`<div class="ko dko">${hl(l[1])}</div>`:`<div class="dhid" aria-label="Korean hidden">· · ·</div>`}${o.en?`<div class="e1${o.blur?" blur":""}">${esc(l[2])}</div>`:""}</div>
     ${o.ko?`<span class="dlact">${sayBtn(l[1],i)}${mineBtn(l[1],l[2],"",curL&&curL.id)}</span>`:""}
   </div>`;
 }
@@ -1322,7 +1410,8 @@ function renderDlgTab(L,pane){
   $$("[data-ds]",pane).forEach(b=>b.onclick=()=>{ dlgStyle=b.dataset.ds; lsSet(DLGS_KEY,dlgStyle); re(); });
   stopPlay(); keyHandler=null;
   const body=$("#dbody",pane);
-  if(dlgMode==="role") dlgRolePlay(L,D,body); else if(dlgMode==="listen") dlgListen(L,D,body); else dlgRead(L,D,body);
+  if(dlgMode==="role") dlgRolePlay(L,D,body); else if(dlgMode==="listen") dlgListen(L,D,body);
+  else if(dlgMode==="shadow") dlgShadow(L,D,body); else dlgRead(L,D,body);
 }
 const markCur = (box,j) => $$("[data-j]",box).forEach(x=>x.classList.toggle("cur", +x.dataset.j===j));
 // Play all / Stop on one button. items: [korean, speaker, j], where j is the line's data-j in box.
@@ -1338,11 +1427,11 @@ function playBtn(btn, box, items, label){
 const dlgItems = D => D.lines.map((l,j)=>[l[1], spkI(D,l[0]), j]);
 function dlgRead(L,D,body){
   const draw=()=>{
-    body.innerHTML = `<div class="brow"><button class="btn primary" id="dplay"></button><button class="btn" id="den" aria-pressed="${!dlgEn}">${dlgEn?"Hide English":"Show English"}</button></div>
-      <div class="dlg" id="dlg">${D.lines.map((l,j)=>dlgLineHTML(D,l,j,{ko:true,en:dlgEn})).join("")}</div>
+    body.innerHTML = `<div class="brow"><button class="btn primary" id="dplay"></button>${enSwHTML()}</div>
+      <div class="dlg" id="dlg">${D.lines.map((l,j)=>dlgLineHTML(D,l,j,{ko:true,...enOpts()})).join("")}</div>
       ${D.note?[].concat(D.note).map(noteHTML).join(""):""}`;
     playBtn($("#dplay",body), $("#dlg",body), dlgItems(D), "▶ Play all");
-    $("#den",body).onclick=()=>{ stopPlay(); dlgEn=!dlgEn; lsSet(DLGEN_KEY,dlgEn?"1":"0"); keepPlace(body.parentElement, draw); };
+    wireEnSw(body, ()=>keepPlace(body.parentElement, draw));
   };
   draw();
 }
@@ -1364,7 +1453,7 @@ function dlgRolePlay(L,D,body){
       <p class="muted dtip">Tap the part you're playing. On your line, say it in Korean from the English, then press Show the line to check. Two of you? Tap both names and take one each${names.length>2?"; the site reads the other part":""}.</p>
       <div class="dlg" id="dlg">${D.lines.slice(0, done?k:k+1).map((l,j)=>{
         const hide = j===k && mine && !shown;
-        return dlgLineHTML(D,l,j,{ko:!hide, en:hide||dlgEn, cls:(j===k?"cur":"")+(me.has(l[0])?" mine":"")+(hide?" ask":"")});
+        return dlgLineHTML(D,l,j,{ko:!hide, en:hide||dlgEnM!=="hide", blur:!hide&&dlgEnM==="blur", cls:(j===k?"cur":"")+(me.has(l[0])?" mine":"")+(hide?" ask":"")});
       }).join("")}</div>
       <div class="brow">${done
         ? (one()?`<button class="btn primary" id="swap">Swap: be ${esc(nextOf(one()))}</button>`:"")+`<button class="btn${one()?"":" primary"}" id="again">Again</button>`
@@ -1394,10 +1483,11 @@ function dlgRolePlay(L,D,body){
 function dlgListen(L,D,body){
   const hasQ=D.q&&D.q.length;
   body.innerHTML = `<p class="muted dtip" style="margin-top:0">Listen without reading. Play it as often as you like${hasQ?", then answer the questions":""}.</p>
-    <div class="brow"><button class="btn primary" id="dplay"></button><button class="btn" id="dnext">${hasQ?"Questions →":"Show the script"}</button></div>
+    <div class="brow"><button class="btn primary" id="dplay"></button><button class="btn" id="dnext">${hasQ?"Questions →":"Show the script"}</button><button class="btn" id="dline">Line by line</button></div>
     <div class="dlg" id="dlg">${D.lines.map((l,j)=>dlgLineHTML(D,l,j,{ko:false,en:false})).join("")}</div>
     <div id="dq"></div>`;
   playBtn($("#dplay",body), $("#dlg",body), dlgItems(D), "▶ Play");
+  $("#dline",body).onclick=()=>dlgCheck(L,D,body);
   const toScript=()=>{ dlgMode="read"; lsSet(DLGM_KEY,dlgMode); renderDlgTab(L,body.parentElement); };
   $("#dnext",body).onclick=()=>{
     if(!hasQ){ toScript(); return; }
@@ -1412,6 +1502,67 @@ function dlgListen(L,D,body){
     });
     q.scrollIntoView({block:"nearest"});
   };
+}
+// Line by line: each line plays with the Korean hidden. Say how much you got, and the line shows so you
+// can check. At the end the lines you didn't fully get are listed, to play again, save, or shadow.
+// Kept on screen only: not scored, not sent to the Sheet.
+const CHK=[["Understood","got"],["Partly","close"],["Didn't get it","miss"]];
+function dlgCheck(L,D,body){
+  let k=0; const res=[];
+  const play=()=>{ const l=D.lines[k]; if(l) say(l[1], spkI(D,l[0])); };
+  const draw=()=>{
+    const done=k>=D.lines.length;
+    if(done){
+      keyHandler=null; touch(L);
+      const counts=[0,1,2].map(r=>res.filter(x=>x===r).length), miss=D.lines.map((l,j)=>[l,j]).filter(([,j])=>res[j]>0);
+      body.innerHTML = `<div class="score"><div class="eyebrow">Line by line</div>
+          <div class="tally">${CHK.map(([t,cl],r)=>`<span class="${cl}"><b>${counts[r]}</b> ${t.toLowerCase()}</span>`).join("")}</div>
+          <p class="muted" style="margin:0">${miss.length?"The lines you didn't fully get are below. Play them, save them with ☆, or shadow them.":"You followed every line. Try it with the other script, or shadow it."}</p></div>
+        ${miss.length?`<div class="dlg" id="dlg">${miss.map(([l,j])=>dlgLineHTML(D,l,j,{ko:true,en:true,cls:"chk"+res[j]})).join("")}</div>`:""}
+        <div class="brow">${miss.length?`<button class="btn primary" id="dsh">Shadow those lines</button>`:""}<button class="btn${miss.length?"":" primary"}" id="dagain">Again</button><button class="btn" id="dread">Read the script</button></div>`;
+      const sh=$("#dsh",body); if(sh) sh.onclick=()=>{ dlgShLine[L.id+":"+(dlgScene[L.id]||0)]=miss[0][1]; dlgMode="shadow"; lsSet(DLGM_KEY,dlgMode); renderDlgTab(L,body.parentElement); };
+      $("#dagain",body).onclick=()=>dlgCheck(L,D,body);
+      $("#dread",body).onclick=()=>{ dlgMode="read"; lsSet(DLGM_KEY,dlgMode); renderDlgTab(L,body.parentElement); };
+      return;
+    }
+    body.innerHTML = `<p class="muted dtip" style="margin-top:0">Each line plays with the Korean hidden. Say how much you got, then check it against the line.</p>
+      <div class="dlg" id="dlg">${D.lines.slice(0,k+1).map((l,j)=>dlgLineHTML(D,l,j,j<k?{ko:true,en:true,cls:"chk"+res[j]}:{ko:false,en:false,cls:"cur"})).join("")}</div>
+      <div class="brow"><button class="btn" id="dagain">▶ Play again</button><span class="muted sayk">Space · line ${k+1} of ${D.lines.length}</span></div>
+      <div class="rate" role="group" aria-label="How much did you understand?">${CHK.map(([t,cl],r)=>`<button class="btn ${cl}" data-c="${r}"><span class="kbd">${r+1}</span>${t}</button>`).join("")}</div>`;
+    $("#dagain",body).onclick=play;
+    const btns=$$("[data-c]",body);
+    btns.forEach(b=>b.onclick=()=>{ res[k]=+b.dataset.c; k++; draw(); play(); });
+    keyHandler=e=>{ if(e.key===" "){ e.preventDefault(); play(); return; } const n=+e.key; if(n>=1 && n<=3){ e.preventDefault(); btns[n-1].click(); } };
+    const cur=$(".dl.cur",body); if(cur) cur.scrollIntoView({block:"nearest"});
+  };
+  draw(); play();
+}
+// Shadow: pick a line (tap it, or ← →), play it, on a loop if you like, and say it along with the voice
+// until it comes easily. Then record yourself and compare your take with the voice.
+const dlgShLine={};  // lesson id + scene number -> the line picked in Shadow
+function dlgShadow(L,D,body){
+  const rk=L.id+":"+(dlgScene[L.id]||0);
+  let k=Math.min(dlgShLine[rk]||0, D.lines.length-1);
+  const draw=()=>{
+    dlgShLine[rk]=k; const l=D.lines[k];
+    body.innerHTML = `<p class="muted dtip" style="margin-top:0">Pick a line. Play it and say it along with the voice until it comes easily${canRec()?", then record yourself and compare. Your takes stay on this page only and are gone when you leave":""}.</p>
+      <div class="brow">${enSwHTML()}</div>
+      <div class="dlg" id="dlg">${D.lines.map((x,j)=>dlgLineHTML(D,x,j,{ko:true,...enOpts(),cls:"pick"+(j===k?" cur":"")})
+        +(j===k?`<div class="shwrap spk${spkI(D,x[0])}">${shadowHTML({loop:true,play:true})}<span class="muted sayk">Space play${canRec()?" · R record · M my take · C compare":""} · ← → line</span></div>`:"")).join("")}</div>`;
+    const act=wireShadow($(".shwrap",body), l[1], spkI(D,l[0]));
+    wireEnSw(body, draw);
+    const pick=j=>{ if(j<0||j>=D.lines.length||j===k) return; stopPlay(); k=j; draw(); };
+    $$(".dl.pick",body).forEach(x=>x.onclick=e=>{ if(e.target.closest("button,.tgt,.e1.blur")) return; pick(+x.dataset.j); });
+    keyHandler=e=>{
+      if(e.target.closest && e.target.closest("input,textarea")) return;
+      const c=e.key.toLowerCase();
+      if(e.key===" "){ e.preventDefault(); act("play"); }
+      else if(e.key==="ArrowRight"||e.key==="ArrowDown"){ e.preventDefault(); pick(k+1); $(".dl.cur",body).scrollIntoView({block:"nearest"}); }
+      else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){ e.preventDefault(); pick(k-1); $(".dl.cur",body).scrollIntoView({block:"nearest"}); }
+      else if(c==="r") act("rec"); else if(c==="m") act("mine"); else if(c==="c") act("cmp");
+    };
+  };
+  draw();
 }
 
 /* ---------------- role cards (scenarios) ---------------- */
