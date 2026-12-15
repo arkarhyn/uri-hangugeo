@@ -333,7 +333,7 @@ function cleanUrl(v){
 function setReader(v){ readerUrl=v||""; try{ v ? localStorage.setItem(READER_KEY,v) : localStorage.removeItem(READER_KEY); }catch(e){} updateReader(); }
 function updateReader(){ const a=$("#readerLink"); a.hidden=!readerUrl; a.href=readerUrl||"#who"; }
 function loadPending(){ try{ const p=JSON.parse(localStorage.getItem(PEND_KEY)||"[]"); return Array.isArray(p)?p:[]; }catch(e){ return []; } }
-function savePending(p){ try{ localStorage.setItem(PEND_KEY, JSON.stringify(p.slice(-200))); }catch(e){} }
+function savePending(p){ try{ localStorage.setItem(PEND_KEY, JSON.stringify(p.slice(-2000))); }catch(e){} }
 // Every event gets an id. The Sheet skips ids it already has, so resending is always safe.
 function newId(){
   const b=new Uint8Array(12);
@@ -1926,3 +1926,28 @@ route();
 flushLog();
 // Pull this person's Sheet progress on load; redraw the lesson list if it changed anything.
 if(SHEET_URL && myName){ const b=JSON.stringify(state); fetchSheet().then(()=>{ if(view==="home" && JSON.stringify(state)!==b) renderHome(); }); }
+
+
+/* ---------- Offline copy (sw.js) ---------- */
+// Lets the site open with no connection, e.g. on a plane. Progress made offline waits in this
+// browser and goes to the Sheet once the connection is back. Opening the site with ?offline in
+// the address saves a fresh copy now and shows a note that stays until clicked.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (/[?&]offline\b/.test(location.search)) {
+    let shown = null;
+    const note = (msg, ok) => {
+      if (shown) shown.remove();
+      const n = shown = document.createElement("div");
+      n.textContent = msg + " (click to close)";
+      n.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;padding:12px 18px;border-radius:10px;font:600 15px system-ui,sans-serif;color:#fff;cursor:pointer;max-width:90vw;background:" + (ok ? "#1d7a46" : "#a3271c");
+      n.onclick = () => n.remove(); document.body.appendChild(n);
+    };
+    note("Saving the offline copy...", true);
+    navigator.serviceWorker.ready.then(reg => {
+      const ch = new MessageChannel();
+      ch.port1.onmessage = e => { note(e.data.ok ? "Offline copy saved (" + e.data.n + " files). Ready to study without wifi." : "Offline copy failed: " + e.data.err + ". Reload to try again.", e.data.ok); };
+      reg.active.postMessage("save", [ch.port2]);
+    });
+  }
+}
