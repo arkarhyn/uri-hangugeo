@@ -1,9 +1,9 @@
 "use strict";
 LESSONS.push({
   id:"hearsay", unit:3, ko:"-다고 해요 -대요", title:"Passing on what you heard",
-  blurb:"Tell someone what a friend said or what you heard, the way Koreans do all day: \"they say...\", \"he said...\", \"I heard that...\".",
+  blurb:"Tell someone what a friend said or what you heard, the way Koreans do all day: \"they say...\", \"he said...\", \"I heard that...\", \"she asked me to...\".",
   src:["L6"],
-  goals:["Build the plain form of a statement: 간다, 먹는다, 좋다, 갔다, 갈 거라고, 학생이라고","Pass on what someone said with -다고 해요 and -다고 했어요","Shrink it the way people really talk: -대요 and -(이)래요 (반말 -대, -(이)래)","Say \"I heard that...\" with -다고 들었어요 and \"they were saying...\" with -다고 하더라고요","Tell reported hearsay (-대요) apart from -(으)ㄹ래요, \"do you want to?\""],
+  goals:["Build the plain form of a statement: 간다, 먹는다, 좋다, 갔다, 갈 거라고, 학생이라고","Pass on what someone said with -다고 해요 and -다고 했어요, and shrink it the way people really talk: -대요 and -(이)래요 (반말 -대, -(이)래)","Say \"I heard that...\" with -다고 들었어요 and \"they were saying...\" with -다고 하더라고요","Pass on a question, a suggestion or a command: -냐고, -자고, -(으)라고, shrunk to -냬요, -재요, -(으)래요","Tell reported -대요 and -(으)래요 apart from -(으)ㄹ래요, \"do you want to?\""],
   slides:[
     {h:"Passing it on: [-다고 해요]",
      steps:[["내일 바빠요","내일 바쁘다","내일 바쁘다[e:고 해요]"]],
@@ -29,18 +29,30 @@ LESSONS.push({
     {h:"[-대요] in real talk",
      p:"Drop the 요 for a friend: 온대, 학생이래. Ask with it too: 언제 간대요? means \"so when is he going, from what you've heard?\"",
      ex:[["내일 비가 [온대요].","They say it's going to rain tomorrow."],["지은이 요즘 많이 [바쁘대요].","Jieun is really busy these days, I hear."],["지은이 [아프대].","Jieun's sick, they say."],["걔 내일 안 [온대].","He's not coming tomorrow, they say."]],
-     note:["Watch out: hearsay -(이)래요 and -(으)ㄹ래요 (the 할래요 \"do you want to?\" ending) look alike. 한대요 is \"they say he does it\" and 할래요? is \"do you want to?\". Hearsay has the ㄴ or 는 or the noun in front of 대 / 래.","See also: the 반말 lesson. Every ending here works with a friend: just drop 요."]},
+     note:["Watch out: hearsay -(이)래요 and -(으)ㄹ래요 (the 할래요 \"do you want to?\" ending) look alike. 한대요 is \"they say he does it\" and 할래요? is \"do you want to?\". Hearsay has the ㄴ or 는 or the noun in front of 대 / 래. A passed-on command ends in -(으)래요 too (앉으래요): see the commands slide.","See also: the 반말 lesson. Every ending here works with a friend: just drop 요."]},
     {h:"[-다고 들었어요] and [-다고 하더라고요]",
      steps:[["[s:온다]고","[s:온다]고 [e:들었어요]"],["[s:온다]고","[s:온다]고 [e:하더라고요]"]],
      p:"들었어요 is \"I heard that\", from anyone. 하더라고요 is \"they were saying that\", something you heard first hand, like the -더라고요 from the endings lesson.",
      ex:[["내일 비가 온다고 [들었어요].","I heard it's going to rain tomorrow."],["그 식당이 맛있다고 [들었어요].","I heard that restaurant is good."],["지은이 요즘 바쁘다고 [하더라고요].","Jieun was saying she's busy these days."],["사람들이 그 영화가 재미있다고 [하더라고요].","People were saying that movie is fun."]],
-     note:["See also: the endings lesson for -더라고요. 들었어요 and 하더라고요 keep the long -다고: it is 해요 that shrinks to 대요.","Questions, suggestions and commands are passed on the same way, with -냐고, -자고 and -(으)라고 in place of -다고 (어디 가냐고 했어요, \"he asked where I'm going\"). You'll hear them, but this lesson stays with statements."]},
+     note:["See also: the endings lesson for -더라고요. 들었어요 and 하더라고요 keep the long -다고: it is 해요 that shrinks to 대요.","See also: the next two slides. Questions, suggestions and commands are passed on with -냐고, -자고 and -(으)라고 in place of -다고."]},
+    {h:"Passing on a question: [-냐고]",
+     steps:[["어디 [s:가]요?","어디 [s:가] + [e:냐고]","어디 가[e:냐고] 했어요"],["[s:바쁘]다","[s:바쁘] + [e:냐고]","바쁘[e:냐고] 해요"],["학생이에요?","학생[c:이냐고]","학생[c:이냐고] 물어봤어요"],["어디 가냐고 해요","어디 가[c:냬]요"]],
+     p:"To pass on a question, add 냐고 to the stem of a verb or adjective, then 해요, 했어요 or 물어봤어요 (\"asked\"). A noun takes (이)냐고, and 냐고 해요 shrinks to 냬요 (반말 냬).",
+     t:[["Type","They ask","Passed on","Shrunk"],["Verb","어디 가요?","어디 [가냐고] 했어요","어디 [가냬요]"],["Verb","뭐 먹어요?","뭐 [먹냐고] 했어요","뭐 [먹냬요]"],["Adjective","바빠요?","[바쁘냐고] 했어요","[바쁘냬요]"],["Noun","학생이에요?","[학생이냐고] 했어요","[학생이냬요]"]],
+     ex:[["지은이 어디 [가냐고] 했어요.","Jieun asked where I'm going."],["민수가 지금 뭐 [먹냐고] 물어봤어요.","Minsu asked what I'm eating now."],["선배가 요즘 [바쁘냐고] 했어요.","My senior asked if I'm busy these days."],["민수가 지금 뭐 [하냬요].","Minsu is asking what you're doing now."]],
+     note:"In writing you will also see -느냐고 and -(으)냐고 (먹느냐고, 작으냐고). In speech -냐고 is the one to use, so that is the only one this lesson drills."},
+    {h:"Suggestions and commands: [-자고] and [-(으)라고]",
+     steps:[["같이 [s:가]요","같이 [s:가] + [e:자고]","같이 가[e:자고] 했어요"],["[s:앉]으세요","[s:앉] + [e:으라고]","앉[e:으라고] 했어요"],["도와 주세요","도와 [e:달라고]","도와 [e:달라고] 했어요"],["같이 가자고 해요","같이 가[c:재]요"]],
+     p:"A suggestion takes 자고 after the stem. A command takes 라고 after a vowel and 으라고 after a consonant, and they shrink to 재요 and (으)래요 (반말 재, (으)래).",
+     t:[["He said","Passed on","Shrunk","Means"],["가자","가[자고] 했어요","가[재]요","suggested we go"],["먹자","먹[자고] 했어요","먹[재]요","suggested we eat"],["오세요","오[라고] 했어요","오[래]요","told me to come"],["앉으세요","앉[으라고] 했어요","앉[으래]요","told me to sit"],["도와 주세요","도와 [달라고] 했어요","도와 [달래]요","asked me to help him"]],
+     ex:[["지은이 같이 [가자고] 했어요.","Jieun suggested we go together."],["민수가 내일 [만나재요].","Minsu suggests we meet tomorrow."],["선배가 빨리 [오라고] 했어요.","My senior told me to come quickly."],["민수가 저한테 도와 [달라고] 했어요.","Minsu asked me to help him."]],
+     note:["Watch out: three endings look alike. 앉으래요 is \"they told me to sit\", 앉는대요 is \"they say he sits\" and 앉을래요 is \"do you want to sit?\". For a consonant stem, the 으 in front of 래 is a command (앉으래요) and the ㄹ is your own wish (앉을래요).","달라고 is \"asked me to do it for them\" (도와 달라고 했어요). Its twin 주라고 is \"told me to do it for someone else\". You'll hear both, but this lesson stays with 달라고."]},
     {h:"Which one do I use?",
-     t:[["Say","Means","Use it when"],["-다고 해요","they say that","you want it neutral and clear"],["-대요 / -(이)래요","they say that","everyday talk, the usual choice"],["-다고 했어요","(he) said that","you know who said it"],["-다고 들었어요","I heard that","someone told you"],["-다고 하더라고요","they were saying","you were there to hear it"]],
-     ex:[["민수가 어제 바쁘다고 [했어요].","Minsu said yesterday that he was busy."],["오늘은 [온대요].","He's coming today, they say."]],
-     note:"Inside the quote use the plain -다 form with no 요: 민수가 바쁘다고 해요, not 바빠요고 해요."}
+     t:[["Say","Means","Use it when"],["-다고 해요 / -대요","they say that","everyday talk, -대요 is the usual choice"],["-다고 했어요","(he) said that","you know who said it"],["-다고 들었어요","I heard that","someone told you"],["-다고 하더라고요","they were saying","you were there to hear it"],["-냐고 / -자고 / -(으)라고","asked / suggested / told me to","you pass on a question, suggestion or command"]],
+     ex:[["민수가 어제 바쁘다고 [했어요].","Minsu said yesterday that he was busy."],["오늘은 [온대요].","He's coming today, they say."],["지은이 어디 가냐고 [했어요].","Jieun asked where I'm going."]],
+     note:"Inside the quote use the plain form with no 요: 민수가 바쁘다고 해요, not 바빠요고 해요. The same goes for 가냐고, 가자고 and 오라고."}
   ],
-  vocab:[["-다고 해요","they say that"],["-대요 / -(이)래요","they say that (shrunk)"],["-다고 했어요","(he/she) said that"],["-다고 들었어요","I heard that"],["-다고 하더라고요","they were saying that"],["소문","rumour"],["뉴스","news"],["출장","business trip"],["회의","meeting"],["이사하다","to move house"],["유명하다","to be famous"],["시험","exam"],["어렵다","to be difficult"],["아프다","to be sick"],["벌써","already"],["일찍","early"]],
+  vocab:[["-다고 해요 / -대요 / -(이)래요","they say that"],["-다고 했어요","(he/she) said that"],["-다고 들었어요","I heard that"],["-다고 하더라고요","they were saying that"],["-냐고 해요 / -냬요","(he/she) asks if / what"],["-자고 해요 / -재요","(he/she) suggests we"],["-(으)라고 해요 / -(으)래요","(he/she) says to do it"],["물어보다","to ask (a question)"],["뉴스","news"],["출장","business trip"],["회의","meeting"],["이사하다","to move house"],["시험","exam"],["어렵다","to be difficult"],["아프다","to be sick"],["벌써","already"],["일찍","early"]],
   ex:[
     {k:"mc",q:"Minsu says: 나 내일 바빠. Pass it on.",c:["민수가 내일 바쁘다고 해요.","민수가 내일 바빠다고 해요.","민수가 내일 바쁜다고 해요.","민수가 내일 바쁘는다고 해요."],why:"An adjective keeps its plain form: 바쁘[e:다고 해요]."},
     {k:"mc",q:"Plain present form of 먹다, before 고 해요",c:["먹는다","먹은다","먹ㄴ다","먹어다"],why:"A consonant ending takes [s:먹][e:는다]."},
@@ -55,6 +67,10 @@ LESSONS.push({
     {k:"mc",q:"Someone told you the exam is hard. You say...",c:["시험이 어렵다고 들었어요.","시험이 어렵다고 들을래요.","시험이 어려워다고 들었어요.","시험이 어렵는다고 들었어요."],why:"[e:다고 들었어요] is \"I heard that\". 어렵다 stays plain."},
     {k:"mc",q:"민수가 갔대요 means...",c:["They say Minsu went","Minsu is going","Minsu wants to go","Minsu, go!"],why:"갔[c:대]요 is past + 대요: they say he went."},
     {k:"mc",q:"You were there while people kept saying the café is good. You say...",c:["그 카페가 좋다고 하더라고요.","그 카페가 좋다고 하더라요.","그 카페가 좋다고 해더라고요.","그 카페가 좋더라고 하다고요."],why:"[e:다고 하더라고요] is \"they were saying that\"."},
+    {k:"mc",q:"Minsu asked you: 지금 뭐 먹어요? Pass it on. 민수가 지금 뭐 ___ 했어요.",c:["먹냐고","먹는다고","먹자고","먹으라고"],why:"A question takes [e:냐고]: [s:먹][e:냐고]. 먹는다고 would be a statement."},
+    {k:"mc",q:"Minsu suggested meeting tomorrow. Say it shrunk. 민수가 내일 ___",c:["만나재요.","만나래요.","만난대요.","만나냬요."],why:"[e:자고 해요] shrinks to [c:재요]: 만나[c:재]요. 만나래요 would be a command."},
+    {k:"mc",q:"The teacher told Minsu: 여기 앉으세요. Pass it on. 선생님이 민수한테 여기 ___ 하셨어요.",c:["앉으라고","앉라고","앉자고","앉는다고"],why:"A consonant stem takes [e:으라고]: 앉[e:으라고]. 앉자고 would be a suggestion."},
+    {k:"mc",q:"민수가 여기 앉으래요 means...",c:["Minsu says to sit here","Minsu wants to sit here","They say Minsu sits here","Minsu asks if I'm sitting here"],why:"앉[c:으래]요 is a passed-on command (앉으라고 해요). \"Wants to sit\" is 앉을래요, and \"they say he sits\" is 앉는대요."},
     {k:"build",q:"Minsu says he's busy tomorrow. (polite, shrunk)",ok:["민수가 내일 바쁘대요","내일 민수가 바쁘대요"],x:["바쁘다고","바빠요"]},
     {k:"build",q:"I heard it's going to rain tomorrow. (polite)",ok:["내일 비가 온다고 들었어요","비가 내일 온다고 들었어요"],x:["온대요","들을래요"]},
     {k:"wrong",q:"Which sentence is wrong?",c:["민수가 학교에 가는다고 해요.","지은이 시간이 있다고 해요.","그 사람이 의사라고 했어요.","내일 비가 온대요."],fix:"민수가 학교에 [간다]고 해요.",why:"가다 ends in a vowel, so it takes ㄴ다: 간다, not 가는다."},
@@ -67,14 +83,16 @@ LESSONS.push({
     {k:"mc",q:"선배가 갈 거래요 means...",c:["They say he will go","They say he went","He asked if I'll go","He wants me to go"],why:"갈 거[c:래]요 is future + 래요: they say he will go."},
     {k:"mc",q:"Which two mean the same thing?",c:["바쁘다고 해요 / 바쁘대요","바쁘다고 해요 / 바쁜대요","바쁘대요 / 바빴대요","바쁘대요 / 바쁠 거래요"],why:"[e:다고 해요] shrinks to [c:대요]. 바빴대요 is past, 바쁠 거래요 is future."},
     {k:"mc",q:"A friend told you: 내일 쉬어요. You pass it on with 대요.",c:["내일 쉰대요.","내일 쉬대요.","내일 쉬는대요.","내일 쉬ㄴ대요."],why:"쉬다 ends in a vowel: [s:쉬] + [e:ㄴ다] = [c:쉰]다, so 쉰[c:대]요."},
+    {k:"mc",q:"Minsu asked you to help him. 민수가 ___ 했어요.",c:["도와 달라고","도와 주자고","도와 준다고","도와 주냐고"],why:"\"Do it for me\" is [e:달라고]: 도와 [e:달라고] 했어요."},
+    {k:"mc",q:"Jieun asked if that person is a student. 지은이 그 사람이 ___ 했어요.",c:["학생이냐고","학생이라고","학생이자고","학생이냐요"],why:"A noun question takes [e:(이)냐고]: 학생[e:이냐고]. 학생이라고 would be a statement."},
     {k:"wrong",q:"Which sentence is wrong?",c:["지은이 바쁘다고 하더라요.","민수가 일찍 갔대요.","내일 비가 온다고 들었어요.","그 사람이 학생이래요."],fix:"지은이 바쁘다고 하더라[고]요.",why:"In polite speech it is -더라고요, never -더라요."},
     {k:"fix",q:"민수가 지금 먹대요.",c:["민수가 지금 먹는대요.","민수가 지금 먹은대요.","민수가 지금 먹ㄴ대요.","민수가 지금 먹다대요."],why:"Before 대요 a consonant verb needs [e:는다]: 먹[e:는]대요."}
   ],
   poolN:3,
   say:[
     {en:"They say it's going to rain tomorrow.", ko:"내일 비가 [온대요].", ban:"내일 비가 [온대].", alt:["내일 비가 온다고 해요."], banAlt:["내일 비가 온다고 해."], hint:"plain form + 대요"},
-    {en:"Jieun is sick, they say.", ko:"지은이 [아프대요].", ban:"지은이 [아프대].", alt:["지은이 아프다고 해요."], banAlt:["지은이 아프다고 해."]},
-    {en:"Minsu says he's going to Busan.", ko:"민수가 부산에 [간대요].", ban:"민수가 부산에 [간대].", alt:["민수가 부산에 간다고 해요."], banAlt:["민수가 부산에 간다고 해."]},
+    {en:"Minsu suggests we meet tomorrow.", ko:"민수가 내일 [만나재요].", ban:"민수가 내일 [만나재].", alt:["민수가 내일 만나자고 해요."], banAlt:["민수가 내일 만나자고 해."], hint:"-자고 해요 shrinks to -재요"},
+    {en:"Jieun is asking where you're going.", ko:"지은이 어디 [가냬요].", ban:"지은이 어디 [가냬].", alt:["지은이 어디 가냐고 해요."], banAlt:["지은이 어디 가냐고 해."], hint:"a question shrinks to -냬요"},
     {en:"I heard it's going to rain tomorrow.", ko:"내일 비가 [온다고 들었어요].", ban:"내일 비가 [온다고 들었어].", hint:"long -다고 here"},
     {en:"They say that person is a teacher.", ko:"그 사람이 선생님[이래요].", ban:"그 사람이 선생님[이래].", alt:["그 사람이 선생님이라고 해요."], banAlt:["그 사람이 선생님이라고 해."], hint:"noun + (이)래요"},
     {en:"Jieun said she'll come tomorrow.", ko:"지은이 내일 [올 거라고 했어요].", ban:"지은이 내일 [올 거라고 했어].", hint:"future + 라고, and \"said\" stays long"},
@@ -125,8 +143,8 @@ LESSONS.push({
       ["민수","아, 그래? 언제 [간대]?","Oh yeah? When is she going?"],
       ["지은","음... [다음 달이래].","Hmm... next month, they say."],
       ["민수","벌써? 헐... 그럼 이번 주말에 같이 놀자.","Already? Wow... then let's hang out together this weekend."],
-      ["지은","좋아. 근데 수진이 이번 주말에 [바쁘대]. 시험이 [있대].","Sounds good. But she's busy this weekend, they say. She has an exam, they say."],
-      ["민수","그래? 음... 그럼 시험 끝나고 보자.","Is that so? Hmm... then let's meet after her exam."],
+      ["지은","좋아. 근데 수진이 이번 주말에 [바쁘대]. 시험이 [있대]. 시험 끝나고 [보재].","Sounds good. But she's busy this weekend, they say. She has an exam, they say. She suggests we meet after it."],
+      ["민수","아, 그래? 그럼 시험 끝나고 보자.","Oh, is that so? Then let's meet after her exam."],
       ["지은","응. 내가 수진이한테 전화해 볼까?","Yeah. Shall I call her?"],
       ["민수","응, 좋아.","Yeah, sounds good."]
     ],
@@ -137,7 +155,7 @@ LESSONS.push({
       ["민수","그래? 언제 [간대]?","Oh yeah? When is she going?"],
       ["지은","[다음 달이래].","Next month, they say."],
       ["민수","벌써? 그럼 이번 주말에 같이 놀자.","Already? Then let's hang out this weekend."],
-      ["지은","좋아. 그런데 수진이는 이번 주말에 [바쁘대]. 시험이 [있대].","Sounds good. But she's busy this weekend, they say. She has an exam, they say."],
+      ["지은","좋아. 그런데 수진이는 이번 주말에 [바쁘대]. 시험이 [있대]. 시험 끝나고 [만나재].","Sounds good. But she's busy this weekend, they say. She has an exam, they say. She suggests we meet after it."],
       ["민수","그래? 그럼 시험이 끝나고 만나자.","Is that so? Then let's meet after her exam."],
       ["지은","응. 내가 수진이한테 전화해 볼까?","Yeah. Shall I call her?"],
       ["민수","응, 좋아.","Yeah, sounds good."]
@@ -147,14 +165,14 @@ LESSONS.push({
       {q:"When is she moving?",c:["Next month","This weekend","Next year","Tomorrow"],why:"다음 달이래: next month, they say.",cwhy:"다음 달이래."},
       {q:"Why can't 수진 meet this weekend?",c:["She has an exam","She is sick","She is on a trip","She is working"],why:"시험이 있대: she has an exam, they say.",cwhy:"시험이 있대."}
     ],
-    note:"All of 지은's news is second hand, so almost every line ends in 대 or 래: the 반말 of 대요 and 래요. 다음 달이래 is a noun, so it takes 이래, not 이대."
+    note:"All of 지은's news is second hand, so almost every line ends in 대 or 래: the 반말 of 대요 and 래요. 다음 달이래 is a noun, so it takes 이래, not 이대. 보재 / 만나재 is a passed-on suggestion: 지은 reports what 수진 proposed."
   }],
   plan:[
     ["3","Warm-up","Each of you tells the other one thing someone told you today, in English first, then try it in Korean."],
-    ["8","Teach","Slides 1 to 4. Build the plain form out loud (간다, 먹는다, 산다, 학생이라고) before you add 고 해요."],
-    ["5","Shrink it","Slides 4 and 5. Turn six -다고 해요 sentences into -대요 or -(이)래요, then say them again in 반말."],
+    ["8","Teach","Slides 1 to 5. Build the plain form out loud (간다, 먹는다, 산다, 학생이라고) before you add 고 해요, then turn six sentences into -대요 or -(이)래요 and say them again in 반말."],
+    ["7","Ask, suggest, command","Slides 7 and 8. Pass on one question, one suggestion and one command each (어디 가냐고, 같이 가자고, 앉으라고), then shrink them to 냬요, 재요, 래요."],
     ["4","Say it","Say it tab, 해요 first, then flip to 반말."],
-    ["8","Dialogue","Dialogue tab. Listen first with the office scene, then role-play the friends scene. Count every 대 you hear."],
+    ["6","Dialogue","Dialogue tab. Listen first with the office scene, then role-play the friends scene. Count every 대, 래 and 재 you hear."],
     ["2","Check","Practice tab."]
   ],
   talk:[
