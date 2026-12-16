@@ -27,7 +27,7 @@ Decisions made while building, which override a reviewer's general instinct. Wri
 - **As spoken means messy on purpose.** The Talk unit's first lesson (`u3-01-fillers.js`) is the bar: fillers, fragments, dropped particles, at that level and not more. Every dialogue has an As-spoken script and a `clean` one.
 - **Topics:** 15 to 20 target words each; cloze distractors stay mixed across the topic's words; the clinic topic stays clinic-only (a pharmacy visit is a different scene).
 - **Conjugation tiles:** `conj` only where the lesson teaches a form change; unit 3 lessons get none. Decoy tiles must not spell another valid form (마시어 is one).
-- **Known Kiwi false positives**, fine to leave: spoken interjections (헐, 대박), polite speech quoted inside a 반말 line, -더라고요 read as 반말.
+- **Known Kiwi false positives**, fine to leave: spoken interjections (헐, 대박), polite speech quoted inside a 반말 line, -더라고요 read as 반말, -(으)ㄴ가요 (괜찮은가요) and hearsay -ㄴ대요 (간대요) read as a 반말 ending plus 요.
 - **Keep fixes simple.** A reviewer proposes the simplest natural Korean within the grammar taught so far, never fancier Korean.
 
 ## Lesson shape
