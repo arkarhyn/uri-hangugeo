@@ -546,3 +546,54 @@ button.pip.on{border-color:transparent;background:var(--good-soft)}
 .dl.chk1{box-shadow:inset -3px 0 0 var(--mark)}
 .dl.chk2{box-shadow:inset -3px 0 0 var(--bad)}
 @media print{.shwrap{display:none}}
+
+/* sentence builder: where a wrong answer went wrong */
+.zone .tile.tok{background:var(--good-soft);border-color:var(--good)}
+.zone .tile.tbad{background:var(--bad-soft);border-color:var(--bad);border-style:dashed;text-decoration:underline wavy var(--bad) 1px;text-underline-offset:5px}
+.tgap{width:34px;height:36px;border:2px dashed var(--mark);border-radius:3px}
+
+/* scene drills */
+.on-scene main{padding-block:14px 40px}
+.schead{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin:0 0 8px}.schead a{font:14px/1.4 var(--f-ui)}#scn{margin-left:auto}
+.schead h1{font-size:24px}.schead h1 .ko{color:var(--ink-2);font-size:18px;margin-left:6px}
+/* fixed height, so the panel below never moves while you play */
+.scbar{display:grid;gap:10px;align-content:start;min-height:246px;margin-bottom:12px;padding:14px 18px}
+.scbar p{margin:0}.scbar .modes{margin:0}
+.scgoal{font-size:18px}
+.scnote,.scprev{font:14px/1.5 var(--f-ui)}.scprev{color:var(--ink-2)}
+.scfb:empty{display:none}.scfb{font:15px/1.5 var(--f-ui)}.scfb.bad{color:var(--bad)}
+.scline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.scline .ko{font-size:21px;margin-left:4px}
+.scpanel{display:grid;gap:10px;grid-template-columns:1.25fr .8fr 1.25fr;grid-template-areas:"desk lift hall" "room room mine";user-select:none;touch-action:manipulation}
+.scz{border:1px solid var(--line-2);border-radius:var(--r);background:rgba(0,0,0,.18);padding:10px;min-width:0}
+.scz.here{border-color:var(--mark);box-shadow:0 0 0 1px var(--mark)}
+.z-desk{grid-area:desk}.z-lift{grid-area:lift}.z-hall{grid-area:hall}.z-room{grid-area:room}.z-mine{grid-area:mine}
+.scpanel.wait .sco{opacity:.45;cursor:default}
+.sco{position:relative;border:1px solid var(--line-2);background:var(--raised);border-radius:var(--r);min-height:52px;min-width:44px;padding:4px;display:grid;place-items:center;font:600 16px/1 var(--f-ui);font-variant-numeric:tabular-nums}
+.sco svg{width:100%;height:46px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sco svg .solid,.sco svg .solid *{fill:var(--raised)}
+.sco svg .on{fill:var(--good);stroke:none}.sco svg .off{fill:var(--r-x-line);stroke:none}.sco svg .air{stroke:var(--blue)}
+.sco.gone{border-style:dashed;background:none}
+.scclocks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sco.clk{min-height:46px;color:var(--mark);background:#0e0d0b;font-size:15px}
+.sco.staff{width:100%;margin:8px 0;border-color:transparent;background:none}
+.scdesk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:3px solid var(--line-2);padding-top:8px}
+.scfloor{text-align:center;font:700 22px/1.2 var(--f-ui);color:var(--mark);margin-bottom:6px}
+.scbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sco.round{border-radius:26px}.sco.round.lit{border-color:var(--mark);color:var(--mark)}
+.scdoors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;height:100%}.sco.door{min-height:76px;align-content:space-between;padding:10px 4px;font-size:15px}
+.sco.door b{min-height:1em}.sco.door i{width:7px;height:7px;border-radius:50%;background:var(--ink-2);justify-self:end;margin-right:6px}
+.sco.door.open{background:var(--mark-soft);border-left-width:6px;border-color:var(--mark)}
+.z-room{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.z-mine{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.z-room .sco,.z-mine .sco{min-height:72px}
+.temp{font-size:13px;color:var(--ink-2)}.temp.hot{color:var(--r-x-line)}
+.sco.mark{outline:3px dashed var(--mark);outline-offset:2px}
+.sco.ok{border-color:var(--good);background:var(--good-soft)}.sco.no{border-color:var(--bad);background:var(--bad-soft)}
+@media (prefers-reduced-motion:no-preference){
+  .sco.ok{animation:scok .7s ease-out}.sco.no{animation:scno .7s ease-out}.zone .tile.tbad{animation:scno .7s ease-out}
+  @keyframes scok{0%,50%{box-shadow:0 0 0 5px var(--good)}25%,100%{box-shadow:0 0 0 0 transparent}}
+  @keyframes scno{0%,50%{box-shadow:0 0 0 5px var(--bad)}25%,100%{box-shadow:0 0 0 0 transparent}}
+}
+@media (max-width:640px){
+  .scpanel{grid-template-columns:1fr 1fr;grid-template-areas:"desk desk" "lift hall" "room room" "mine mine"}
+  .scdoors{grid-template-columns:repeat(2,1fr)}.sco.door{min-height:52px;padding:6px 4px}.z-room .sco{min-height:62px}.z-room{gap:5px}
+  .on-scene header{position:static}
+  .scbar{position:sticky;top:0;z-index:4;min-height:0;padding:10px 12px;gap:7px}
+}

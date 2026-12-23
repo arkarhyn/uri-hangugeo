@@ -453,6 +453,7 @@ function route(){
   keyHandler=null; stopPlay(); hideGloss(); curL=null;
   if(leaveHook){ const f=leaveHook; leaveHook=null; f(); }
   if(h.startsWith("lesson-") && LMAP[h.slice(7)]){ view="lesson"; renderLesson(h.slice(7)); }
+  else if(h.startsWith("scene-") && SCENES[h.slice(6)]){ view="scene"; renderScene(h.slice(6)); }
   else if(h==="gym"){ view="gym"; renderGym(); }
   else if(h==="who"){ view="who"; renderWho(); }
   else if(h==="review"){ view="review"; renderReview(); }
@@ -460,7 +461,8 @@ function route(){
   else if(h==="mine"){ view="mine"; renderMine(); }
   else if(h==="progress"){ view="progress"; renderProgress(); }
   else { view="home"; renderHome(); }
-  $$("nav a").forEach(a=>a.setAttribute("aria-current", a.dataset.nav===(view==="lesson"?"home":view==="mine"?"say":view) ? "page" : "false"));
+  document.body.classList.toggle("on-scene", view==="scene");
+  $$("nav a").forEach(a=>a.setAttribute("aria-current", a.dataset.nav===(view==="lesson"||view==="scene"?"home":view==="mine"?"say":view) ? "page" : "false"));
   onScroll();
 }
 const app = $("#app");
@@ -557,6 +559,7 @@ function renderHome(){
     <p class="lede">New lessons that pick up where class stopped: the past tense, plans and suggestions, ordering and shopping, and joining sentences. The lessons from class are below as review. Each lesson has slides to teach from, a practice quiz, flashcards and a study-together plan.</p>
     <div class="continue">
       ${next ? `<a class="btn primary" href="#lesson-${next.id}">${status(next.id)==="new"?"Start":"Continue"}: ${esc(next.title)}</a>` : `<a class="btn primary" href="#review">All lessons done. Mixed review</a>`}
+      ${Object.values(SCENES).map(S=>`<a class="btn" href="#scene-${S.id}">Scene: ${esc(S.title)}</a>`).join("")}
       <a class="btn" href="#gym">Number Gym</a>
     </div>
   </section>
@@ -623,7 +626,7 @@ function renderLesson(id){
     ${L.src.length?`<div class="src">Full explanation on How to Study Korean: ${L.src.map(k=>`<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].n} (${esc(SRC[k].t)})</a>`).join(" · ")}</div>`:""}
     ${unitOf(L)===1?covHTML(L):""}
     ${gated||(L.slides||[]).length===0?"":`<div id="lpips">${pipsHTML(L.id,true)}</div>`}
-    ${gated?"":`<button class="btn primary studytog" id="studyTog">Study together ▶</button>`}
+    ${gated?"":`<button class="btn primary studytog" id="studyTog">Study together ▶</button>${SCENES[L.id]?` <a class="btn studytog" href="#scene-${L.id}">Scene drill →</a>`:""}`}
     ${isTopic(L)&&(L.uses||[]).length?`<div class="needs uses"><span class="muted">Leans on</span>${L.uses.map(needChip).join("")}</div>`:""}
   </div>
   ${scn?gateHTML(L,left,gated):""}
@@ -1058,6 +1061,30 @@ function mcQ(body,it,finish){
   });
   keyHandler=e=>{ const n=+e.key; if(n>=1 && n<=btns.length && !btns[0].disabled) btns[n-1].click(); };
 }
+// Shows where a built sentence went wrong. Against the closest accepted answer, the longest run of tiles
+// already in the right order stays green, the rest flash red, and a dashed gap marks where something is missing.
+function markTiles(zone, got, answers){
+  let best=null;
+  for(const a of answers){ if(!a) continue;
+    const n=got.length, m=a.length, T=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+    for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) T[i][j]=got[i]===a[j] ? T[i+1][j+1]+1 : Math.max(T[i+1][j],T[i][j+1]);
+    if(!best || T[0][0]-m>best.T[0][0]-best.a.length) best={a,T};
+  }
+  if(!best) return;
+  const {a,T}=best, els=$$(".tile",zone), gap=el=>{ const g=document.createElement("span"); g.className="tgap"; g.setAttribute("aria-label","something is missing here"); zone.insertBefore(g, el||null); };
+  let i=0, j=0, open=false;
+  while(i<got.length || j<a.length){
+    if(i<got.length && j<a.length && got[i]===a[j]){ els[i].classList.add("tok"); i++; j++; open=false; }
+    else if(j>=a.length || (i<got.length && T[i+1][j]>=T[i][j+1])){ els[i].classList.add("tbad"); i++; }
+    else { if(!open) gap(els[i]); open=true; j++; }
+  }
+}
+// The tiles that spell a conjugated form, in order (null if they can't).
+function splitTiles(word, tiles){
+  if(!word) return [];
+  for(const t of new Set(tiles)) if(t && word.startsWith(t)){ const left=tiles.slice(); left.splice(left.indexOf(t),1); const r=splitTiles(word.slice(t.length), left); if(r) return [t,...r]; }
+  return null;
+}
 function buildQ(body,it,finish){
   // "conj": the tiles are syllables or parts (it.tiles) that join with no spaces; ok may be a string or an array.
   const conj=it.k==="conj", oks=[].concat(it.ok), glue=conj?"":" ";
@@ -1100,6 +1127,7 @@ function buildQ(body,it,finish){
   $("#clr",body).onclick=()=>{ placed=[]; draw(); };
   $("#chk",body).onclick=()=>{
     const s=placed.map(t=>t.w).join(glue); const ok=oks.includes(s);
+    if(!ok) markTiles(zone, placed.map(t=>t.w), oks.map(o=>conj?splitTiles(o,it.tiles):o.split(" ")));
     $$(".tile",body).forEach(b=>b.disabled=true); $("#chk",body).disabled=true; $("#clr",body).disabled=true;
     finish(ok, oks[0]);
   };
