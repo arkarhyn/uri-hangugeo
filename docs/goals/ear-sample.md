@@ -73,5 +73,22 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 - Is 2 seconds a fair last step?
 
 ## Decision log (filled in during the run)
+- 2026-12-27: YouGlish ran out for bun, so YouTube search was also tried (role-plays, restaurant vlogs, sketches), reading each video's own transcript panel. Same clip rules.
+- 2026-12-27: Clip times come from YouGlish caption lines, which are whole seconds only. A line shown as 1 second long may really pass the 1.5 second minimum, but that is not proven.
+- 2026-12-27: Stopped under "Stop and ask": bun is short of clips. No clip list and no interface were built, and no criterion was changed.
 
 ## Status (filled in during the run)
+2026-12-27: STOPPED at criterion 1. Nothing built; criteria 1 to 15 are all still open.
+
+No clip below has had its full start, middle and end check. "Clean" means one or two looks with captions off showed no phrase or translation. Nothing was checked by ear.
+
+| id | Needed | Searched | Possible clips so far |
+|---|---|---|---|
+| bun | 3, from 3 videos | All 11 YouGlish hits (5 videos), plus 31 YouTube videos (6 had no transcript) | 1 at most: `_u7NJy6rJS4` 47 to 48 (1 second by whole-second timing) |
+| give | 5 | All 28 hits for the phrase, and 5 for the shorter spelling | 5 clean: `C7Ml74VmpZg` 464, `nK5Ac1Tu5_U` 52, `4GVit9Kl0c8` 10, `47Ns7ZZ78cE` 285, `7QhY4BX0CAQ` 51 |
+| need | 5 | All 33 hits | 3 clean: `sIFpXy6TeQ4` 76, `QbE6-CrVghs` 188 (says "don't you need"), `El-hPEnDz5Y` 192 (learner story). 4 more clean but 1 second long by whole-second timing: `KsQoINbFBrw` 103, `FdJhqTRYAio` 76, `YDdm4pcpPvk` 170, `2-7w-SRHQa4` 139 |
+| gae | 5 | 15 of 21 hits for one wording | Plenty by caption, none looked at: `IN51tkDXKIs`, `23zwMS77gFI`, `RxGCmd9VqF4`, `jRmhrESYWog`, `vIUSE2dhuok` |
+
+bun hits rejected: 7 teacher explaining (`rK1RzOTHrRs`), 1 quoted with the phrase written on screen (`Sczfrj8AeZs`), 1 phrase burned in (`0mcB1GEC5c4`), 1 customer answering in the same caption line (`O45JVOxbY3M`).
+Near miss: `gsLGrFghZLk` 47 says 몇 분이신가요, a different form.
+Most give and need clips are cartoons, several from one channel, so voices may repeat across videos.
