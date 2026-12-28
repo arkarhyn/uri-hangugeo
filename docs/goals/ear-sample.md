@@ -15,7 +15,7 @@ So each sound is met before it is tested, and a miss teaches the sound.
 | gae | 몇 개 (as a question) | 멷 깨 | How many things? |
 | need | 필요하세요? | 피료하세요 | Do you need something? |
 | give | 뭐 드릴까요? | close to its spelling, said fast | What would you like? |
-| bun | 몇 분이세요? | 멷 뿌니세요 | How many people? |
+| bun | 몇 분이세요? or 몇 분이신가요? | 멷 뿌니세요 / 멷 뿌니신가요 | How many people? |
 
 Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. No real clip of it was found, so it uses the device voice and is labelled "computer voice".
 
@@ -77,8 +77,25 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 - 2026-12-27: Clip times come from YouGlish caption lines, which are whole seconds only. A line shown as 1 second long may really pass the 1.5 second minimum, but that is not proven.
 - 2026-12-27: Stopped under "Stop and ask": bun is short of clips. No clip list and no interface were built, and no criterion was changed.
 
+- 2026-12-28 (learner's ruling): bun also accepts 몇 분이신가요?, a politer form with the same meaning. The clip counts in criterion 1 stay as they were.
+- 2026-12-28 (learner's ruling): cartoon voices are fine.
+- 2026-12-28: Exact caption times can be measured by playing the clip on YouTube with Korean captions on and logging when each line appears and goes. Use this for every kept clip.
+- 2026-12-28: One look is not enough. Two bun clips looked clean at first and showed the phrase a second or more later, so every clip needs looks through its whole range.
+- 2026-12-28: Clips credited to a synthetic voice are rejected, since the drill exists to train on real speech.
+
 ## Status (filled in during the run)
-2026-12-27: STOPPED at criterion 1. Nothing built; criteria 1 to 15 are all still open.
+2026-12-28: STILL STOPPED at criterion 1, on bun. Nothing built; criteria 1 to 15 are all still open.
+
+Second bun search: 몇 분이신가요 has no YouGlish hits. 87 more YouTube videos opened (118 in all, 16 with no transcript). Still 1 usable clip of 3: `_u7NJy6rJS4` 47.44 to 48.95 (1.51 seconds, measured; its last moment not yet looked at).
+
+| Rejected in the second search | Why |
+|---|---|
+| `gsLGrFghZLk`, `-11--LSPNB0`, `6qFjPVFb4j8`, `2AyhAlKhQhc`, `gteLLCov3ls`, `oincMBGt-oU`, `NiaM1RO4q1M`, `wd-EtvIPdzU`, `WmlDeoKhX8w`, `4qJalkA6bms` | Phrase or its meaning printed on the picture |
+| `HiAtNuqRW1U` | Prints the dialogue as it is spoken, and the answer is in the same caption line |
+| `xdViLVaiaFw` | Synthetic voice (credited), and no captions on its text-free part |
+| `9e7LZ2QnHqQ` | Real restaurant, but the server says 세 명이요? |
+
+The table below is from the first search, 2026-12-27.
 
 No clip below has had its full start, middle and end check. "Clean" means one or two looks with captions off showed no phrase or translation. Nothing was checked by ear.
 
