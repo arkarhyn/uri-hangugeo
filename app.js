@@ -216,7 +216,7 @@ function wirePips(L){ $$("#lpips [data-pip]").forEach(b=>b.onclick=()=>{ goTab(L
 // "Covered in class" goes to the Sheet as a slides event with item cov-<id> (unc-<id> to undo),
 // so the Apps Script needs no new activity kind. aggregate() and studyDays() read it back.
 const COV_RE=/^(cov|unc)-/;
-function setCovered(id,on){ const r=lessonRec(id); r.cov=on; if(!on) delete r.cov; save(); logEvent("slides",(on?"cov-":"unc-")+id,0,0); }
+function setCovered(id,on){ const r=lessonRec(id); r.cov=on; if(!on) delete r.cov; save(); if(!on) progress.forget(LS_KEY,`lessons>${id}#cov`); logEvent("slides",(on?"cov-":"unc-")+id,0,0); }
 // Question and session marks go the same way, as slides events with a prefix (no Apps Script change):
 //   mis-<lesson>-<code>  a Practice or review question answered wrong
 //   fix-<lesson>-<code>  the same question answered right later, which closes the miss
@@ -319,7 +319,7 @@ function updateWho(){
 }
 const normName = n => String(n||"").replace(/\s+/g," ").trim();
 const nameKey = n => normName(n).toLowerCase();
-function setName(n){ myName=normName(n).slice(0,30); try{ localStorage.setItem(NAME_KEY,myName); }catch(e){} updateWho(); pullMine(); flushLog(); }
+function setName(n){ savePending(loadPending().map(({hold,...e})=>e)); myName=normName(n).slice(0,30); try{ localStorage.setItem(NAME_KEY,myName); }catch(e){} updateWho(); pullMine(); flushLog(); }
 
 /* Reader link: the address of a private app (e.g. korean-reader on a home PC).
    It is kept only in this browser and never written into this public repo. */
@@ -347,13 +347,16 @@ function logEvent(kind, item, right, total, who, at, extra){
 }
 // Sends queued events and drops only the ones the Sheet confirms (saved, already there, or rejected).
 // Anything unconfirmed stays queued and is retried later.
+// A score marked hold was made before a name was set, and the name then came from another device. It waits
+// until a name is saved here by hand, so it is never sent as someone by accident.
+const toSend = () => loadPending().filter(e=>!e.hold);
 async function flushLog(opts){
   if(!SHEET_URL || !myName || flushing) return;
-  let p=loadPending();
+  let p=toSend();
   if(!p.length){ if(sync==="offline") setSync("cloud"); return; }
   let fixed=false;
   p.forEach(e=>{ if(!e.id){ e.id=newId(); fixed=true; } if(!e.who){ e.who=myName; fixed=true; } });
-  if(fixed) savePending(p);
+  if(fixed) savePending([...loadPending().filter(e=>e.hold), ...p]);
   flushing=true; clearTimeout(retryTimer); setSync("connecting");
   let ok=true;
   try{
@@ -368,7 +371,7 @@ async function flushLog(opts){
     }
   }catch(e){ ok=false; }
   flushing=false; sheetRows=null;
-  if(ok && !loadPending().length) setSync("cloud");
+  if(ok && !toSend().length) setSync("cloud");
   else if(ok) flushLog(opts);  // more was queued while this send was out (several ☆ in a row): send it now
   else { setSync("offline"); retryTimer=setTimeout(flushLog, 60000); }
 }
@@ -1155,10 +1158,9 @@ function clozeOne(L,U,k){
   return {k:"mc", q, sub:u.en, c:uniq4(u.form, [...new Set(forms)]), why:`${v[0]}: ${v[1]}. From ${u.where}.`, qk:clozeKey(L,k)};
 }
 function renderPractice(L,pane){
-  const rec=lessonRec(L.id);
   pane.innerHTML = `<div id="qz"></div>`;
   quiz($("#qz",pane), practiceItems(L), (right,total)=>{
-    const pct=right/total, prev=rec.best;
+    const rec=lessonRec(L.id), pct=right/total, prev=rec.best;
     rec.tries++; rec.best=Math.max(rec.best,pct); rec.at=Date.now(); save(); logEvent("lesson", L.id, right, total); refreshPips(L);
     const nextL=nextLesson(L);
     $("#qz",pane).innerHTML = `<div class="score"><div class="eyebrow">Score</div><div class="big">${right} / ${total}</div>
@@ -1760,7 +1762,11 @@ async function renderWho(){
       <label for="readerIn">Reader link (optional, this device only)</label>
       <p class="muted" style="margin:4px 0 8px;font-size:14px">Paste the address of another study app you use, and a Reader link appears in the menu on this device. It's saved only in this browser, so set it on each device you want it on.</p>
       <div class="brow"><input id="readerIn" type="url" inputmode="url" autocomplete="url" placeholder="https://…"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="readerClear">Clear</button></div>
-    </form>`;
+    </form>
+    <div style="margin-top:16px">${progress.connected?`<button class="btn" type="button" id="clearAll">Clear my progress</button><div id="syncReset"></div>`:""}<div id="syncConnect"></div></div>`;
+  progress.connectControl($("#syncConnect"));
+  const wipe=$("#clearAll"); if(wipe) wipe.onclick=()=>progress.resetControl($("#syncReset"),{lost:"your progress, sentences, name and settings",
+    also:"The shared Sheet is not cleared: lesson scores come back while a name is set."});
   $("#nameIn").value = myName;
   $("#readerIn").value = readerUrl;
   $("#readerf").addEventListener("submit", e=>{ e.preventDefault(); const v=cleanUrl($("#readerIn").value);
@@ -1919,6 +1925,41 @@ function renderCal(people, sets){
   const go=step=>{ const d=new Date(calYM[0], calYM[1]+step, 1); calYM=[d.getFullYear(), d.getMonth()]; renderCal(people, sets); };
   $("#calPrev").onclick=()=>go(-1); $("#calNext").onclick=()=>go(1);
 }
+
+/* ---------------- the same progress on every device (sync.js) ---------------- */
+// Scores only go up, as in mergeState. Marks are collected. For ratings, sentences, the name and settings the last
+// change wins. The queue of unsent scores and the Reader link stay on this device.
+const top2 = (...ks) => (n,o) => ({...n, ...Object.fromEntries(ks.map(k=>[k, typeof n[k]==="boolean"||typeof o[k]==="boolean" ? !!(n[k]||o[k]) : Math.max(+n[k]||0,+o[k]||0)]))});
+const SH = ProgressSync.shapes, lessonRule = {known:["slides","best","tries","at"], combine:top2("slides","best","tries","at")};
+const lessonShape = {  // "Covered in class" can be taken back, so it is an item of its own
+  split: v => { const out={}; for(const [id,r] of Object.entries(v||{})){ if(!r || typeof r!=="object") continue; const {cov,...x}=r; out[id]={v:x}; if(cov) out[id+"#cov"]={v:true}; } return out; },
+  join: its => { const out={}; for(const [k,i] of Object.entries(its)) if(!i.x && !k.endsWith("#cov")) out[k]={...i.v}; for(const [k,i] of Object.entries(its)) if(!i.x && k.endsWith("#cov")){ const id=k.slice(0,-4); (out[id]=out[id]||{slides:false,best:0,tries:0,at:0}).cov=true; } return out; },
+  rule: k => k.endsWith("#cov") ? {} : lessonRule };
+const SETTINGS = [SAYLV_KEY, LOOP_KEY, DLGM_KEY, DLGEN_KEY, DLGAUTO_KEY, DLGENM_KEY, DLGS_KEY, GYMEAR_KEY, GYMQUICK_KEY];
+const progress = ProgressSync.start({ app:"korean", version:1, text:[NAME_KEY, ...SETTINGS],
+  keys: {
+    [LS_KEY]: SH.object({ lessons:lessonShape, gym:SH.map({known:["best","n"], combine:top2("best","n")}), review:SH.value({start:{best:0}, known:["best"], combine:top2("best")}) }),
+    [QLOG_KEY]: SH.list({ id:e=>[e.who,e.item,e.at].join("|"), time:e=>+e.at||0, cap:600 }),
+    [SAY_KEY]: SH.map({ time:x=>+x.at||0, known:["r","n","at"], combine:(n,o)=>({...n, n:Math.max(+n.n||0,+o.n||0)}) }),
+    [MINE_KEY]: SH.map({ time:x=>+x.at||0, strict:true, gone:x=>!x.on, known:["who","ko","ban","en","src","at","on"] }),
+    [NEW_KEY]: SH.map({ combine:(n,o)=>n>o?n:o }),
+    ...Object.fromEntries([NAME_KEY, ...SETTINGS].map(k=>[k, SH.value()])),
+  },
+  changed(keys){
+    const obj=k=>{ try{ const o=JSON.parse(lsGet(k,"{}")); return o && typeof o==="object" ? o : {}; }catch(e){ return {}; } };
+    state=mergeState(obj(LS_KEY),{}); seenNew=obj(NEW_KEY); sayRec=obj(SAY_KEY); mineLocal=obj(MINE_KEY); mineVer++; markVer++;
+    sayLevel=lsGet(SAYLV_KEY,"yo")==="ban"?"ban":"yo"; loopN=+lsGet(LOOP_KEY,"3"); if(!LOOPS.some(([n])=>n===loopN)) loopN=3;
+    dlgMode=lsGet(DLGM_KEY,"read"); dlgAuto=lsGet(DLGAUTO_KEY,"1")==="1"; dlgStyle=lsGet(DLGS_KEY,"spoken");
+    dlgEnM=lsGet(DLGENM_KEY, lsGet(DLGEN_KEY,"1")==="1"?"show":"hide"); gymEar=lsGet(GYMEAR_KEY,"0")==="1"; gymQuick=lsGet(GYMQUICK_KEY,"0")==="1";
+    const n=lsGet(NAME_KEY,"");
+    if(n!==myName){ if(!myName) savePending(loadPending().map(e=>e.who?e:{...e,hold:true})); myName=n; updateWho(); pullMine(); }
+    // Redraw only pages that hold no exercise, so a practice in progress carries on.
+    if($(".ps-reset, .ps-paste")) return;
+    const y=window.scrollY;
+    if(view==="home") renderHome(); else if(view==="mine" && !$("#sq.saycard")) renderMine(true); else if(view==="progress") renderProgress(); else if(view==="lesson" && curL) refreshPips(curL);
+    else if(view==="who" && document.activeElement!==$("#nameIn")) $("#nameIn").value=myName;
+    window.scrollTo(0,y);
+  } });
 
 updateWho();
 updateReader();
