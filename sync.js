@@ -227,7 +227,7 @@
     }
 
     // ---------- clearing ----------
-    function clearHere() { const m = note(); for (const k in spec.keys) try { localStorage.removeItem(k); } catch { /* blocked */ } keepNote({ host: m.host, dev: m.dev, off: 1 }); location.reload(); }
+    function clearHere() { const m = note(); for (const k in spec.keys) try { localStorage.removeItem(k); } catch { /* blocked */ } keepNote({ host: m.host, dev: m.dev, off: 1, last: m.last }); location.reload(); }
     async function clearAll() {
       if (!await sync() || busy) return false;
       let m = note(), got = await call('GET', '');

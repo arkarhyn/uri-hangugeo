@@ -1259,7 +1259,7 @@ function sayGymCards(){
 function renderSayGym(){
   const g=sayGymCards(), redoN=toRedo(g.all).length;
   app.innerHTML = `<div class="lhead"><div class="eyebrow">Speaking practice</div>${wg("말해 보세요")}<h1>Say it in Korean</h1>
-    <p class="lede" style="margin:0">${g.all.length?`${Math.min(SAY_N,g.all.length)} sentences from ${g.open?"the lessons you've opened":"every lesson"}${g.nMine?" and your saved sentences":""}, different each time. Ones you marked missed or close come back first${redoN?` (${redoN} waiting)`:""}. Ratings stay on this device.`:"No lessons have Say-it sentences yet."}</p>
+    <p class="lede" style="margin:0">${g.all.length?`${Math.min(SAY_N,g.all.length)} sentences from ${g.open?"the lessons you've opened":"every lesson"}${g.nMine?" and your saved sentences":""}, different each time. Ones you marked missed or close come back first${redoN?` (${redoN} waiting)`:""}. ${progress.connected?"Ratings are saved on your own devices only":"Ratings stay on this device"}.`:"No lessons have Say-it sentences yet."}</p>
     <p class="muted" style="margin:8px 0 0"><a href="#mine">My sentences (${mineList().length})</a> · tap ☆ on any example, dialogue line or answer to save it.</p></div><div id="sq"></div>`;
   if(!g.all.length) return;
   sayRun($("#sq"), g.cards, {from:true, done:(counts,rated)=>{
@@ -1758,12 +1758,12 @@ async function renderWho(){
       <div class="brow"><input id="nameIn" maxlength="30" autocomplete="nickname" placeholder="Your name"><button class="btn primary" type="submit">Save</button></div>
       <div class="brow" id="known"></div>
     </form>
+    <div style="margin-top:16px">${progress.connected?`<button class="btn" type="button" id="clearAll">Clear my progress</button><div id="syncReset"></div>`:""}<div id="syncConnect"></div></div>
     <form class="card namef" id="readerf" style="margin-top:16px">
       <label for="readerIn">Reader link (optional, this device only)</label>
       <p class="muted" style="margin:4px 0 8px;font-size:14px">Paste the address of another study app you use, and a Reader link appears in the menu on this device. It's saved only in this browser, so set it on each device you want it on.</p>
       <div class="brow"><input id="readerIn" type="url" inputmode="url" autocomplete="url" placeholder="https://…"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="readerClear">Clear</button></div>
-    </form>
-    <div style="margin-top:16px">${progress.connected?`<button class="btn" type="button" id="clearAll">Clear my progress</button><div id="syncReset"></div>`:""}<div id="syncConnect"></div></div>`;
+    </form>`;
   progress.connectControl($("#syncConnect"));
   const wipe=$("#clearAll"); if(wipe) wipe.onclick=()=>progress.resetControl($("#syncReset"),{lost:"your progress, sentences, name and settings",
     also:"The shared Sheet is not cleared: lesson scores come back while a name is set."});
