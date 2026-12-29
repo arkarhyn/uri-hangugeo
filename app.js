@@ -70,7 +70,8 @@ if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = 
 function utter(text, spk){
   const u=new SpeechSynthesisUtterance(String(text).replace(/→/g,", ").replace(/[·\/]/g,", "));
   const n=koVoices.length, i=+spk||0;
-  u.lang="ko-KR"; if(n) u.voice=koVoices[i%n]; u.rate=0.85;
+  u.lang="ko-KR"; if(n) u.voice=koVoices[i%n];
+  u.rate=u.voice && /natural|online/i.test(u.voice.name) ? 1 : 0.85;  // natural voices are clear at normal speed; older ones need slowing
   if(i>=n) u.pitch=[1,1.25,0.8][i%3];
   return u;
 }
