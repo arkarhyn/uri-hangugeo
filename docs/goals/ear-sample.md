@@ -1,4 +1,4 @@
-# Goal: a timed listening drill, "Catch it", where real people ask four everyday staff questions and the learner answers faster and faster
+# Goal: a timed listening drill, "Catch it", where real people ask three everyday staff questions and the learner answers faster and faster
 
 ## Why / who uses it
 The learner knows the words but recognises them about 10 seconds too late when a real person says them. The gap is speed, not knowledge.
@@ -8,14 +8,15 @@ Used by one adult beginner on a 14 inch touchscreen laptop first, phone second. 
 The learner's complaint about the last drill (the hotel scene): it felt like "answering blindly" and "learning the right thing by hitting a wall".
 So each sound is met before it is tested, and a miss teaches the sound.
 
-## The four phrases
+## The three phrases
 
 | id | Phrase | How it sounds | What they are asking (the answer tile) |
 |---|---|---|---|
 | gae | 몇 개 (as a question) | 멷 깨 | How many things? |
 | need | 필요하세요? | 피료하세요 | Do you need something? |
 | give | 뭐 드릴까요? | close to its spelling, said fast | What would you like? |
-| bun | 몇 분이세요? or 몇 분이신가요? | 멷 뿌니세요 / 멷 뿌니신가요 | How many people? |
+
+Dropped 2026-12-28 for lack of clips: bun, 몇 분이세요? or 몇 분이신가요? (How many people?). It can come back when 3 good clips turn up.
 
 Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. No real clip of it was found, so it uses the device voice and is labelled "computer voice".
 
@@ -23,19 +24,19 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 
 | # | Criterion | Check that can fail | Evidence to show |
 |---|---|---|---|
-| 1 | Clip list `scenes/ear-clips.js` has at least 5 clips each for gae, need and give, and at least 3 for bun. Each phrase uses at least 3 different videos and no more than 2 clips from one video. | `node tools/ear-test.mjs` counts them | Test output |
-| 2 | Every clip was opened in a real browser and looked at while it played. From load until the answer, nothing visible gives the answer away: no burned-in subtitles, romanization or translation of the phrase, and no YouTube title or end overlay showing the phrase or its meaning. The video can be embedded. The caption shows the phrase as a real question with the meaning in the table (몇 개 meaning "several" is rejected; so are teachers explaining or quoting it). No clip contains another of the four phrases, or someone answering the question. No range is used twice. | Per-clip browser check with screenshots near the start, middle and end of the range; ear-test checks overlaps and other phrases in the caption text | Table of every kept clip: phrase, video id, start, end, caption line, screenshot result. Plus the count rejected, by reason |
+| 1 | Clip list `scenes/ear-clips.js` has at least 5 clips each for gae, need and give. Each phrase uses at least 3 different videos and no more than 2 clips from one video. | `node tools/ear-test.mjs` counts them | Test output |
+| 2 | Every clip was opened in a real browser and looked at while it played. From load until the answer, nothing visible gives the answer away: no burned-in subtitles, romanization or translation of the phrase, and no YouTube title or end overlay showing the phrase or its meaning. The video can be embedded. The caption shows the phrase as a real question with the meaning in the table (몇 개 meaning "several" is rejected; so are teachers explaining or quoting it). No clip contains another of the three phrases, or 몇 분이세요/몇 분이신가요, or someone answering the question. No range is used twice. | Per-clip browser check with screenshots near the start, middle and end of the range; ear-test checks overlaps and other phrases in the caption text | Table of every kept clip: phrase, video id, start, end, caption line, screenshot result. Plus the count rejected, by reason |
 | 3 | Each range lasts 1.5 to 8 seconds, covers the whole caption line containing the phrase, and ends with that line. The phrase is at or near the end of the line. | Compare the range with the video's caption timing; duration limits are in ear-test | Test output, and the timing source per clip in the table. The final report says the exact end of the spoken phrase was not checked by ear |
 | 4 | Meet first: before the first timed question on a phrase, the learner has heard one clip of it with its spelling and its sound shown side by side, the changed parts coloured (give has none: label it "said as spelled"). A returning learner can skip this in one tap. | Scripted run | Screenshot of a meet card; script output showing order |
-| 5 | Timed question: a clip plays with no text of what is said, and four answer tiles that stay in the same positions all run. Tiles work from the moment the caption line with the phrase starts. The clock starts when the clip ends. Answer time is tap minus clip end, never below 0. | Scripted run with a stubbed player and stubbed clock | Script output |
+| 5 | Timed question: a clip plays with no text of what is said, and three answer tiles, one per phrase, that stay in the same positions all run. Tiles work from the moment the caption line with the phrase starts. The clock starts when the clip ends. Answer time is tap minus clip end, never below 0. | Scripted run with a stubbed player and stubbed clock | Script output |
 | 6 | The clock steps 10, 6, 4, 2 seconds, per phrase, and the step is kept between runs and reloads. Two in-time right answers in a row move down one step; any step change resets the streak. When time runs out the question stays open: a later right answer is "slow", resets the streak and keeps the step. A wrong answer, before or after time runs out, is a miss: streak reset, one step back toward 10. | ear-test covers each transition and both ends; all-correct runs ask at 10, 10, 6, 6 in run 1 and 4, 4, 2, 2 in run 2 | Test output |
-| 7 | A miss teaches: the tapped tile flashes, the right tile is highlighted, and a card shows its meaning with spelling beside sound. The card stays until tapped and offers replay of the same clip. The missed phrase then swaps into one of the next 3 questions with a different clip, keeping 16 questions and 4 per phrase. If it is too late to swap, that phrase leads the next run. | Scripted run, with misses at questions 1, 8 and 16 | Screenshot (of gae or need) and script output |
-| 8 | A run is 16 questions, 4 per phrase, then the finale. While a phrase has 2 or more clips left, the same clip never plays in two questions in a row; the same phrase never comes up more than twice in a row; the order differs between runs. The finale plays in the device voice, labelled "computer voice", with no text until answered. Either the gae or the need tile is right, and the card then shows how both halves join. It does not affect the ladder or the medians. With no Korean voice it is skipped with a one line message. | ear-test over 500 generated runs, some with misses and dropped clips; scripted finale with and without a voice | Test output, script output, screenshot of the finale card |
+| 7 | A miss teaches: the tapped tile flashes, the right tile is highlighted, and a card shows its meaning with spelling beside sound. The card stays until tapped and offers replay of the same clip. The missed phrase then swaps into one of the next 3 questions with a different clip, keeping 12 questions and 4 per phrase. If it is too late to swap, that phrase leads the next run. | Scripted run, with misses at questions 1, 6 and 12 | Screenshot (of gae or need) and script output |
+| 8 | A run is 12 questions, 4 per phrase, then the finale. While a phrase has 2 or more clips left, the same clip never plays in two questions in a row; the same phrase never comes up more than twice in a row; the order differs between runs. The finale plays in the device voice, labelled "computer voice", with no text until answered. Either the gae or the need tile is right, and the card then shows how both halves join. It does not affect the ladder or the medians. With no Korean voice it is skipped with a one line message. | ear-test over 500 generated runs, some with misses and dropped clips; scripted finale with and without a voice | Test output, script output, screenshot of the finale card |
 | 9 | "Bad clip" is on every question. It drops that clip on that device for good, does not count the question, and replaces it with another clip of the same phrase. A drop can be undone. The last clip of a phrase cannot be dropped, and the button says so. | Scripted run, including after a reload | Script output |
 | 10 | Never stuck: a clip that reports an error is replaced by another of the same phrase, with a one line message. If playback has not started after 8 seconds (slow network, or an ad), it says so and offers Skip, but keeps waiting; the clock never runs before the clip has really played. If the browser blocks autoplay, it shows "Tap to play". After 3 errors in a row, or with no connection, it stops and offers retry or the hotel scene. | Scripted run for each: error, slow start, blocked autoplay, 3 errors, offline | Script output and one screenshot |
 | 11 | The end screen shows, for each phrase, the median answer time of right answers this run beside the previous run (first run: no previous), how many were in time, slow and missed, the current clock step, and one next step. Results survive a reload. No streak counts shown. | Scripted run, two runs, with a reload between | Screenshot after run 2 |
 | 12 | The full drill runs with real YouTube playback in a real browser from the pushed branch's githack link: at least one whole run, with sound state confirmed as playing and not muted. | Claude in Chrome | Screenshots of a question, a miss and the end screen |
-| 13 | Layout: at 1280x760 the video, clock and all four tiles are visible without scrolling; at 390 px wide the video and tiles are visible together at 844 px tall. Tiles are at least 56 px high. The video is at least 200x200 px and nothing covers it. | Headless screenshots at both sizes plus measured sizes | Screenshots and measurements |
+| 13 | Layout: at 1280x760 the video, clock and all three tiles are visible without scrolling; at 390 px wide the video and tiles are visible together at 844 px tall. Tiles are at least 56 px high. The video is at least 200x200 px and nothing covers it. | Headless screenshots at both sizes plus measured sizes | Screenshots and measurements |
 | 14 | Opens in one tap from the home page, and links to and from the hotel scene. Everything that worked before still works: `node tools/check.mjs` passes and the hotel scene completes 50 scripted runs. | Checker, scripted runs | Output |
 | 15 | The Korean in the drill (phrases, sound spellings, any explanation) passes a separate grammar and pronunciation review by an agent that did not write it. | Review with `docs/briefs/grammar-review.md` | Reviewer's findings and what was done with each |
 
@@ -63,7 +64,7 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 
 ## Stop and ask only if
 - Chrome is not connected, or a site permission blocks YouTube or githack, so criteria 2 and 12 cannot be checked.
-- After every available hit has been checked, a phrase still has fewer clips than criterion 1 needs. Report the counts; do not lower the number or let a bad clip in.
+- Fewer than two phrases have enough clips. A phrase that falls short after every available hit was checked is dropped (learner's ruling 2026-12-28), with the counts reported; the number per phrase is not lowered and no bad clip is let in. If gae or need is dropped, the finale goes too.
 - Anything would need money, a sign-in, or credentials.
 - Two criteria contradict each other.
 
@@ -82,6 +83,8 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 - 2026-12-28: Exact caption times can be measured by playing the clip on YouTube with Korean captions on and logging when each line appears and goes. Use this for every kept clip.
 - 2026-12-28: One look is not enough. Two bun clips looked clean at first and showed the phrase a second or more later, so every clip needs looks through its whole range.
 - 2026-12-28: Clips credited to a synthetic voice are rejected, since the drill exists to train on real speech.
+- 2026-12-28 (learner's ruling): bun is dropped for now, and any other phrase that falls short is dropped the same way. Criteria 1, 2, 5, 7, 8 and 13 now say three phrases, three tiles and 12 questions; nothing else in them changed.
+- 2026-12-28: three tiles, not four with a spare. A tile that is never right would be learned as one to ignore.
 
 ## Status (filled in during the run)
 2026-12-28: STILL STOPPED at criterion 1, on bun. Nothing built; criteria 1 to 15 are all still open.
