@@ -149,7 +149,8 @@ function renderEar(){
       swap(t){ if(q!==me) return; if(me.done){ resume(); return; } note=t; run.last=clip.id; ask(); }});
   }
   // Playing the same clip again is a favour, not the question: if it won't play, just say so.
-  const again=clip=>play(clip,{swap(){ halt(); say_("That clip isn't loading now. Carry on without it."); }});
+  const lateOffer=me=>offer("Time's up. Slow is fine, take it now.",["▶ Hear it again",()=>again(me.clip)]);
+  const again=clip=>play(clip,{end(){ if(q&&!q.done&&q.late) lateOffer(q); },swap(){ halt(); say_("That clip isn't loading now. Carry on without it."); }});
   const tiles=()=>`<div class="ettiles">${PH.map((x,i)=>`<button class="ettile" data-p="${x.id}" disabled><span class="kbd">${i+1}</span>${esc(x.en)}</button>`).join("")}</div>`;
   function drawAsk(){
     const hd=$("header"), under=wrap.getBoundingClientRect().top-(getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0);
@@ -166,7 +167,7 @@ function renderEar(){
   function clockTick(me){
     if(q!==me||me.done) return; const left=me.limit-(T.now()-me.end)/1000;
     $("#etfill").style.transform=`scaleX(${Math.max(left/me.limit,0)})`; $("#etnum").textContent=left>0?`${Math.ceil(left)} s`:"0 s";
-    if(left<0){ if(!me.late){ me.late=true; $("#etclock").classList.add("out"); offer("Time's up. Slow is fine, take it now.",["▶ Hear it again",()=>again(me.clip)]); } return; }
+    if(left<0){ if(!me.late){ me.late=true; $("#etclock").classList.add("out"); lateOffer(me); } return; }
     later(50,()=>clockTick(me));
   }
   function tap(p){

@@ -97,8 +97,13 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 - 2026-12-28: at most 3 of the last 6 questions are one phrase. Without that, two misses in a row could leave no order that brings both back within 3.
 - 2026-12-28: 안 필요하세요? ("don't you need one?") is kept as a "do you need something" clip. The answer it asks for is the same.
 
+- 2026-12-28: YouTube can show its captions before a clip starts in a browser that has never used it. They are now switched off when YouTube reports that they loaded, not only once the clip plays.
+- 2026-12-28: twice in real Chrome, a Start pressed at once after opening the page did not play, and "Tap to play" was lost or did not start the clip. The exact cause was not found and it did not come back in the later tries. "Tap to play" and "Skip this clip" are now always offered on a slow start.
+- 2026-12-28: a clean automated Edge never gets video from YouTube, not even in a bare embed, so real playback is checked in normal Chrome only.
+
 ## Status (filled in during the run)
 2026-12-28: clips done, drill built on this branch. 15 clips, 5 per phrase; no other phrase had to be dropped.
+Full real run on the preview link (commit 0861661, Chrome, one miss on purpose): 12 answers, 4 per phrase, player not muted, every clip stopped within 0.05 s of its end. Not tried on a phone.
 
 | Clip | Video | Start | Line starts | End | Caption line | Looks |
 |---|---|---|---|---|---|---|
