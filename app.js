@@ -455,6 +455,7 @@ function route(){
   if(leaveHook){ const f=leaveHook; leaveHook=null; f(); }
   if(h.startsWith("lesson-") && LMAP[h.slice(7)]){ view="lesson"; renderLesson(h.slice(7)); }
   else if(h.startsWith("scene-") && SCENES[h.slice(6)]){ view="scene"; renderScene(h.slice(6)); }
+  else if(h==="ear"){ view="scene"; renderEar(); }
   else if(h==="gym"){ view="gym"; renderGym(); }
   else if(h==="who"){ view="who"; renderWho(); }
   else if(h==="review"){ view="review"; renderReview(); }
@@ -561,6 +562,7 @@ function renderHome(){
     <div class="continue">
       ${next ? `<a class="btn primary" href="#lesson-${next.id}">${status(next.id)==="new"?"Start":"Continue"}: ${esc(next.title)}</a>` : `<a class="btn primary" href="#review">All lessons done. Mixed review</a>`}
       ${Object.values(SCENES).map(S=>`<a class="btn" href="#scene-${S.id}">Scene: ${esc(S.title)}</a>`).join("")}
+      <a class="btn" href="#ear">Catch it: real voices</a>
       <a class="btn" href="#gym">Number Gym</a>
     </div>
   </section>

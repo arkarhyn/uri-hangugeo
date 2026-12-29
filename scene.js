@@ -20,7 +20,7 @@ function renderScene(id){
   const mute=()=>!koVoices.length;
   const subs=()=>!scEar || mute() || misses>1;
 
-  app.innerHTML=`<div class="schead"><h1>${esc(S.title)} <span class="ko">${esc(S.ko)}</span></h1><a href="#lesson-${S.lesson}">← ${esc(LMAP[S.lesson].title)}</a><div id="scn"></div></div>
+  app.innerHTML=`<div class="schead"><h1>${esc(S.title)} <span class="ko">${esc(S.ko)}</span></h1><a href="#lesson-${S.lesson}">← ${esc(LMAP[S.lesson].title)}</a><a href="#ear">Catch it: real voices →</a><div id="scn"></div></div>
     <section class="card scbar" id="scbar" aria-live="polite"></section>
     <div class="scpanel" id="scpanel"></div>`;
   const bar=$("#scbar"), panel=$("#scpanel"), count=$("#scn");
