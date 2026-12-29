@@ -58,7 +58,8 @@ function renderEar(){
   const halt=()=>{ if(ticker) T.stop(ticker); ticker=0; cur=null; pause(); };
   // Plays one clip from s to e (told to stop a moment early, since stopping takes a moment, so the next shot never shows). h: line() when the caption line starts, end() when it stops, swap() to use another clip.
   function play(clip,h){
-    halt(); const me=cur={clip,h,began:false,lined:false,slow:false,tap:false,t:null,at:T.now(),t0:T.now()};
+    halt(); const me=cur={clip,h,began:false,lined:false,slow:false,tap:false,t:null,at:T.now(),first:null};
+    if($(".etskip",panel)) say_("");
     $("#etby").innerHTML=`Clip from <a href="https://www.youtube.com/watch?v=${clip.v}" target="_blank" rel="noopener">${esc(clip.by)}</a> on YouTube`;
     const go=()=>{ if(cur!==me||dead) return; P.loadVideoById({videoId:clip.v,startSeconds:clip.s}); };
     if(!navigator.onLine){ stopped("You're offline."); return; }
@@ -69,12 +70,14 @@ function renderEar(){
         const st=P.getPlayerState(), t=P.getCurrentTime();
         const moving=st===1 && t!==me.t && t>clip.s-.7 && (me.began || t<clip.e-.3); me.t=t;
         if(moving){
-          me.at=now;
-          if(!me.began){ me.began=true; errs=0; noCaptions(); if(me.slow||me.tap){ me.slow=me.tap=false; say_(""); $$(".etskip",panel).forEach(b=>b.remove()); } }
+          me.at=now; if(me.first==null) me.first=t;
+          // A blocked player can say "playing" for a moment, so it counts as started only once time has moved on.
+          if(!me.began && t-me.first>.06){ me.began=true; errs=0; noCaptions(); }
+          if(me.began && (me.slow||me.tap)){ me.slow=me.tap=false; say_(""); }
         }
         if(me.began && !me.lined && t>=clip.line){ me.lined=true; if(h.line) h.line(); }
         if(me.began && t>=clip.e-.04){ me.ended=true; pause(); if(h.end) h.end(); }
-        else if(!me.began && !me.tap && now-me.t0>3000 && (st===-1||st===5)) blocked();
+        else if(!me.tap && now-me.at>(me.began?1500:3000) && (st===-1||st===5||st===2)) blocked();   // also when someone pauses the video by tapping it
       }
       if(!me.ended && !me.slow && now-me.at>=EAR_WAIT) slow();
       if(!me.ended) ticker=T.later(tick,50);
@@ -82,11 +85,11 @@ function renderEar(){
     ticker=T.later(tick,50);
   }
   function offer(text,...btns){ say_(`${text} `); btns.forEach(([t,f])=>{ const b=document.createElement("button"); b.className="btn etskip"; b.textContent=t; b.onclick=f; $("#etmsg").append(b," "); }); }
-  const tapBtn=me=>["▶ Tap to play",()=>{ if(cur===me) P.playVideo(); }];
-  function blocked(){ const me=cur; if(!me||me.began||me.tap||me.ended) return; me.tap=true; offer("Your browser wants a tap first.",tapBtn(me)); }
+  const tapBtn=me=>["▶ Tap to play",()=>{ if(cur!==me||!ready) return; me.began=false; me.first=me.t=null; me.at=T.now(); P.loadVideoById({videoId:me.clip.v,startSeconds:me.clip.s}); }];
+  const skipBtn=me=>["Skip this clip",()=>{ if(cur===me) me.h.swap(""); }];
+  function blocked(){ const me=cur; if(!me||me.tap||me.ended) return; me.tap=true; offer("Your browser wants a tap first.",tapBtn(me),...(me.slow?[skipBtn(me)]:[])); }
   function slow(){ const me=cur; if(!me) return; if(!navigator.onLine){ stopped("You're offline."); return; } me.slow=true;
-    const skip=["Skip this clip",()=>{ if(cur===me) me.h.swap(""); }];
-    if(me.tap) offer("Your browser wants a tap first, or the clip is still loading.",tapBtn(me),skip); else offer("Still loading: a slow connection, or an ad. It will start by itself.",skip); }
+    if(me.tap) offer("Your browser wants a tap first, or the clip is still loading.",tapBtn(me),skipBtn(me)); else offer("Still loading: a slow connection, or an ad. It will start by itself.",skipBtn(me)); }
   function broke(){
     const me=cur; if(!me||me.ended) return; errs++; bad.push(me.clip.id);
     if(!navigator.onLine) stopped("You're offline.");
@@ -149,7 +152,8 @@ function renderEar(){
   const again=clip=>play(clip,{swap(){ halt(); say_("That clip isn't loading now. Carry on without it."); }});
   const tiles=()=>`<div class="ettiles">${PH.map((x,i)=>`<button class="ettile" data-p="${x.id}" disabled><span class="kbd">${i+1}</span>${esc(x.en)}</button>`).join("")}</div>`;
   function drawAsk(){
-    if(wrap.getBoundingClientRect().top<(innerWidth>640?56:0)) wrap.scrollIntoView({block:"start"});
+    const hd=$("header"), under=wrap.getBoundingClientRect().top-(getComputedStyle(hd).position==="sticky"?hd.offsetHeight:0);
+    if(under<0) scrollBy(0,under-8);
     const lone=playable(q.p).length<2;
     panel.innerHTML=`<div class="etclock" id="etclock"><div class="etbar"><i id="etfill"></i></div><b id="etnum">${q.limit} s</b></div>${tiles()}
       <p class="etmsg" id="etmsg">${esc(note)}</p>
