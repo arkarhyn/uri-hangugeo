@@ -53,7 +53,7 @@ for (let run = 0; run < 500; run++) {
   let o = L.order(ids, lead, last, rnd); const start = o.join(), led = lead; lead = [];
   ok(start !== last, `run ${run}: order differs from the last run`);
   ok(led.every((p, i) => o[i] === p), `run ${run}: late misses lead`); last = start;
-  const out = [], used = {}, missRate = [0, .2, .6][run % 3], dropRate = run % 2 ? .15 : 0; let prev = null, avoid = {};
+  const out = [], used = {}, missRate = [0, .2, .6][run % 3], dropRate = run % 2 ? .15 : 0; let prev = null, avoid = {}, owed = {};
   for (let i = 0; i < o.length; i++) {
     const p = o[i], left = () => EAR_CLIPS.filter(c => c.p === p && !out.includes(c.id)).length;
     const had = left(), no = avoid[p] || (prev && prev.p === p ? prev.id : null);
@@ -62,10 +62,11 @@ for (let run = 0; run < 500; run++) {
     ok(c && c.p === p && !out.includes(c.id), `run ${run} q${i}: a clip of the phrase`);
     if (left() > 1) ok(!prev || prev.id !== c.id, `run ${run} q${i}: same clip twice in a row`);
     if (left() > 1 && avoid[p]) ok(c.id !== avoid[p], `run ${run} q${i}: a different clip after a miss`);
-    avoid[p] = null; used[c.id] = (used[c.id] || 0) + 1; prev = c;
+    for (const k in owed) if (k !== p) ok(i < owed[k], `run ${run} q${i}: ${k} was owed by now`);
+    delete owed[p]; avoid[p] = null; used[c.id] = (used[c.id] || 0) + 1; prev = c;
     if (rnd() < missRate) {
-      missed++; avoid[p] = c.id; const x = L.comeBack(o, i, rnd);
-      if (x) { back++; o = x; ok(o.slice(i + 1, i + 4).includes(p), `run ${run} q${i}: comes back within 3`); }
+      missed++; avoid[p] = c.id; const x = L.comeBack(o, i, owed, rnd);
+      if (x) { back++; o = x; owed[p] = i + 3; ok(o.slice(i + 1, i + 4).includes(p), `run ${run} q${i}: comes back within 3`); }
       else { late++; ok(!o.slice(i + 1).includes(p), `run ${run} q${i}: gave up while one was left`); if (!lead.includes(p)) lead.push(p); }
     }
   }

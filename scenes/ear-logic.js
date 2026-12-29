@@ -15,23 +15,26 @@ const EarLogic=(()=>{
   const judge=(right,secs,limit)=>!right?"miss":secs<=limit?"in":"slow";
   // Never the same phrase more than twice in a row.
   const calm=o=>o.every((p,i)=>i<2 || p!==o[i-1] || p!==o[i-2]);
+  // At most 3 of the last 6 are one phrase. Otherwise two misses in a row can leave no order that brings both back in time.
+  const even=o=>{ const t=o.slice(-6); return t.every(p=>t.filter(x=>x===p).length<=3); };
   // lead: phrases missed too late last time, asked first. last: the previous run's order, so this one differs.
   function order(ids, lead, last, rnd=Math.random){
     lead=(lead||[]).filter(p=>ids.includes(p));
     const pool=ids.flatMap(p=>Array(EACH).fill(p));
     lead.forEach(p=>pool.splice(pool.indexOf(p),1));
-    for(;;){ const o=lead.concat(mix(pool,rnd)); if(calm(o) && o.join()!==(last||"")) return o; }
+    for(;;){ const o=lead.concat(mix(pool,rnd)); if(calm(o) && even(o) && o.join()!==(last||"")) return o; }
   }
   // After a miss at i, brings the phrase back within the next 3 questions by moving the rest around.
   // Counts stay the same. Returns null when there is no room, and then the phrase leads the next run.
-  function comeBack(o, i, rnd=Math.random){
-    const p=o[i], near=x=>x.slice(i+1,i+4).includes(p);
-    if(near(o)) return o.slice();
+  // owed: {phrase: last index it may come back at} from earlier misses, which must still hold.
+  function comeBack(o, i, owed={}, rnd=Math.random){
+    const p=o[i], due=Object.entries({...owed,[p]:i+3}), fits=x=>calm(x) && even(x) && due.every(([k,by])=>x.slice(i+1,by+1).includes(k));
+    if(fits(o)) return o.slice();
     if(!o.slice(i+1).includes(p)) return null;
     const from=o.map((x,k)=>k>i+3 && x===p ? k : -1).filter(k=>k>0);
     const swaps=mix(from.flatMap(k=>[i+2,i+3,i+1].map(j=>[j,k])),rnd);
-    for(const [j,k] of swaps){ const x=o.slice(); [x[j],x[k]]=[x[k],x[j]]; if(calm(x)) return x; }
-    for(let n=0;n<400;n++){ const x=o.slice(0,i+1).concat(mix(o.slice(i+1),rnd)); if(calm(x) && near(x)) return x; }
+    for(const [j,k] of swaps){ const x=o.slice(); [x[j],x[k]]=[x[k],x[j]]; if(fits(x)) return x; }
+    for(let n=0;n<3000;n++){ const x=o.slice(0,i+1).concat(mix(o.slice(i+1),rnd)); if(fits(x)) return x; }
     return null;
   }
   // The least played clip of a phrase this run, never the one in avoid while another is left.

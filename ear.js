@@ -19,10 +19,13 @@ const loadEarApi=()=>earApi||(earApi=new Promise((ok,no)=>{
   document.head.appendChild(s);
 }));
 
+// The browser's Back button can bring back a page whose player was already taken down.
+addEventListener("pageshow",e=>{ if(e.persisted && location.hash==="#ear") route(); });
+
 function renderEar(){
   const L=EarLogic, PH=EAR_PHRASES, ids=PH.map(p=>p.id), byId=Object.fromEntries(PH.map(p=>[p.id,p])), T=earClock;
   let rec=earRec(), P=null, ready=false, dead=false, bad=[], errs=0, cur=null, ticker=0, timers=[];
-  let run=null, q=null, resume=null, note="";
+  let run=null, q=null, resume=null, note="", making=null, halted=false, away=false;
   const keep=()=>{ try{ localStorage.setItem(EAR_KEY, JSON.stringify(rec)); }catch(e){} };
   const later=(ms,f)=>{ const t=T.later(()=>{ if(!dead) f(); }, ms); timers.push(t); return t; };
   const quiet=()=>{ timers.forEach(T.stop); timers=[]; };
@@ -42,13 +45,12 @@ function renderEar(){
   /* ---- the player ---- */
   // Starts the player ahead of time, so the first tap can play at once.
   function build(){
-    return loadEarApi().then(()=>new Promise(ok=>{
-      if(P){ ok(); return; }
+    return making||(making=loadEarApi().then(()=>new Promise(ok=>{
       if(dead) return;
       P=new YT.Player("etplayer",{width:"100%",height:"100%",
         playerVars:{controls:0,disablekb:1,fs:0,playsinline:1,rel:0,iv_load_policy:3,hl:"ko",origin:location.origin},
         events:{onReady:()=>{ ready=true; ok(); }, onError:()=>broke(), onAutoplayBlocked:()=>blocked()}});
-    }));
+    })).catch(e=>{ making=null; throw e; }));
   }
   // The viewer's own setting may turn captions on, and they would give the answer away.
   const noCaptions=()=>{ try{ P.unloadModule("captions"); }catch(e){} try{ P.setOption("captions","track",{}); }catch(e){} };
@@ -79,9 +81,12 @@ function renderEar(){
     };
     ticker=T.later(tick,50);
   }
-  function offer(text,btn,f){ say_(`${text} `); const b=document.createElement("button"); b.className="btn etskip"; b.textContent=btn; b.onclick=f; $("#etmsg").appendChild(b); }
-  function blocked(){ const me=cur; if(!me||me.began||me.tap||me.ended) return; me.tap=true; offer("Your browser wants a tap first.","▶ Tap to play",()=>{ if(cur===me) P.playVideo(); }); }
-  function slow(){ const me=cur; if(!me) return; if(!navigator.onLine){ stopped("You're offline."); return; } me.slow=true; offer("Still loading: a slow connection, or an ad. It will start by itself.","Skip this clip",()=>{ if(cur===me) me.h.swap(""); }); }
+  function offer(text,...btns){ say_(`${text} `); btns.forEach(([t,f])=>{ const b=document.createElement("button"); b.className="btn etskip"; b.textContent=t; b.onclick=f; $("#etmsg").append(b," "); }); }
+  const tapBtn=me=>["▶ Tap to play",()=>{ if(cur===me) P.playVideo(); }];
+  function blocked(){ const me=cur; if(!me||me.began||me.tap||me.ended) return; me.tap=true; offer("Your browser wants a tap first.",tapBtn(me)); }
+  function slow(){ const me=cur; if(!me) return; if(!navigator.onLine){ stopped("You're offline."); return; } me.slow=true;
+    const skip=["Skip this clip",()=>{ if(cur===me) me.h.swap(""); }];
+    if(me.tap) offer("Your browser wants a tap first, or the clip is still loading.",tapBtn(me),skip); else offer("Still loading: a slow connection, or an ad. It will start by itself.",skip); }
   function broke(){
     const me=cur; if(!me||me.ended) return; errs++; bad.push(me.clip.id);
     if(!navigator.onLine) stopped("You're offline.");
@@ -89,15 +94,15 @@ function renderEar(){
     else me.h.swap("That clip wouldn't play, so here is another.");
   }
   function stopped(why){
-    halt(); quiet(); keyHandler=null; wrap.hidden=true; count.textContent="";
+    halted=true; away=false; halt(); quiet(); keyHandler=null; wrap.hidden=true; count.textContent="";
     panel.innerHTML=`<div class="card etcard"><p class="scgoal">${esc(why)}</p><p class="muted scnote">The clips need YouTube. The hotel scene works without it.</p>
       <div class="brow"><button class="btn primary" id="etretry">Try again</button><a class="btn" href="#scene-hotel">Hotel scene</a></div></div>`;
-    on("#etretry",()=>{ bad=[]; errs=0; wrap.hidden=false; if(resume) resume(); else intro(); });
+    on("#etretry",()=>{ bad=[]; errs=0; halted=false; wrap.hidden=false; if(resume) resume(); else intro(); });
   }
 
   /* ---- start ---- */
   function intro(){
-    halt(); quiet(); run=q=resume=null; note=""; wrap.hidden=true; keyHandler=null; count.textContent="";
+    halt(); quiet(); halted=false; run=q=resume=null; note=""; wrap.hidden=true; keyHandler=null; count.textContent="";
     const met=ids.every(p=>rec.met[p]);
     panel.innerHTML=`<div class="card etcard"><p class="scgoal">Real people ask three everyday questions. Tap what they're asking.</p>
       <p class="muted scnote">${met?"":"First you hear each one with its spelling and its sound. "}You get 10 seconds, then 6, 4 and 2 as you get faster. Slow is not wrong. If captions show up, turn them off in your YouTube settings.</p>
@@ -110,7 +115,7 @@ function renderEar(){
   }
   function begin(meets){
     wrap.hidden=false; errs=0;
-    run={order:null,i:0,log:[],used:{},avoid:{},last:null,undo:null};
+    run={order:null,i:0,log:[],used:{},avoid:{},owed:{},last:null,undo:null};
     meet(meets.slice());
   }
 
@@ -133,16 +138,18 @@ function renderEar(){
     if(run.i>=run.order.length){ finale(); return; }
     quiet(); resume=ask; const p=run.order[run.i], clip=L.pick(EAR_CLIPS,p,{out:outs(),avoid:run.avoid[p]||run.last,used:run.used});
     if(!clip){ stopped(`No clip of ${byId[p].ko} would play.`); return; }
-    const me=q={p,clip,open:false,end:null,done:false,late:false,limit:limit(p),before:JSON.stringify([rec.ladder,run.order,run.avoid,rec.lead])};
+    const me=q={p,clip,open:false,end:null,done:false,late:false,limit:limit(p),at:T.now(),before:JSON.stringify([rec.ladder,run.order,run.avoid,rec.lead,run.owed])};
     count.innerHTML=`<span class="muted">${run.i+1} / ${run.order.length}</span>`;
     drawAsk();
     play(clip,{line(){ if(q!==me) return; me.open=true; $$(".ettile",panel).forEach(b=>b.disabled=false); },
       end(){ if(q!==me||me.done) return; me.end=T.now(); clockTick(me); },
-      swap(t){ if(q!==me) return; note=t; run.last=clip.id; ask(); }});
+      swap(t){ if(q!==me) return; if(me.done){ resume(); return; } note=t; run.last=clip.id; ask(); }});
   }
+  // Playing the same clip again is a favour, not the question: if it won't play, just say so.
+  const again=clip=>play(clip,{swap(){ halt(); say_("That clip isn't loading now. Carry on without it."); }});
   const tiles=()=>`<div class="ettiles">${PH.map((x,i)=>`<button class="ettile" data-p="${x.id}" disabled><span class="kbd">${i+1}</span>${esc(x.en)}</button>`).join("")}</div>`;
   function drawAsk(){
-    if(wrap.getBoundingClientRect().top<0) wrap.scrollIntoView({block:"start"});
+    if(wrap.getBoundingClientRect().top<(innerWidth>640?56:0)) wrap.scrollIntoView({block:"start"});
     const lone=playable(q.p).length<2;
     panel.innerHTML=`<div class="etclock" id="etclock"><div class="etbar"><i id="etfill"></i></div><b id="etnum">${q.limit} s</b></div>${tiles()}
       <p class="etmsg" id="etmsg">${esc(note)}</p>
@@ -155,40 +162,42 @@ function renderEar(){
   function clockTick(me){
     if(q!==me||me.done) return; const left=me.limit-(T.now()-me.end)/1000;
     $("#etfill").style.transform=`scaleX(${Math.max(left/me.limit,0)})`; $("#etnum").textContent=left>0?`${Math.ceil(left)} s`:"0 s";
-    if(left<0){ if(!me.late){ me.late=true; $("#etclock").classList.add("out"); offer("Time's up. Slow is fine, take it now.","▶ Hear it again",()=>play(me.clip,{swap(){}})); } return; }
+    if(left<0){ if(!me.late){ me.late=true; $("#etclock").classList.add("out"); offer("Time's up. Slow is fine, take it now.",["▶ Hear it again",()=>again(me.clip)]); } return; }
     later(50,()=>clockTick(me));
   }
   function tap(p){
     const me=q; if(!me||!me.open||me.done) return; me.done=true; quiet();
+    // Answered: whatever happens now (a hidden tab, a lost connection), the next stop is the next question.
+    const next=resume=()=>{ if(q===me){ run.i++; ask(); } };
     const s=me.end==null?0:Math.max(0,(T.now()-me.end)/1000), right=p===me.p, r=L.judge(right,s,me.limit);
     rec.ladder[me.p]=L.climb(ladder(me.p),r); run.log.push({p:me.p,r,secs:s,clip:me.clip.id});
-    run.used[me.clip.id]=(run.used[me.clip.id]||0)+1; run.last=me.clip.id; run.avoid[me.p]=null; run.undo=null;
+    run.used[me.clip.id]=(run.used[me.clip.id]||0)+1; run.last=me.clip.id; run.avoid[me.p]=null; run.undo=null; delete run.owed[me.p];
     const at=k=>$(`[data-p="${k}"]`,panel); $$(".ettile",panel).forEach(b=>b.disabled=true); $$("#etundo",panel).forEach(b=>b.remove());
     at(me.p).classList.add("ok");
     if(right){
       keep(); say_(`<b>${r==="slow"?"Right, slowly":"Right"}</b> ${secs(s)}`);
       const rest=me.end==null && cur ? Math.max(0,me.clip.e-(cur.t||me.clip.e))*1000+250 : 0;   // let the clip finish
-      later(Math.max(900,Math.min(rest,3000)),()=>{ if(q===me){ run.i++; ask(); } });
+      later(Math.max(900,Math.min(rest,3000)),next);
       return;
     }
     at(p).classList.add("no"); run.avoid[me.p]=me.clip.id;
-    const o=L.comeBack(run.order,run.i); if(o) run.order=o; else if(!rec.lead.includes(me.p)) rec.lead.push(me.p);
-    keep(); halt(); card(me,byId[p]);
+    const o=L.comeBack(run.order,run.i,run.owed); if(o){ run.order=o; run.owed[me.p]=run.i+3; } else if(!rec.lead.includes(me.p)) rec.lead.push(me.p);
+    keep(); halt(); card(me,byId[p],next);
   }
   // A miss teaches the sound. It stays until tapped.
-  function card(me,said){
+  function card(me,said,next){
     const p=byId[me.p], lone=playable(me.p).length<2, foot=$(".etfoot",panel);
     say_(""); foot.outerHTML=`<div class="card etcard etmiss" id="etcard"><p class="etmean"><span class="ko">${esc(p.ko)}</span> ${esc(p.en)}</p>${sounds(p)}
       <p class="scnote">${esc(p.why)} <span class="muted">You tapped “${esc(said.en)}”</span></p>
       <div class="brow"><button class="btn primary" id="etnext">Got it, next</button><button class="btn" id="etagain">▶ Same clip</button><button class="btn" id="etbad"${lone?" disabled":""}>${lone?"Only clip left, can't drop":"Bad clip"}</button></div></div>`;
-    on("#etnext",()=>{ halt(); run.i++; ask(); }); on("#etagain",()=>play(me.clip,{swap(t){ halt(); say_(esc(t||"That clip is slow to load.")); }})); on("#etbad",drop);
+    on("#etnext",()=>{ halt(); next(); }); on("#etagain",()=>again(me.clip)); on("#etbad",drop);
     keyHandler=e=>{ if(e.key==="Enter" && document.activeElement===document.body) $("#etnext").click(); else if(e.key.toLowerCase()==="r") $("#etagain").click(); };
     $("#etcard").scrollIntoView({block:"nearest"});
   }
   // Drops the clip for good on this device. The question is asked again with another clip and does not count, even after a miss.
   function drop(){
-    const me=q; if(!me||playable(me.p).length<2) return; halt(); quiet();
-    if(me.done){ [rec.ladder,run.order,run.avoid,rec.lead]=JSON.parse(me.before); run.log.pop(); run.used[me.clip.id]--; }
+    const me=q; if(!me||T.now()-me.at<400||playable(me.p).length<2) return; halt(); quiet();   // the 400 ms stops a double tap from dropping two
+    if(me.done){ [rec.ladder,run.order,run.avoid,rec.lead,run.owed]=JSON.parse(me.before); run.log.pop(); run.used[me.clip.id]--; }
     rec.out.push(me.clip.id); run.undo=me.clip.id; run.last=me.clip.id; keep(); note="Clip dropped. This one doesn't count."; ask();
   }
   function undo(){ rec.out=rec.out.filter(x=>x!==run.undo); run.undo=null; keep(); const b=$("#etundo"); if(b) b.remove(); say_("Clip is back."); const d=$("#etbad"); d.disabled=false; d.textContent="Bad clip"; }
@@ -227,11 +236,11 @@ function renderEar(){
   }
 
   // Leaving the page ends it. A hidden tab (another app, a locked phone) only pauses: the open question is asked again on return.
-  const back=()=>{ if(!dead && document.visibilityState==="visible" && away){ away=false; if(resume && !(q&&q.done&&!cur&&$("#etcard"))) resume(); } };
-  let away=false;
+  // Hidden right after an answer, it goes on to the next question on return. An open miss card just stays.
+  const back=()=>{ if(!dead && document.visibilityState==="visible" && away){ away=false; if(resume) resume(); } };
   document.addEventListener("visibilitychange",back);
   leaveHook=()=>{
-    if(document.visibilityState==="hidden"){ if((q&&!q.done)||(cur&&!cur.ended)){ away=true; quiet(); halt(); } return; }
+    if(document.visibilityState==="hidden"){ if(halted) return; if($("#etcard")) halt(); else if(q||(cur&&!cur.ended)){ away=true; quiet(); halt(); } return; }
     dead=true; quiet(); halt(); document.removeEventListener("visibilitychange",back); try{ if(P) P.destroy(); }catch(e){}
   };
   intro();

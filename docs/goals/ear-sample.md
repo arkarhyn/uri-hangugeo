@@ -93,6 +93,10 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 - 2026-12-28: a hidden tab (another app, a locked phone) pauses the run and asks the open question again.
 - 2026-12-28: "Bad clip" also works on the card after a miss, and takes the miss back.
 
+- 2026-12-28: an independent review failed criteria 7, 8 and 10 on cases the tests did not reach (two misses in a row, switching apps or losing the connection around an answer, Start before the player is ready). All were fixed, each with its own check in ear-ui-test or ear-test.
+- 2026-12-28: at most 3 of the last 6 questions are one phrase. Without that, two misses in a row could leave no order that brings both back within 3.
+- 2026-12-28: 안 필요하세요? ("don't you need one?") is kept as a "do you need something" clip. The answer it asks for is the same.
+
 ## Status (filled in during the run)
 2026-12-28: clips done, drill built on this branch. 15 clips, 5 per phrase; no other phrase had to be dropped.
 
@@ -122,6 +126,8 @@ Rejected in this last pass, 14 clips:
 | Stops on a caption with the count, "7개 성공" | 1 | `23zwMS77gFI` 651 |
 | An exclamation, not a question | 1 | `-KP9C_kwhGA` 632 |
 | Really means "what else do you need?" | 1 | `2-7w-SRHQa4` 139 |
+
+Rejected before that: 11 bun clips (13 more bun videos on second look), and the hits for give and need that were not shortlisted, which the first pass did not list one by one.
 
 Not checked by ear: whether a clip is clear, and the exact moment the phrase ends. "Bad clip" is there for that.
 
