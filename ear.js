@@ -54,7 +54,7 @@ function renderEar(){
   const noCaptions=()=>{ try{ P.unloadModule("captions"); }catch(e){} try{ P.setOption("captions","track",{}); }catch(e){} };
   const pause=()=>{ try{ if(ready) P.pauseVideo(); }catch(e){} };
   const halt=()=>{ if(ticker) T.stop(ticker); ticker=0; cur=null; pause(); };
-  // Plays one clip from s to e. h: line() when the caption line starts, end() when it stops, swap() to use another clip.
+  // Plays one clip from s to e (told to stop a moment early, since stopping takes a moment, so the next shot never shows). h: line() when the caption line starts, end() when it stops, swap() to use another clip.
   function play(clip,h){
     halt(); const me=cur={clip,h,began:false,lined:false,slow:false,tap:false,t:null,at:T.now(),t0:T.now()};
     $("#etby").innerHTML=`Clip from <a href="https://www.youtube.com/watch?v=${clip.v}" target="_blank" rel="noopener">${esc(clip.by)}</a> on YouTube`;
@@ -71,7 +71,7 @@ function renderEar(){
           if(!me.began){ me.began=true; errs=0; noCaptions(); if(me.slow||me.tap){ me.slow=me.tap=false; say_(""); $$(".etskip",panel).forEach(b=>b.remove()); } }
         }
         if(me.began && !me.lined && t>=clip.line){ me.lined=true; if(h.line) h.line(); }
-        if(me.began && t>=clip.e){ me.ended=true; pause(); if(h.end) h.end(); }
+        if(me.began && t>=clip.e-.04){ me.ended=true; pause(); if(h.end) h.end(); }
         else if(!me.began && !me.tap && now-me.t0>3000 && (st===-1||st===5)) blocked();
       }
       if(!me.ended && !me.slow && now-me.at>=EAR_WAIT) slow();
@@ -100,7 +100,7 @@ function renderEar(){
     halt(); quiet(); run=q=resume=null; note=""; wrap.hidden=true; keyHandler=null; count.textContent="";
     const met=ids.every(p=>rec.met[p]);
     panel.innerHTML=`<div class="card etcard"><p class="scgoal">Real people ask three everyday questions. Tap what they're asking.</p>
-      <p class="muted scnote">${met?"":"First you hear each one with its spelling and its sound. "}You get 10 seconds, then 6, 4 and 2 as you get faster. Slow is not wrong. Turn off captions in YouTube if they show up.</p>
+      <p class="muted scnote">${met?"":"First you hear each one with its spelling and its sound. "}You get 10 seconds, then 6, 4 and 2 as you get faster. Slow is not wrong. If captions show up, turn them off in your YouTube settings.</p>
       <div class="brow"><button class="btn primary" id="etgo">Start</button>${met?`<button class="btn" id="etmeet">Hear the sounds first</button>`:""}</div>
       ${rec.out.length?`<p class="scnote muted">${rec.out.length} clip${rec.out.length>1?"s":""} dropped on this device. <button class="btn" id="etback">Bring back</button></p>`:""}</div>
       ${rec.last?`<div class="card etcard"><div class="eyebrow">Last run</div>${table(rec.last,rec.prev)}</div>`:""}`;
@@ -146,7 +146,7 @@ function renderEar(){
     const lone=playable(q.p).length<2;
     panel.innerHTML=`<div class="etclock" id="etclock"><div class="etbar"><i id="etfill"></i></div><b id="etnum">${q.limit} s</b></div>${tiles()}
       <p class="etmsg" id="etmsg">${esc(note)}</p>
-      <div class="brow etfoot"><button class="btn" id="etbad"${lone?" disabled":""}>${lone?"Last clip, can't drop":"Bad clip"}</button>${run.undo?`<button class="btn" id="etundo">Undo drop</button>`:""}</div>`;
+      <div class="brow etfoot"><button class="btn" id="etbad"${lone?" disabled":""}>${lone?"Only clip left, can't drop":"Bad clip"}</button>${run.undo?`<button class="btn" id="etundo">Undo drop</button>`:""}</div>`;
     note="";
     $$(".ettile",panel).forEach(b=>b.onclick=()=>tap(b.dataset.p));
     on("#etbad",drop); on("#etundo",undo);
@@ -180,7 +180,7 @@ function renderEar(){
     const p=byId[me.p], lone=playable(me.p).length<2, foot=$(".etfoot",panel);
     say_(""); foot.outerHTML=`<div class="card etcard etmiss" id="etcard"><p class="etmean"><span class="ko">${esc(p.ko)}</span> ${esc(p.en)}</p>${sounds(p)}
       <p class="scnote">${esc(p.why)} <span class="muted">You tapped “${esc(said.en)}”</span></p>
-      <div class="brow"><button class="btn primary" id="etnext">Got it, next</button><button class="btn" id="etagain">▶ Same clip</button><button class="btn" id="etbad"${lone?" disabled":""}>${lone?"Last clip, can't drop":"Bad clip"}</button></div></div>`;
+      <div class="brow"><button class="btn primary" id="etnext">Got it, next</button><button class="btn" id="etagain">▶ Same clip</button><button class="btn" id="etbad"${lone?" disabled":""}>${lone?"Only clip left, can't drop":"Bad clip"}</button></div></div>`;
     on("#etnext",()=>{ halt(); run.i++; ask(); }); on("#etagain",()=>play(me.clip,{swap(t){ halt(); say_(esc(t||"That clip is slow to load.")); }})); on("#etbad",drop);
     keyHandler=e=>{ if(e.key==="Enter" && document.activeElement===document.body) $("#etnext").click(); else if(e.key.toLowerCase()==="r") $("#etagain").click(); };
     $("#etcard").scrollIntoView({block:"nearest"});
@@ -199,7 +199,7 @@ function renderEar(){
     if(!("speechSynthesis" in window) || !koVoices.length){ finish("No Korean voice on this device, so the last question was skipped."); return; }
     const speak=()=>{ stopPlay(); const u=utter(F.ko,0); speechSynthesis.speak(u); };
     count.innerHTML=`<span class="muted">Last one</span>`;
-    panel.innerHTML=`<div class="card etcard"><p class="scgoal">Two of them together. Tap either one you hear.</p><div class="brow"><button class="btn" id="etagain">▶ Again</button><span class="muted">computer voice</span></div></div>
+    panel.innerHTML=`<div class="card etcard"><p class="scgoal">This one joins two of them. Tap either one.</p><div class="brow"><button class="btn" id="etagain">▶ Again</button><span class="muted">computer voice</span></div></div>
       ${tiles()}<div id="etend"></div>`;
     on("#etagain",speak); const bs=$$(".ettile",panel); bs.forEach(b=>{ b.disabled=false; b.onclick=()=>{
       const good=F.either.includes(b.dataset.p); bs.forEach(x=>{ x.disabled=true; if(F.either.includes(x.dataset.p)) x.classList.add("ok"); }); if(!good) b.classList.add("no");
@@ -213,7 +213,7 @@ function renderEar(){
   }
 
   /* ---- your times ---- */
-  const table=(now,was)=>`<table class="ettable"><thead><tr><th></th><th>Time</th><th>Last</th><th>In time</th><th>Slow</th><th>Missed</th><th>Clock</th></tr></thead><tbody>
+  const table=(now,was)=>`<table class="ettable"><thead><tr><th></th><th>Time</th><th>Before</th><th>In time</th><th>Slow</th><th>Missed</th><th>Limit</th></tr></thead><tbody>
     ${PH.map(p=>{ const a=now[p.id]||{}, b=was&&was[p.id]; return `<tr><th><span class="ko">${esc(p.ko)}</span></th><td><b>${secs(a.med)}</b></td><td>${b?secs(b.med):"–"}</td><td>${a.in||0}</td><td>${a.slow||0}</td><td>${a.miss||0}</td><td>${limit(p.id)} s</td></tr>`; }).join("")}</tbody></table>
     <p class="muted scnote">Time is the middle one of your right answers, counted from the end of the clip.${was?"":" No earlier run yet."}</p>`;
   function finish(why){

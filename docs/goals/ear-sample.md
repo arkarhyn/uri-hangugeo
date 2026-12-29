@@ -86,7 +86,46 @@ Finale: 몇 개 필요하세요? (멷 깨 피료하세요) joins the first two. 
 - 2026-12-28 (learner's ruling): bun is dropped for now, and any other phrase that falls short is dropped the same way. Criteria 1, 2, 5, 7, 8 and 13 now say three phrases, three tiles and 12 questions; nothing else in them changed.
 - 2026-12-28: three tiles, not four with a spare. A tile that is never right would be learned as one to ignore.
 
+- 2026-12-28: exact line times come from each video's own caption file, read in the browser. A short line gets a lead-in, so the range passes 1.5 seconds and still ends with the line. Tiles open at the line, not at the lead-in.
+- 2026-12-28: many videos have an English dub, and youtube.com picked it. The embedded player played "Korean original" with its language set to Korean and to English; the app asks for Korean. An embedded player does not tell the app which track it plays.
+- 2026-12-28: each clip was looked at as a sheet of 12 frames, about 0.2 s apart, taken while it played, and again paused in the embedded player, which is what stays on screen while the clock runs.
+- 2026-12-28: the scenery can still hint (a squat counter, food on a table). Only text with the phrase or its meaning rejects a clip.
+- 2026-12-28: a hidden tab (another app, a locked phone) pauses the run and asks the open question again.
+- 2026-12-28: "Bad clip" also works on the card after a miss, and takes the miss back.
+
 ## Status (filled in during the run)
+2026-12-28: clips done, drill built on this branch. 15 clips, 5 per phrase; no other phrase had to be dropped.
+
+| Clip | Video | Start | Line starts | End | Caption line | Looks |
+|---|---|---|---|---|---|---|
+| gae1 | `IN51tkDXKIs` | 1874.10 | 1875.19 | 1876.12 | 몇 개 했어요? | clean, 12 frames and paused |
+| gae7 | `IN51tkDXKIs` | 2861.30 | 2862.67 | 2863.31 | 몇 개예요? | clean, 12 frames and paused |
+| gae3 | `vIUSE2dhuok` | 110.30 | 111.41 | 112.27 | 그쪽에는 몇 개예요? | clean, 12 frames and paused |
+| gae4 | `E-GPQ8HEDhA` | 492.00 | 492.26 | 493.95 | 그러니까 이게 다 몇 개예요 | clean, 12 frames and paused |
+| gae5 | `-KP9C_kwhGA` | 143.50 | 143.68 | 146.20 | 되게... 브러쉬가 지금 몇 개야 | clean, 12 frames and paused |
+| need1 | `sIFpXy6TeQ4` | 76.40 | 76.73 | 78.12 | 여기요. 현금영수증 필요하세요? | clean, 12 frames and paused |
+| need2 | `QbE6-CrVghs` | 188.40 | 188.92 | 190.37 | 그래픽 카드 하나 안 필요하세요? | clean, 12 frames and paused |
+| need3 | `KsQoINbFBrw` | 102.60 | 103.89 | 104.63 | 봉투 필요하세요? | clean, 12 frames and paused |
+| need4 | `FdJhqTRYAio` | 75.70 | 76.01 | 77.60 | 어... 봉투 필요하세요? | clean, 12 frames and paused |
+| need5 | `YDdm4pcpPvk` | 169.40 | 170.36 | 171.39 | 영수증 필요하세요? | clean, 12 frames and paused |
+| give1 | `C7Ml74VmpZg` | 464.00 | 464.32 | 466.08 | 뭐 드릴까요? | clean, 12 frames and paused |
+| give2 | `nK5Ac1Tu5_U` | 52.40 | 52.96 | 54.45 | 아유 어서 오세요. 뭐 드릴까요? | clean, 12 frames and paused |
+| give3 | `4GVit9Kl0c8` | 10.45 | 10.56 | 13.44 | 네. 어서 오세요 손님. 뭐 드릴까요? | clean, 12 frames and paused |
+| give4 | `47Ns7ZZ78cE` | 284.60 | 285.53 | 286.50 | 뭐 드릴까요? | clean, 12 frames and paused |
+| give5 | `7QhY4BX0CAQ` | 51.40 | 51.72 | 53.14 | 네~ 뭐 드릴까요~? | clean, 12 frames and paused |
+
+Rejected in this last pass, 14 clips:
+
+| Why | Count | Clips |
+|---|---|---|
+| Phrase printed on the picture | 11 | `IN51tkDXKIs` 257, `23zwMS77gFI` 569, `jRmhrESYWog` 61 and 179, `RxGCmd9VqF4` 202, `T1KD8CU2qbQ` 555, `KveqnbOtTwA` 25 and 164, `MtuL9ZmIaCs` 87, `El-hPEnDz5Y` 150 and 192 |
+| Stops on a caption with the count, "7개 성공" | 1 | `23zwMS77gFI` 651 |
+| An exclamation, not a question | 1 | `-KP9C_kwhGA` 632 |
+| Really means "what else do you need?" | 1 | `2-7w-SRHQa4` 139 |
+
+Not checked by ear: whether a clip is clear, and the exact moment the phrase ends. "Bad clip" is there for that.
+
+### Earlier searches
 2026-12-28: STILL STOPPED at criterion 1, on bun. Nothing built; criteria 1 to 15 are all still open.
 
 Second bun search: 몇 분이신가요 has no YouGlish hits. 87 more YouTube videos opened (118 in all, 16 with no transcript). Still 1 usable clip of 3: `_u7NJy6rJS4` 47.44 to 48.95 (1.51 seconds, measured; its last moment not yet looked at).
