@@ -49,7 +49,7 @@ function renderEar(){
       if(dead) return;
       P=new YT.Player("etplayer",{width:"100%",height:"100%",
         playerVars:{controls:0,disablekb:1,fs:0,playsinline:1,rel:0,iv_load_policy:3,hl:"ko",origin:location.origin},
-        events:{onReady:()=>{ ready=true; ok(); }, onError:()=>broke(), onAutoplayBlocked:()=>blocked()}});
+        events:{onReady:()=>{ ready=true; ok(); }, onError:()=>broke(), onAutoplayBlocked:()=>blocked(), onApiChange:()=>noCaptions()}});   // onApiChange: YouTube has just loaded its captions
     })).catch(e=>{ making=null; throw e; }));
   }
   // The viewer's own setting may turn captions on, and they would give the answer away.
@@ -89,7 +89,7 @@ function renderEar(){
   const skipBtn=me=>["Skip this clip",()=>{ if(cur===me) me.h.swap(""); }];
   function blocked(){ const me=cur; if(!me||me.tap||me.ended) return; me.tap=true; offer("Your browser wants a tap first.",tapBtn(me),...(me.slow?[skipBtn(me)]:[])); }
   function slow(){ const me=cur; if(!me) return; if(!navigator.onLine){ stopped("You're offline."); return; } me.slow=true;
-    if(me.tap) offer("Your browser wants a tap first, or the clip is still loading.",tapBtn(me),skipBtn(me)); else offer("Still loading: a slow connection, or an ad. It will start by itself.",skipBtn(me)); }
+    offer("Still loading: a slow connection, an ad, or your browser wants a tap.",tapBtn(me),skipBtn(me)); }
   function broke(){
     const me=cur; if(!me||me.ended) return; errs++; bad.push(me.clip.id);
     if(!navigator.onLine) stopped("You're offline.");
