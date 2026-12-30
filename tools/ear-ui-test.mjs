@@ -10,7 +10,8 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[f.split('.').pop()] || 'text/plain' }); fs.createReadStream(f).pipe(r); });
 await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${server.address().port}/`;
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ear-ui-'));
-const br = spawn(exe, ['--headless=new', '--disable-gpu', '--no-first-run', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
+// --do-not-de-elevate: from an elevated session the browser otherwise restarts itself, and kill() misses the real one
+const br = spawn(exe, ['--headless=new', '--do-not-de-elevate', '--disable-gpu', '--no-first-run', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
 const portFile = path.join(prof, 'DevToolsActivePort'); let wsUrl = '';
 for (let k = 0; k < 200 && !wsUrl; k++) { await new Promise(r => setTimeout(r, 100)); if (fs.existsSync(portFile)) { const [port, url] = fs.readFileSync(portFile, 'utf8').trim().split(/\r?\n/); if (url) wsUrl = `ws://127.0.0.1:${port}${url}`; } }
 if (!wsUrl) { console.log('FAIL browser did not start'); br.kill(); process.exit(1); }
