@@ -434,6 +434,7 @@ document.addEventListener("click", e=>{
 document.addEventListener("keydown", e=>{
   if(e.key==="Escape") hideGloss();
   const t=e.target.closest && e.target.closest(".tgt"); if(t && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); e.stopPropagation(); showGloss(t); }
+  const bl=e.target.closest && e.target.closest(".dl .e1.blur"); if(bl && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); e.stopPropagation(); bl.classList.toggle("peek"); }
 }, true);
 window.addEventListener("hashchange", route);
 // Target words: the open lesson's vocab entry for a lemma. An entry like "앞 / 옆" matches each part.
@@ -539,7 +540,7 @@ const tocH = () => { const t=$(".toc"); return t && getComputedStyle(t).position
 const totop=document.createElement("button");
 totop.type="button"; totop.className="btn totop"; totop.hidden=true; totop.setAttribute("aria-label","Back to top"); totop.textContent="↑ Top";
 totop.onclick=()=>window.scrollTo({top:0, behavior:smooth()});
-document.body.appendChild(totop);
+document.body.prepend(totop);  // first in Tab order: it is hidden again once Tab has moved up the page
 function onScroll(){
   totop.hidden = scrollY<600;
   const toc=$(".toc"); if(!toc) return;
@@ -1400,7 +1401,7 @@ function dlgLineHTML(D,l,j,o){
   const i=spkI(D,l[0]), lv=lineLv(D,l), sw=lv!==D.cast[i][1];
   return `<div class="dl spk${i}${o.cls?" "+o.cls:""}" data-j="${j}">
     <div class="dwho">${esc(l[0])}${sw?`<span class="lvtag" title="Switches to ${LVLONG[lv]} here">${LV[lv]}</span>`:""}</div>
-    <div class="dtxt">${o.ko?`<div class="ko dko">${hl(l[1])}</div>`:`<div class="dhid" aria-label="Korean hidden">· · ·</div>`}${o.en?`<div class="e1${o.blur?" blur":""}">${esc(l[2])}</div>`:""}</div>
+    <div class="dtxt">${o.ko?`<div class="ko dko">${hl(l[1])}</div>`:`<div class="dhid" aria-label="Korean hidden">· · ·</div>`}${o.en?`<div class="e1${o.blur?" blur":""}"${o.blur?` role="button" tabindex="0"`:""}>${esc(l[2])}</div>`:""}</div>
     ${o.ko?`<span class="dlact">${sayBtn(l[1],i)}${mineBtn(l[1],l[2],"",curL&&curL.id)}</span>`:""}
   </div>`;
 }
@@ -2013,6 +2014,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const n = shown = document.createElement("div");
       n.textContent = msg + " (click to close)";
       n.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;padding:12px 18px;border-radius:10px;font:600 15px system-ui,sans-serif;color:#fff;cursor:pointer;max-width:90vw;background:" + (ok ? "#1d7a46" : "#a3271c");
+      n.tabIndex = 0; n.onkeydown = e => { if (e.key === "Enter" || e.key === "Escape") n.remove(); };
       n.onclick = () => n.remove(); document.body.appendChild(n);
     };
     note("Saving the offline copy...", true);
