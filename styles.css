@@ -235,7 +235,7 @@ th{font:700 12px/1.4 var(--f-ui);text-transform:uppercase;letter-spacing:.06em;c
 .h2{background:color-mix(in srgb,var(--good) 24%,transparent)}
 .h3{background:color-mix(in srgb,var(--good) 37%,transparent)}
 .h4{background:color-mix(in srgb,var(--good) 50%,transparent)}
-.cd.h3,.cd.h4,.cd.h3 .dots b,.cd.h4 .dots b{color:#fff}
+@media screen{.cd.h3,.cd.h4,.cd.h3 .dots b,.cd.h4 .dots b{color:#fff}}
 .cd.today{border:2px solid var(--mark);padding:3px 5px}
 .dots{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .dots i,.legend i{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
